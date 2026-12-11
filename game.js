@@ -262,7 +262,7 @@ function enter(id){if(id=='home'){homeEnter();return}const pl=P[id];S.place=id;S
  else for(const s of[-1,1])for(let z=-d/2+5.6;z<d/2-1.8;z+=2.7){const x=s*(w/2-2.1),booth=id=='freez'?s<0:id!='giov';q.box(f,x,.72,z,1.9,.06,1,booth&&id=='freez'?'#2a56a8':th.tb);q.box(f,x,0,z,.2,.72,.2,'#222');q.box(f,x+.3,.78,z,.16,.2,.12,'#d2363c');add(x,z,2,1.1);for(const t of[-1,1]){if(booth){q.box(f,x,0,z+t*.95,1.9,.45,.5,th.ch);q.box(f,x,.45,z+t*1.15,1.9,.65,.14,id=='freez'?'#2a56a8':th.ch)}else for(const u of[-.5,.5]){q.box(f,x+u,.42,z+t*.85,.42,.06,.42,th.ch);q.box(f,x+u,.45,z+t*1.04,.42,.6,.05,'#1d1a18');q.box(f,x+u,0,z+t*.85,.34,.42,.34,'#1d1a18')}}seats.push([x-s*1.3,z])}
  room.add(q.mesh(mat,0,0));const l1=new T.HemisphereLight(0xfff6e6,0x8a7a6a,1.5);room.add(l1);for(const[x,z]of[[0,-d/5],[0,d/4]]){const p=new T.PointLight(0xffe6c0,id=='giov'?14:22,18,1.4);p.position.set(x,2.8,z);room.add(p);const t=new T.Mesh(new T.BoxGeometry(2.2,.04,.7),new T.MeshBasicMaterial({color:0xffffff}));t.position.set(x,3.06,z);room.add(t)}
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;toast(`${pl.n}. ${pl.hi}`)}
-function leave(){if(S.pendingWanted){S.pendingWanted=0;setTimeout(()=>setWanted(1,'The clerk hit the alarm.'),900)}const e=ents.find(e=>e.id==S.place);S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.x=e.ox;S.z=e.oz;S.y=ground(S.x,S.z);S.yaw=Math.atan2(-e.nx,-e.nz);S.pitch=0}
+function leave(){for(const f of FOES.filter(f=>f.room))foeRemove(f);if(S.pendingWanted){S.pendingWanted=0;setTimeout(()=>setWanted(1,'The clerk hit the alarm.'),900)}const e=ents.find(e=>e.id==S.place);S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.x=e.ox;S.z=e.oz;S.y=ground(S.x,S.z);S.yaw=Math.atan2(-e.nx,-e.nz);S.pitch=0}
 // ---- UI
 let tt;function toast(s,ms=3600){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)}
 const money=v=>'$'+v.toFixed(2);let open=false;
@@ -383,7 +383,7 @@ function hopOff(){const m=train[S.tc],r=m.rotation.y,side=Math.cos(S.yaw-r-PI/2)
 function meter(title,desc,win,cb){const w=Math.round(win*100);$('heistb').innerHTML=`<h2>${title}</h2><p>${desc}</p><div style="position:relative;height:56px;border-radius:10px;overflow:hidden;margin:16px 0 6px;background:linear-gradient(90deg,#2e8b3e 0 ${w}%,#b3202a ${w}% 100%);box-shadow:inset 0 0 0 3px #14201a"><div style="position:absolute;left:12px;top:17px;color:#fff;font-weight:900">SUCCESS</div><div style="position:absolute;right:10px;top:17px;color:#fff;font-weight:900">SPOTTED</div><div id="hmk" style="position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#ffc61a;box-shadow:0 0 0 2px #14201a;left:0"></div></div><p id="hres" style="min-height:52px;font-size:20px;font-weight:900;margin:12px 0 0"></p><div class="act"><button id="hgo" class="p">Pry it open</button></div>`;
  dlg('heist',true);let done=false;$('hgo').onclick=()=>{if(done){dlg('heist',false);return}$('hgo').disabled=true;snd(300,.3,'sawtooth',.06);const u=Math.random(),ok=u<win,S0=6+u,t0=performance.now();
   const tick=now=>{const k=Math.min(1,(now-t0)/3200),sv=S0*(1-Math.pow(1-k,3)),m=sv%2;$('hmk').style.left=((m<1?m:2-m)*100)+'%';if(k<1){requestAnimationFrame(tick);return}done=true;$('hgo').disabled=false;$('hgo').textContent='Continue';cb(ok,$('hres'))};requestAnimationFrame(tick)}}
-function crackBoxcar(){trainLoot=trainPass;meter('Breaking into the boxcar','Pry the door before the rail crew sees you.',.7,(ok,el)=>{if(ok){const cash=800+Math.floor(Math.random()*701);S.heistCash=cash;el.style.color='#2e8b3e';el.textContent=`Jackpot! ${money(cash)} in cargo. Now jump off before you leave town.`;snd(990,.25);snd(1320,.3)}else{el.style.color='#b3202a';el.textContent='The rail crew spotted you and radioed the sheriff! Get off the train.'}setWanted(2,'')})}
+function crackBoxcar(){trainLoot=trainPass;meter('Breaking into the boxcar','Pry the door before the rail crew sees you.',.7,(ok,el)=>{if(ok){const cash=500+Math.floor(Math.random()*301);S.heistCash=cash;el.style.color='#2e8b3e';el.textContent=`Jackpot! ${money(cash)} in cargo. Now jump off before you leave town.`;snd(990,.25);snd(1320,.3)}else{el.style.color='#b3202a';el.textContent='The rail crew spotted you and radioed the sheriff! Get off the train.'}setWanted(2,'')})}
 function trainTick(){const n=trainPath.length/2,s0=trS-2*15/8;if(s0>1&&trainNoted!=trainPass&&trainNotes<4&&S.mode!='title'){trainNoted=trainPass;trainNotes++;toast('A freight train is rolling through town. Drive alongside it to jump on.',5000)}if(trS<1)trainPass++;
  if(S.mode=='train'){const m=train[S.tc];if(!m.visible){S.mode='walk';S.x=m.position.x;S.z=m.position.z;hopOffEnd();return}S.x=m.position.x;S.z=m.position.z;S.y=m.position.y+(S.tc%3?2.6:3.2)+1}}
 function hopOffEnd(){S.mode='train';const n=trainPath.length/2,[x,z]=along(trainPath,n,n-4);S.mode='walk';let X=x+6,Z=z;[X,Z]=hit(X,Z,.5,tri(X,Z));S.x=X;S.z=Z;S.y=ground(X,Z);if(S.heistCash){S.money+=S.heistCash;save();toast(`You rolled off at the edge of town with ${money(S.heistCash)}.`,4500);S.heistCash=0}else toast('You hopped off before the train left town.',3000);hud()}
@@ -420,19 +420,18 @@ async function cloudStart(){try{const sb=getSB();if(!sb)return;$('cloud').style.
  const ok=await cloudLoad(CLOUD.code);if(!ok){setTimeout(cloudStart,20000);return}
  setInterval(cloudSave,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')cloudSave()})}catch(e){console.warn('cloud save off',e)}}
 // ---- heists: Clark's and Speedway registers
-const ROB={clarks:{lo:40,hi:90,win:.8,cd:300},speedway:{lo:60,hi:130,win:.72,cd:420}};
+const ROB={clarks:{lo:40,hi:90,win:.8,cd:300},speedway:{lo:60,hi:130,win:.8,cd:420}};
 const robT=id=>{try{return +(localStorage['gtaRob_'+id]||0)}catch(e){return 0}};
 function heist(id){const R=ROB[id],pl=P[id],left=Math.ceil((robT(id)+R.cd*1000-Date.now())/1000);
  if(left>0){toast(`The register’s empty. Come back in ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}.`,3500);return}
- const w=Math.round(R.win*100);$('heistb').innerHTML=`<h2>Robbing ${pl.n}</h2><p>Grab the cash and hope nobody hits the alarm.</p><div id="hbar" style="position:relative;height:56px;border-radius:10px;overflow:hidden;margin:16px 0 6px;background:linear-gradient(90deg,#2e8b3e 0 ${w}%,#b3202a ${w}% 100%);box-shadow:inset 0 0 0 3px #14201a"><div style="position:absolute;left:12px;top:17px;color:#fff;font-weight:900">GET AWAY</div><div style="position:absolute;right:10px;top:17px;color:#fff;font-weight:900">BUSTED</div><div id="hmk" style="position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#ffc61a;box-shadow:0 0 0 2px #14201a;left:0"></div></div><p id="hres" style="min-height:52px;font-size:20px;font-weight:900;margin:12px 0 0"></p><div class="act"><button id="hgo" class="p">Grab the cash</button></div>`;
+ const w=Math.round(R.win*100);$('heistb').innerHTML=`<h2>Robbing ${pl.n}</h2><p>Grab the cash and hope nobody hits the alarm.</p><div id="hbar" style="position:relative;height:56px;border-radius:10px;overflow:hidden;margin:16px 0 6px;background:linear-gradient(90deg,#2e8b3e 0 ${w}%,#b3202a ${w}% 100%);box-shadow:inset 0 0 0 3px #14201a"><div style="position:absolute;left:12px;top:17px;color:#fff;font-weight:900">GET AWAY</div><div style="position:absolute;right:10px;top:17px;color:#fff;font-weight:900">FIGHTS BACK</div><div id="hmk" style="position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:#ffc61a;box-shadow:0 0 0 2px #14201a;left:0"></div></div><p id="hres" style="min-height:52px;font-size:20px;font-weight:900;margin:12px 0 0"></p><div class="act"><button id="hgo" class="p">Grab the cash</button></div>`;
  dlg('heist',true);let done=false;
  $('hgo').onclick=()=>{if(done){dlg('heist',false);return}$('hgo').disabled=true;try{localStorage['gtaRob_'+id]=Date.now()}catch(e){}snd(880,.15,'square',.08);
   const u=Math.random(),win=u<R.win,S0=6+u,t0=performance.now(),D=3200;
   const tick=now=>{const k=Math.min(1,(now-t0)/D),sv=S0*(1-Math.pow(1-k,3)),m=sv%2,pos=m<1?m:2-m;$('hmk').style.left=(pos*100)+'%';if(k<1){requestAnimationFrame(tick);return}
    done=true;$('hgo').disabled=false;$('hgo').textContent='Continue';
    if(win){const cash=R.lo+Math.floor(Math.random()*(R.hi-R.lo+1));S.money+=cash;save();hud();S.pendingWanted=1;$('hres').style.color='#2e8b3e';$('hres').textContent=`You got away with ${money(cash)}! Lie low for a bit.`;snd(990,.25);snd(1320,.3)}
-   else{const fine=Math.min(S.money,15+Math.floor(Math.random()*16));S.money-=fine;save();hud();$('hres').style.color='#b3202a';$('hres').textContent=`Busted! The sheriff took you in and fined you ${money(fine)}.`;for(let i=0;i<4;i++)setTimeout(()=>{snd(700,.25,'sawtooth',.06);setTimeout(()=>snd(520,.25,'sawtooth',.06),250)},i*500);
-    $('hgo').onclick=()=>{dlg('heist',false);if(S.mode=='in')leave()}}};
+   else{$('hres').style.color='#b3202a';$('hres').textContent='The cashier won’t hand it over and jumps the counter!';snd(200,.3,'sawtooth',.1);$('hgo').textContent='Fight!';$('hgo').onclick=()=>{dlg('heist',false);cashierFight(id)}}};
   requestAnimationFrame(tick)}}
 // ---- audio
 let AC,eng,eg;function audio(){if(AC)return;try{AC=new(window.AudioContext||webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.frequency.value=320;eg=AC.createGain();eg.gain.value=0;eng.connect(lp).connect(eg).connect(AC.destination);eng.start()}catch(e){AC=null}}
@@ -677,7 +676,7 @@ S.hp=100;S.hpT=99;S.punchT=0;S.blockM=0;S.blockT=0;
 const DRUG_PRICE=140;
 (()=>{try{const d=JSON.parse(localStorage.gtaDrugs||'{}');S.drugs=Math.max(0,d.c|0);S.stash=Math.max(0,d.s|0)}catch(e){S.drugs=0;S.stash=0}})();
 function drugSave(){try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash})}catch(e){}}
-const isBlock=()=>S.mode=='walk'&&!open&&!!(keys.KeyK||S.blockM||S.blockT);
+const isBlock=()=>(S.mode=='walk'||S.mode=='in')&&!open&&!!(keys.KeyK||S.blockM||S.blockT);
 
 // ---- car wash repairs
 function washOffer(){const o=S.car;if(!o||Math.hypot(o.x-WASH.x,o.z-WASH.z)>12||Math.abs(o.v)>2.5)return null;
@@ -700,8 +699,8 @@ const HURT=document.createElement('div');HURT.id='hurt';document.body.appendChil
 const FB=document.createElement('div');FB.id='fight';FB.innerHTML='<button id="fblock" type="button">Block</button><button id="fpunch" type="button">Punch</button>';$('br').insertBefore(FB,$('act'));
 {const b=$('fblock'),on=v=>{S.blockT=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();on(1)});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>on(0));
  $('fpunch').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();punch()})}
-addEventListener('keydown',e=>{if(S.mode!='walk'||open||e.repeat)return;if(e.code=='KeyJ')punch()});
-cv.addEventListener('pointerdown',e=>{if(S.mode!='walk'||open||e.pointerType!='mouse')return;if(e.button==0&&document.pointerLockElement==cv)punch();if(e.button==2)S.blockM=1});
+addEventListener('keydown',e=>{if(!fightSpace()||open||e.repeat)return;if(e.code=='KeyJ')punch()});
+cv.addEventListener('pointerdown',e=>{if(!fightSpace()||open||e.pointerType!='mouse')return;if(e.button==0&&document.pointerLockElement==cv)punch();if(e.button==2)S.blockM=1});
 addEventListener('pointerup',e=>{if(e.button==2)S.blockM=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
 let fistT=0,fistSide=0;
 
@@ -717,51 +716,60 @@ function thugMesh(gc,guard){const o=new T.Group(),q=new G(),f=tf(0,0,0,0),skin=[
  const bc=document.createElement('canvas');bc.width=64;bc.height=10;const bt=new T.CanvasTexture(bc),bar=new T.Sprite(new T.SpriteMaterial({map:bt,depthTest:false,transparent:true}));bar.scale.set(.9,.14,1);bar.position.y=2.05;bar.visible=false;o.add(bar);
  world.add(o);return{o,arm:ap,bang,bar,bc,bt}}
 function foeBar(f){const c=f.m.bc.getContext('2d'),k=clamp(f.hp/f.max,0,1);c.clearRect(0,0,64,10);c.fillStyle='#000a';c.fillRect(0,0,64,10);c.fillStyle=k>.5?'#e2412f':k>.25?'#f2b632':'#ff7a1a';c.fillRect(1,1,62*k,8);f.m.bt.needsUpdate=true;f.m.bar.visible=k<1&&f.st!='ko'}
-function addFoe(x,z,post,grp,guard){const f={x,z,y:ground(x,z),h:Math.random()*6.3,post,g:grp,guard,hp:guard?80:60,max:guard?80:60,st:'idle',t:0,dmg:guard?16:12,spd:guard?4.6:4.2,wind:guard?.48:.58,rec:guard?.9:1.15,loot:guard?0:1+(Math.random()*2|0),m:thugMesh(grp.gang||GANGS[0],guard)};FOES.push(f);foePlace(f);return f}
+function addFoe(x,z,post,grp,guard,inRoom,colors){const f={room:!!inRoom,x,z,y:inRoom?0:ground(x,z),h:Math.random()*6.3,post,g:grp,guard,hp:guard?80:60,max:guard?80:60,st:'idle',t:0,dmg:guard?16:12,spd:guard?4.6:4.2,wind:guard?.48:.58,rec:guard?.9:1.15,loot:guard?0:1+(Math.random()*2|0),m:thugMesh(colors||grp.gang||GANGS[0],guard)};if(inRoom){world.remove(f.m.o);room.add(f.m.o)}FOES.push(f);foePlace(f);return f}
 function foePlace(f){f.m.o.position.set(f.x,f.y,f.z);if(f.st!='ko')f.m.o.rotation.set(0,f.h,0)}
-function foeRemove(f){world.remove(f.m.o);f.m.bt.dispose();const i=FOES.indexOf(f);if(i>=0)FOES.splice(i,1)}
+function foeRemove(f){world.remove(f.m.o);room.remove(f.m.o);f.m.bt.dispose();const i=FOES.indexOf(f);if(i>=0)FOES.splice(i,1)}
 function playerHurt(n){S.hp=Math.max(0,S.hp-n);S.hpT=0;S.shake=Math.min(.35,(S.shake||0)+.22);HURT.style.transition='none';HURT.style.opacity=.75;requestAnimationFrame(()=>{HURT.style.transition='opacity .45s';HURT.style.opacity=0});snd(95,.22,'square',.16);snd(60,.3,'sine',.25);hud();if(S.hp<=0)knockedOut()}
-function knockedOut(){const pk=pvpKOdrop(),lost=S.drugs,take=pk?0:Math.min(S.money,20+Math.floor(Math.random()*31));S.money-=take;S.drugs=0;drugSave();save();S.hp=60;S.hpT=99;S.blockM=S.blockT=0;
+function knockedOut(){if(S.mode=='in'){for(const f of FOES.filter(f=>f.room))foeRemove(f);S.pendingWanted=0;S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.mode='walk'}const pk=pvpKOdrop(),lost=S.drugs,take=pk?0:Math.min(S.money,20+Math.floor(Math.random()*31));S.money-=take;S.drugs=0;drugSave();save();S.hp=60;S.hpT=99;S.blockM=S.blockT=0;
  for(const f of FOES)if(f.st!='ko')f.st='home';S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;hud();
  $('heistb').innerHTML=`<h2>Knocked out</h2>${pk?`<p>${pk.by} knocked you out${lost?` and you dropped ${lost} package${lost>1?'s':''} where you fell`:''}. You came to on the bench outside the Village Hall.</p>`:`<p>You came to on the bench outside the Village Hall. Somebody went through your pockets: ${money(take)}${lost?` and ${lost} package${lost>1?'s':''}`:''} gone.</p>`}<div class="act"><button id="hgo" class="p">Get up</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false)}
-function foeKO(f,byCar){f.st='ko';f.t=0;f.m.bang.visible=false;f.m.bar.visible=false;f.m.arm.rotation.x=0;f.m.o.rotation.set(-PI/2,f.h,0);f.m.o.position.y=f.y+.15;snd(70,.35,'sine',.3);
- if(f.loot>0){const m=pkgMesh();const L={x:f.x+.4,z:f.z+.3,y:ground(f.x+.4,f.z+.3,f.y+1),n:f.loot,m};m.position.set(L.x,L.y+.02,L.z);LOOT.push(L);if(!S.lootTip){S.lootTip=1;toast('They dropped something. Walk over and pick it up.',3200)}}
+function foeKO(f,byCar){if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=0;f.m.bang.visible=false;f.m.bar.visible=false;f.m.arm.rotation.x=0;f.m.o.rotation.set(-PI/2,f.h,0);f.m.o.position.y=f.y+.15;snd(70,.35,'sine',.3);
+ if(f.loot>0&&!f.room){const m=pkgMesh();const L={x:f.x+.4,z:f.z+.3,y:ground(f.x+.4,f.z+.3,f.y+1),n:f.loot,m};m.position.set(L.x,L.y+.02,L.z);LOOT.push(L);if(!S.lootTip){S.lootTip=1;toast('They dropped something. Walk over and pick it up.',3200)}}
  if(byCar&&!f.guard&&Math.random()<.5)setWanted(Math.max(1,S.wanted),'Somebody saw that.')}
 function pkgMesh(){const q=new G(),f=tf(0,0,0,0);q.box(f,0,0,0,.42,.26,.3,'#8b6a43');q.box(f,0,.255,0,.43,.02,.08,'#e9e3cf');q.box(f,0,0,0,.08,.27,.31,'#e9e3cf');const m=q.mesh(mat);world.add(m);return m}
-function punch(){if(S.mode!='walk'||open||S.punchT>0||isBlock())return;S.punchT=.42;fistT=.16;fistSide^=1;snd(240,.07,'sawtooth',.04);S.energy=Math.max(0,S.energy-.3);
- const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let best=null,bd=2.5;for(const f of FOES){if(f.st=='ko')continue;const dx=f.x-S.x,dz=f.z-S.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(f.y-S.y)<1.6&&(dx*fx+dz*fz)/(d||1)>.45){bd=d;best=f}}
- if(!best){pvpPunch();return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=counter?32:20;f.hp-=dmg;const d=bd||1;f.x+=(f.x-S.x)/d*.45;f.z+=(f.z-S.z)/d*.45;[f.x,f.z]=hit(f.x,f.z,.35,f.y);
- snd(counter?150:120,.16,'square',.14);snd(60,.18,'sine',.22);if(counter){toast('Counter!',800)}if(f.st=='idle'||f.st=='home')f.st='chase';
+// Weapons: everything about a swing lives here, so melee weapons can be added later as new entries
+// (dmg: hit damage, counter: extra damage on a stunned or interrupted enemy, range in metres, cd: seconds between swings, cone: how centred the target must be, sound: hit pitch)
+const WEAPONS={fists:{n:'Fists',dmg:20,counter:12,range:2.5,cd:.42,cone:.45,sound:120}};S.weapon=S.weapon||'fists';
+const wpn=()=>WEAPONS[S.weapon]||WEAPONS.fists;
+const fightSpace=()=>S.mode=='in'?'room':S.mode=='walk'?'world':null;
+function roomPush(x,z){x=clamp(x,-RM.w/2+.4,RM.w/2-.4);z=clamp(z,-RM.d/2+.6,RM.d/2-.4);for(const[ox,oz,w,d]of RM.obs){const a=x-ox,b=z-oz,ex=w-Math.abs(a),ez=d-Math.abs(b);if(ex>0&&ez>0){if(ex<ez)x=ox+Math.sign(a||1)*w;else z=oz+Math.sign(b||1)*d}}return[x,z]}
+function punch(){const sp=fightSpace();if(!sp||open||S.punchT>0||isBlock())return;const W=wpn(),inR=sp=='room',PX=inR?S.ix:S.x,PZ=inR?S.iz:S.z;S.punchT=W.cd;fistT=.16;fistSide^=1;snd(240,.07,'sawtooth',.04);S.energy=Math.max(0,S.energy-.3);
+ const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let best=null,bd=W.range;for(const f of FOES){if(f.st=='ko'||!!f.room!==inR)continue;const dx=f.x-PX,dz=f.z-PZ,d=Math.hypot(dx,dz);if(d<bd&&(inR||Math.abs(f.y-S.y)<1.6)&&(dx*fx+dz*fz)/(d||1)>W.cone){bd=d;best=f}}
+ if(!best){if(!inR)pvpPunch();return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=W.dmg+(counter?W.counter:0);f.hp-=dmg;const d=bd||1;f.x+=(f.x-PX)/d*.45;f.z+=(f.z-PZ)/d*.45;[f.x,f.z]=inR?roomPush(f.x,f.z):hit(f.x,f.z,.35,f.y);
+ snd(counter?W.sound+30:W.sound,.16,'square',.14);snd(60,.18,'sine',.22);if(counter){toast('Counter!',800)}if(f.st=='idle'||f.st=='home')f.st='chase';
  if(f.hp<=0){foeKO(f,false);return}if(inter){f.st='stun';f.t=.55;f.m.bang.visible=false;f.m.arm.rotation.x=0}foeBar(f)}
 function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);S.punchT=Math.max(0,S.punchT-dt);S.hpT+=dt;if(S.hpT>5&&S.hp<100){S.hp=Math.min(100,S.hp+dt*4);if((S.hp|0)%5==0)hud()}
  let fight=false;
- for(let i=FOES.length-1;i>=0;i--){const f=FOES[i];
-  if(f.st=='ko'){f.t+=dt;if(f.t>40&&Math.hypot(f.x-S.x,f.z-S.z)>40)foeRemove(f);continue}
-  const dx=S.x-f.x,dz=S.z-f.z,d=Math.hypot(dx,dz)||.01,homeD=Math.hypot(f.x-f.post.x,f.z-f.post.z);
-  if(S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-f.x,S.car.z-f.z)<KINDS[S.car.k].l*.42+.5){foeKO(f,true);continue}
-  if(f.st=='idle'){if(onFoot&&d<12&&Math.abs(S.y-f.y)<4){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`,2400);snd(200,.2,'sawtooth',.05)}}
+ for(let i=FOES.length-1;i>=0;i--){const f=FOES[i],R=!!f.room,PX=R?S.ix:S.x,PZ=R?S.iz:S.z,here=R?S.mode=='in':onFoot;
+  if(f.st=='ko'){f.t+=dt;if(!R&&f.t>40&&Math.hypot(f.x-S.x,f.z-S.z)>40)foeRemove(f);continue}
+  const dx=PX-f.x,dz=PZ-f.z,d=Math.hypot(dx,dz)||.01,homeD=Math.hypot(f.x-f.post.x,f.z-f.post.z);
+  if(!R&&S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-f.x,S.car.z-f.z)<KINDS[S.car.k].l*.42+.5){foeKO(f,true);continue}
+  if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`,2400);snd(200,.2,'sawtooth',.05)}}
    else if(d<25)f.h+=Math.atan2(Math.sin(Math.atan2(dx,dz)-f.h),Math.cos(Math.atan2(dx,dz)-f.h))*Math.min(1,dt*2)}
-  else if(f.st!='home'&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
+  else if(f.st!='home'&&!R&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
   let mv=0,mx=0,mz=0;
   if(f.st=='home'){const hx=f.post.x-f.x,hz=f.post.z-f.z,hd=Math.hypot(hx,hz);if(hd<.7){f.st='idle';f.hp=f.max;foeBar(f)}else{mv=2.6;mx=hx/hd;mz=hz/hd;f.h=Math.atan2(hx,hz)}}
   else if(f.st!='idle'){fight=true;f.h=Math.atan2(dx,dz)}
   if(f.st=='chase'){if(d>1.55){mv=f.spd;mx=dx/d;mz=dz/d}else{f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}}
   else if(f.st=='wind'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(d>1.9){mv=f.spd*.6;mx=dx/d;mz=dz/d}
    if(f.t<=0){f.m.bang.visible=false;f.m.arm.rotation.x=-1.55;
-    if(onFoot&&d<2.4){const facing=(-dx*fx+-dz*fz)/d>.3;if(isBlock()&&facing){f.st='stun';f.t=.8;snd(950,.06,'square',.09);snd(500,.08,'square',.06);toast('Blocked!',700)}else{playerHurt(f.dmg+Math.random()*6);f.st='recover';f.t=f.rec+Math.random()*.5}}
+    if(here&&d<2.4){const facing=(-dx*fx+-dz*fz)/d>.3;if(isBlock()&&facing){f.st='stun';f.t=.8;snd(950,.06,'square',.09);snd(500,.08,'square',.06);toast('Blocked!',700)}else{playerHurt(f.dmg+Math.random()*6);f.st='recover';f.t=f.rec+Math.random()*.5}}
     else{f.st='recover';f.t=f.rec}}}
   else if(f.st=='recover'||f.st=='stun'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,0,Math.min(1,dt*7));if(f.st=='recover'&&d>1.7){mv=f.spd*.5;mx=dx/d;mz=dz/d}if(f.t<=0){if(d<1.75){f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}else f.st='chase'}}
   if(f.st=='idle'||f.st=='home')f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,0,Math.min(1,dt*5));
-  // keep a little space from other foes
-  for(const o of FOES)if(o!=f&&o.st!='ko'){const ax=f.x-o.x,az=f.z-o.z,ad=Math.hypot(ax,az);if(ad<.9&&ad>.001){f.x+=ax/ad*(.9-ad)*.5;f.z+=az/ad*(.9-ad)*.5}}
-  if(mv){let X=f.x+mx*mv*dt,Z=f.z+mz*mv*dt;[X,Z]=hit(X,Z,.35,f.y);const gy=ground(X,Z,f.y);if(gy>-1){f.x=X;f.z=Z}}
-  if(onFoot&&d<.75){f.x-=dx/d*(.75-d);f.z-=dz/d*(.75-d)}
-  const ty=ground(f.x,f.z,f.y+.6);f.y=ty>f.y?lerp(f.y,ty,Math.min(1,dt*12)):Math.max(ty,f.y-dt*12);foePlace(f)}
+  for(const o of FOES)if(o!=f&&o.st!='ko'&&!!o.room===R){const ax=f.x-o.x,az=f.z-o.z,ad=Math.hypot(ax,az);if(ad<.9&&ad>.001){f.x+=ax/ad*(.9-ad)*.5;f.z+=az/ad*(.9-ad)*.5}}
+  if(mv){let X=f.x+mx*mv*dt,Z=f.z+mz*mv*dt;if(R){[f.x,f.z]=roomPush(X,Z)}else{[X,Z]=hit(X,Z,.35,f.y);const gy=ground(X,Z,f.y);if(gy>-1){f.x=X;f.z=Z}}}
+  if(here&&d<.75){f.x-=dx/d*(.75-d);f.z-=dz/d*(.75-d)}
+  if(R)f.y=0;else{const ty=ground(f.x,f.z,f.y+.6);f.y=ty>f.y?lerp(f.y,ty,Math.min(1,dt*12)):Math.max(ty,f.y-dt*12)}foePlace(f)}
  for(const L of LOOT)L.m.rotation.y+=dt*1.5;
- // fists overlay
- const near=onFoot&&(fight||FOES.some(f=>f.st!='ko'&&Math.hypot(f.x-S.x,f.z-S.z)<16));FX.style.display=near?'block':'none';$('fight').style.display=near&&touch?'flex':'none';
+ const near=FOES.some(f=>f.st!='ko'&&(f.room?S.mode=='in'&&Math.hypot(f.x-S.ix,f.z-S.iz)<16:onFoot&&Math.hypot(f.x-S.x,f.z-S.z)<16));FX.style.display=near?'block':'none';$('fight').style.display=near&&touch?'flex':'none';
  fistT=Math.max(0,fistT-dt);FX.className=isBlock()?'blk':fistT>0?(fistSide?'pr':'pl'):'';
- if(onFoot&&S.shake>0){cam.position.x+=(Math.random()-.5)*S.shake;cam.position.y+=(Math.random()-.5)*S.shake*.5;cam.position.z+=(Math.random()-.5)*S.shake;S.shake=Math.max(0,S.shake-dt*1.6)}}
+ if((onFoot||S.mode=='in')&&S.shake>0){cam.position.x+=(Math.random()-.5)*S.shake;cam.position.y+=(Math.random()-.5)*S.shake*.5;cam.position.z+=(Math.random()-.5)*S.shake;S.shake=Math.max(0,S.shake-dt*1.6)}}
+// a robbery that goes wrong: the cashier jumps the counter and fights you inside the store
+function cashierFight(id){const R=ROB[id],c={shirt:id=='clarks'?'#2a5aa5':'#c3262f',hat:'#202020'};if(RM&&RM.clerk)RM.clerk.visible=false;S.pendingWanted=1;
+ const x=RM.cx,z=RM.cz+1.25,f=addFoe(x,z,{x,z},{gang:{n:'Cashier'},yelled:1},false,true,c);f.hp=f.max=55;f.loot=0;f.st='chase';
+ f.onKO=()=>{const cash=R.lo+Math.floor(Math.random()*(R.hi-R.lo+1));S.money+=cash;save();hud();toast(`The cashier is down. You grab ${money(cash)} from the register. Get out before the sheriff shows up!`,4200);snd(990,.25);snd(1320,.3)};
+ toast('The cashier jumps the counter! Block when you see the “!”',3200);snd(200,.3,'sawtooth',.1)}
 
 // ---- gang houses
 let GH=null;
@@ -981,7 +989,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Village Hall',-256,-128],['Sports complex',-115,470],['Riverfront',-745,350],['Zoar Hill',1420,137]])spots.push({n,x,z});
  $('places').append(...spots.map(s=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>go(s);return b}));
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

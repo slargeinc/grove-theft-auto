@@ -707,7 +707,7 @@ let fistT=0,fistSide=0;
 
 // ---- enemies (gang members and armored-truck guards)
 const FOES=[],LOOT=[];
-const GANGS=[{n:'Hollow Boys',shirt:'#6d1f2a',hat:'#151515'},{n:'Pike Kings',shirt:'#14706b',hat:'#efefef'}];
+const GANGS=[{n:'Hollow Boys',shirt:'#6d1f2a',hat:'#151515'},{n:'Pike Kings',shirt:'#14706b',hat:'#efefef'},{n:'Holmes Crew',shirt:'#24345e',hat:'#d4a017'}];
 function thugMesh(gc,guard){const o=new T.Group(),q=new G(),f=tf(0,0,0,0),skin=['#e7bd9b','#c98f67','#8a5a3c'][Math.random()*3|0],pants=guard?'#2b2f36':'#22262e',shirt=guard?'#5b6470':gc.shirt;
  q.box(f,-.11,0,0,.18,.82,.2,pants);q.box(f,.11,0,0,.18,.82,.2,pants);q.box(f,0,.8,0,.5,.64,.3,shirt);q.box(f,-.32,.82,0,.13,.58,.18,shirt);q.box(f,-.32,.74,0,.12,.1,.14,skin);
  q.box(f,0,1.45,0,.26,.28,.26,skin);for(const e of[-.06,.06])q.box(f,e,1.6,.131,.035,.035,.01,'#222');
@@ -765,10 +765,11 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
 
 // ---- gang houses
 let GH=null;
-function gangInit(){GH=[];if(!D||!D.houses)return;const want=[[-430,-60],[170,-210],[-860,420],[330,140],[-140,-470]];
- for(const[tx,tz]of want){let b=null,bd=1e9;for(const h of D.houses){const d=Math.hypot(h[0]-tx,h[1]-tz);if(d<bd&&GH.every(g=>Math.hypot(g.x-h[0],g.z-h[1])>150)){bd=d;b=h}}if(!b||bd>220)continue;
+const GSPOTS=[[197.4,610.3,0],[159.3,-208,1],[-823.5,339.8,0],[348.7,121.1,1],[-63.6,-451.6,0],[-500.9,452.7,2]]; // [house x, house z, gang]
+function gangInit(){GH=[];if(!D||!D.houses)return;
+ for(const[tx,tz,gi]of GSPOTS){let b=null,bd=1e9;for(const h of D.houses){const d=Math.hypot(h[0]-tx,h[1]-tz);if(d<bd){bd=d;b=h}}if(!b||bd>25)continue;
   let px=b[0],pz=b[1];const nr=nearRoad(b[0],b[1]);if(nr){const[ax,az,bx,bz]=nr[0],[,u]=segD(b[0],b[1],ax,az,bx,bz),rx=lerp(ax,bx,u)-b[0],rz=lerp(az,bz,u)-b[1],rl=Math.hypot(rx,rz)||1,o=Math.max(b[3],b[4])/2+3.2;px=b[0]+rx/rl*Math.min(o,rl*.7);pz=b[1]+rz/rl*Math.min(o,rl*.7)}
-  GH.push({x:b[0],z:b[1],px,pz,street:b[7]||'',gang:GANGS[GH.length%2],up:false,members:[],clearedAt:0,yelled:0})}}
+  GH.push({x:b[0],z:b[1],px,pz,street:b[7]||'',gang:GANGS[gi],up:false,members:[],clearedAt:0,yelled:0})}}
 function gangTick(){if(!GH){if(D&&D.houses)gangInit();if(!GH)return}const now=performance.now()/1000;
  for(const h of GH){const d=Math.hypot(h.px-S.x,h.pz-S.z);
   if(!h.up&&d<230&&(!h.clearedAt||now-h.clearedAt>360&&d>120)){h.up=true;h.clearedAt=0;h.yelled=0;h.members=[];const n=2+(Math.random()*2|0);for(let i=0;i<n;i++){const a=i/n*PI*2+Math.random(),x=h.px+Math.sin(a)*1.7,z=h.pz+Math.cos(a)*1.7;h.members.push(addFoe(x,z,{x,z},h,false))}}

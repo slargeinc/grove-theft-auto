@@ -584,6 +584,48 @@ function scooterSay(){const c=SC;if(!c)return;if(c.bub)world.remove(c.bub);c.bub
 function scooterNear(r){return SC&&Math.hypot(SC.x-S.x,SC.z-S.z)<r}
 function scooterBump(o){if(!SC)return false;const K=KINDS[o.k],dx=o.x-SC.x,dz=o.z-SC.z,d=Math.hypot(dx,dz)||1,m=K.l*.32+.75;if(d<m&&Math.abs(SC.y-o.y)<3){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);if(Math.abs(o.v)>3&&!(SC.bt>0))scooterSay();return true}return false}
 
+// ---- Title theme: an original laid-back funk loop, synthesized live ----
+const MUS={on:false,want:(()=>{try{return localStorage.gtaMusic!='0'}catch(e){return true}})(),t:0,step:0,timer:null,out:null,lead:null,leadG:null,rev:null,noise:null,pass:0};
+const mf=n=>440*Math.pow(2,(n-69)/12);
+// 8 bars: Cm9, Abmaj7, Fm9, G7 (twice)
+const M_CH=[[51,55,58,62],[48,51,55,56],[56,60,63,67],[53,59,62,65]],M_BS=[36,44,41,43];
+// bass per bar: [step, semitones above root, length in 16ths]
+const M_BL=[[0,0,3],[3,12,1],[6,7,2],[8,0,2],[10,10,2],[13,12,1],[14,-1,2]];
+// lead melody: [bar, step, midi, length]
+const M_LD=[[0,0,67,4],[0,6,70,2],[0,8,72,6],[1,0,75,3],[1,3,74,3],[1,6,72,2],[1,8,70,8],[2,0,68,4],[2,4,72,2],[2,6,75,4],[2,10,77,2],[2,12,75,4],[3,0,74,6],[3,6,71,2],[3,8,67,8],
+ [4,2,72,2],[4,4,75,2],[4,6,79,6],[4,12,77,4],[5,0,75,4],[5,4,72,4],[5,8,75,2],[5,10,74,6],[6,0,72,3],[6,3,70,3],[6,6,68,2],[6,8,72,4],[6,12,77,4],[7,0,75,4],[7,4,74,4],[7,8,71,6]];
+const M_KICK=[0,7,10],M_SN=[4,12],M_SPB=60/90/4;
+function musGraph(){const A=AC;MUS.out=A.createGain();MUS.out.gain.value=0;const cmp=A.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=4;MUS.out.connect(cmp).connect(A.destination);
+ const len=A.sampleRate*1.8,ir=A.createBuffer(2,len,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}MUS.rev=A.createConvolver();MUS.rev.buffer=ir;const rg=A.createGain();rg.gain.value=.32;MUS.rev.connect(rg).connect(MUS.out);
+ const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;MUS.noise=nb;
+ // lead: one gliding voice with vibrato
+ const o1=A.createOscillator(),o2=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),lfo=A.createOscillator(),lg=A.createGain();o1.type='triangle';o2.type='sawtooth';o2.detune.value=7;lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=2;
+ const g2=A.createGain();g2.gain.value=.25;lfo.frequency.value=5.4;lg.gain.value=14;lfo.connect(lg);lg.connect(o1.detune);lg.connect(o2.detune);g.gain.value=0;o1.connect(lp);o2.connect(g2).connect(lp);lp.connect(g);g.connect(MUS.out);g.connect(MUS.rev);
+ o1.frequency.value=o2.frequency.value=mf(67);o1.start();o2.start();lfo.start();MUS.lead=[o1,o2];MUS.leadG=g}
+function mNoise(t,dur,type,f,q,v,toRev){const A=AC,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=MUS.noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(MUS.out);if(toRev)g.connect(MUS.rev);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function mKick(t){const A=AC,o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(44,t+.13);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(g).connect(MUS.out);o.start(t);o.stop(t+.45)}
+function mSnare(t){const A=AC,o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(205,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(MUS.out);o.start(t);o.stop(t+.14);mNoise(t,.2,'bandpass',1900,.7,.55,true)}
+function mBass(t,n,d){const A=AC,o=A.createOscillator(),s=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),sg=A.createGain();o.type='sine';s.type='sawtooth';sg.gain.value=.18;lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.exponentialRampToValueAtTime(220,t+d);
+ o.frequency.setValueAtTime(mf(n),t);s.frequency.setValueAtTime(mf(n),t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.62,t+.012);g.gain.setValueAtTime(.62,t+d*.75);g.gain.exponentialRampToValueAtTime(.001,t+d+.05);o.connect(g);s.connect(sg).connect(lp).connect(g);g.connect(MUS.out);o.start(t);s.start(t);o.stop(t+d+.08);s.stop(t+d+.08)}
+function mPad(t,notes,d){const A=AC,lp=A.createBiquadFilter(),g=A.createGain();lp.type='lowpass';lp.frequency.value=950;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.35);g.gain.setValueAtTime(.055,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d+.2);lp.connect(g);g.connect(MUS.out);g.connect(MUS.rev);
+ for(const n of notes)for(const dt of[-8,8]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+.25)}
+ // soft electric-piano stab on beat 1
+ for(const n of notes){const o=A.createOscillator(),eg=A.createGain();o.type='sine';o.frequency.value=mf(n+12);eg.gain.setValueAtTime(.05,t);eg.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(eg).connect(MUS.out);eg.connect(MUS.rev);o.start(t);o.stop(t+1)}}
+function mLead(t,n,d){const g=MUS.leadG.gain;for(const o of MUS.lead)o.frequency.setTargetAtTime(mf(n)*(o==MUS.lead[1]?1:1),t,.035);g.cancelScheduledValues(t);g.setTargetAtTime(.13,t,.02);g.setTargetAtTime(0,t+d*.92,.05)}
+function musStep(){const A=AC;while(MUS.t<A.currentTime+.15){const st=MUS.step,bar=(st>>4)%8,s=st%16,sw=(s%2?.028:0),t=MUS.t+sw,intro=MUS.pass==0&&bar<4;
+  if(M_KICK.includes(s)||(s==15&&bar%2))mKick(t);if(M_SN.includes(s))mSnare(t);if(s%2==0||s==15)mNoise(t,s==14?.22:.045,'highpass',7400,.5,s==14?.14:(s%4==2?.16:.09),false);if(s==6&&bar%2==1)mNoise(t,.03,'highpass',8000,.5,.08,false);
+  const ch=bar%4;if(s==0)mPad(t,M_CH[ch],M_SPB*16);
+  for(const[b0,o,l]of M_BL)if(b0==s){const nx=M_BS[(ch+1)%4];mBass(t,o==-1?nx-1:M_BS[ch]+o,l*M_SPB*.92)}
+  if(!intro)for(const[b,p,n,l]of M_LD)if(b==bar&&p==s)mLead(t,n,l*M_SPB);
+  MUS.t+=M_SPB;MUS.step++;if(MUS.step%128==0)MUS.pass++}}
+function musStart(){if(MUS.on||!MUS.want)return;audio();if(!AC)return;try{AC.resume()}catch(e){}if(!MUS.out)musGraph();MUS.on=true;MUS.t=AC.currentTime+.08;MUS.step=0;MUS.pass=0;const g=MUS.out.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(.34,AC.currentTime+1.2);MUS.timer=setInterval(musStep,25);musStep();musBtn()}
+function musStop(fade=1.8){if(!MUS.on)return;MUS.on=false;const now=AC.currentTime,g=MUS.out.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+fade);const tm=MUS.timer;setTimeout(()=>clearInterval(tm),fade*1000+100);MUS.leadG.gain.setTargetAtTime(0,now+fade,.05);musBtn()}
+function musBtn(){const b=$('mus');if(b){b.textContent=MUS.on?'♫ Theme: on':'♫ Theme: off';b.setAttribute('aria-pressed',MUS.on)}}
+(()=>{const t=$('title');if(!t)return;const b=document.createElement('button');b.id='mus';b.type='button';b.style.cssText='font:900 14px/1 Overpass,Arial,sans-serif;letter-spacing:.06em;background:#12081acc;color:#ffcf5a;border:2px solid #ffcf5a;border-radius:6px;padding:13px 14px 10px;cursor:pointer;min-height:48px;box-shadow:4px 4px 0 #12081a';
+ b.onclick=e=>{e.stopPropagation();if(MUS.on){musStop(.4);MUS.want=false}else{MUS.want=true;musStart()}try{localStorage.gtaMusic=MUS.want?'1':'0'}catch(e){}};const go=$('go');(go||t).insertAdjacentElement(go?'afterend':'beforeend',b);musBtn();
+ if(!MUS.want)return;const kick=e=>{if(S.mode!='title'||e.target==b||e.target.id=='go')return;musStart();if(MUS.on){removeEventListener('pointerdown',kick,true);removeEventListener('keydown',kick,true)}};addEventListener('pointerdown',kick,true);addEventListener('keydown',kick,true);
+ b.textContent='♫ Tap anywhere for the theme'})();
+
 let last=0,mt=0,ht=0,tt0=0;const cp=new T.Vector3();
 function step(dt){
  const fx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,fy=(keys.KeyW?1:0)-(keys.KeyS?1:0)+joy.y,ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);if(ax||ay){S.yaw-=ax*2.2*dt;S.pitch=clamp(S.pitch+ay*1.4*dt,-1.3,1.3);S.lk=2}
@@ -613,8 +655,8 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
 async function start(){try{D=await(await fetch('town.json')).json();await new Promise(r=>setTimeout(r,30));build();populate();drawMap();try{await document.fonts.ready}catch(e){}
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Village Hall',-256,-128],['Sports complex',-115,470],['Riverfront',-745,350],['Zoar Hill',1420,137]])spots.push({n,x,z});
  $('places').append(...spots.map(s=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>go(s);return b}));
- $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

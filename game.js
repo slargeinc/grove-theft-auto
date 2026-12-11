@@ -42,7 +42,7 @@ const P={
 let D,HT,g,deck=[],rg=new Map(),colG=new Map(),pumps=[],ents=[],cars=[],traffic=[],peds=[],train=[],trainPath;
 const S={money:60,energy:100,bag:[],t:10.5,mode:'title',x:0,z:0,y:0,yaw:0,pitch:0,car:null,place:null,job:null,done:0};
 try{const s=JSON.parse(localStorage.cg1||'{}');if(s.money>=0)S.money=s.money;if(s.done)S.done=s.done}catch(e){}
-const save=()=>{try{localStorage.cg1=JSON.stringify({money:S.money,done:S.done})}catch(e){}};
+const save=()=>{try{localStorage.cg1=JSON.stringify({money:S.money,done:S.done})}catch(e){}try{cloudSoon()}catch(e){}};
 function tri(x,z){const u0=clamp((x-g.x0)/g.dx,0,g.nx-1.001),v0=clamp((z-g.z0)/g.dx,0,g.nz-1.001),i=u0|0,j=v0|0,u=u0-i,v=v0-j,k=j*g.nx+i,a=HT[k],b=HT[k+1],c=HT[k+g.nx],d=HT[k+g.nx+1];return(u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v))/50}
 function segD(px,pz,a,b,c,d){const x=c-a,z=d-b,l=x*x+z*z||1,t=clamp(((px-a)*x+(pz-b)*z)/l,0,1);return[Math.hypot(px-a-x*t,pz-b-z*t),t]}
 function ground(x,z,y=1e9){let h=tri(x,z);for(const s of deck){if(x<s[7]||x>s[8]||z<s[9]||z>s[10])continue;const[d,t]=segD(x,z,s[0],s[1],s[3],s[4]);if(d<s[6]){const q=lerp(s[2],s[5],t);if(q<=y+1.6&&q>h)h=q}}return h}
@@ -387,6 +387,26 @@ function crackBoxcar(){trainLoot=trainPass;meter('Breaking into the boxcar','Pry
 function trainTick(){const n=trainPath.length/2,s0=trS-2*15/8;if(s0>1&&trainNoted!=trainPass&&trainNotes<4&&S.mode!='title'){trainNoted=trainPass;trainNotes++;toast('A freight train is rolling through town. Drive alongside it to jump on.',5000)}if(trS<1)trainPass++;
  if(S.mode=='train'){const m=train[S.tc];if(!m.visible){S.mode='walk';S.x=m.position.x;S.z=m.position.z;hopOffEnd();return}S.x=m.position.x;S.z=m.position.z;S.y=m.position.y+(S.tc%3?2.6:3.2)+1}}
 function hopOffEnd(){S.mode='train';const n=trainPath.length/2,[x,z]=along(trainPath,n,n-4);S.mode='walk';let X=x+6,Z=z;[X,Z]=hit(X,Z,.5,tri(X,Z));S.x=X;S.z=Z;S.y=ground(X,Z);if(S.heistCash){S.money+=S.heistCash;save();toast(`You rolled off at the edge of town with ${money(S.heistCash)}.`,4500);S.heistCash=0}else toast('You hopped off before the train left town.',3000);hud()}
+// ---- cloud saves in Supabase: money, cars and deliveries follow your save code to any device
+let SB=null;function getSB(){const C=window.GTA_CONFIG;if(!SB&&C&&C.url&&C.key&&window.supabase)SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:10}}});return SB}
+const CLOUD={code:'',last:'',ok:false,t:null};
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint32Array(20);crypto.getRandomValues(u);let s='';for(let i=0;i<20;i++){s+=A[u[i]%A.length];if(i%5==4&&i<19)s+='-'}return s}
+CLOUD.code=(()=>{try{let c=localStorage.gtaCode;if(!c){c=newCode();localStorage.gtaCode=c}return c}catch(e){return newCode()}})();
+function cloudSoon(){if(!CLOUD.ok)return;clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudSave,2000)}
+function refreshMine(){const o=garage[0];if(!o)return;const cur=cars.find(c=>c.mine&&c!=S.car);if(cur&&cur.k==o.k&&(cur.hex||hexOf(cur))==o.c)return;if(cur){world.remove(cur.m);cars.splice(cars.indexOf(cur),1);addCar(o.k,o.c,cur.x,cur.z,cur.h,1)}try{localStorage.gtaCar=JSON.stringify(o)}catch(e){}}
+async function cloudLoad(code){const sb=getSB();if(!sb)return false;const{data,error}=await sb.rpc('gta_load',{p_code:code});if(error||!data)return false;
+ const fresh=!data.name&&(!data.garage||!data.garage.length)&&+data.money==60&&!data.deliveries;
+ if(fresh&&code==CLOUD.code){CLOUD.ok=true;await cloudSave();return true}
+ S.money=+data.money;S.done=data.deliveries||0;garage.length=0;for(const o of data.garage||[])if(o&&KINDS[o.k]&&/^#[0-9a-f]{6}$/i.test(o.c))garage.push({k:o.k,c:o.c});saveGarage();if(data.name)setName(data.name);
+ try{localStorage.cg1=JSON.stringify({money:S.money,done:S.done})}catch(e){}refreshMine();CLOUD.ok=true;CLOUD.last='';hud();return true}
+async function cloudSave(){const sb=getSB();if(!sb||!CLOUD.ok)return;const body={p_code:CLOUD.code,p_name:MP.nick,p_money:+S.money.toFixed(2),p_garage:garage,p_deliveries:S.done||0},j=JSON.stringify(body);if(j==CLOUD.last)return;CLOUD.last=j;
+ const{data,error}=await sb.rpc('gta_save',body);if(error){CLOUD.last='';return}if(data&&+data.money<S.money-.01){S.money=+data.money;hud()}}
+async function cloudStart(){try{if(!getSB())return;$('cloud').style.display='';$('codev').textContent=CLOUD.code;
+ $('codecopy').onclick=()=>{try{navigator.clipboard.writeText(CLOUD.code).then(()=>toast('Save code copied.',2000),()=>toast('Copy it by hand: '+CLOUD.code,5000))}catch(e){toast('Copy it by hand: '+CLOUD.code,5000)}};
+ $('codef').onsubmit=async e=>{e.preventDefault();const v=$('codei').value.trim().toUpperCase();if(v.length<16){toast('That code looks too short.',2500);return}const old=CLOUD.code;CLOUD.code=v;CLOUD.ok=false;if(await cloudLoad(v)){try{localStorage.gtaCode=v}catch(e){}$('codev').textContent=v;$('codei').value='';toast('Save loaded. Welcome back, '+MP.nick+'!',3000);dlg('say',0)}else{CLOUD.code=old;CLOUD.ok=true;toast('Couldn’t load that code. Check it and try again.',3000)}};
+ $('codei').addEventListener('keydown',e=>e.stopPropagation());
+ const ok=await cloudLoad(CLOUD.code);if(!ok){setTimeout(cloudStart,20000);return}
+ setInterval(cloudSave,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')cloudSave()})}catch(e){console.warn('cloud save off',e)}}
 // ---- heists: Clark's and Speedway registers
 const ROB={clarks:{lo:40,hi:90,win:.8,cd:300},speedway:{lo:60,hi:130,win:.72,cd:420}};
 const robT=id=>{try{return +(localStorage['gtaRob_'+id]||0)}catch(e){return 0}};
@@ -438,7 +458,7 @@ MP.nick=(()=>{try{const v=localStorage.gtaName;if(v)return v}catch(e){}return 'P
 MP.me=(()=>{try{let v=sessionStorage.gtaId;if(!v){v=Math.random().toString(36).slice(2,12);sessionStorage.gtaId=v}return v}catch(e){return Math.random().toString(36).slice(2,12)}})();
 function setName(v){v=clean(v).replace(/[^\p{L}\p{N} _.\-']/gu,'').slice(0,16).trim();if(!v)return false;MP.nick=v;try{localStorage.gtaName=v}catch(e){}MP.lastSent='';if(MP.ch)MP.ch.track({n:v}).catch(()=>{});return true}
 async function mpStart(){try{const C=window.GTA_CONFIG;if(!C||!C.url||!C.key||!window.supabase)return;
- const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:10}}});
+ const sb=getSB();
  const ch=sb.channel('grove-town',{config:{broadcast:{self:false},presence:{key:MP.me}}});MP.ch=ch;
  ch.on('broadcast',{event:'st'},({payload:o})=>{if(!o||typeof o.id!='string'||o.id==MP.me)return;const id=o.id.slice(0,24);const p=MP.peers.get(id)||{peer:id,by:null};p.presence=o;p.seen=Date.now();MP.peers.set(id,p)});
  ch.on('broadcast',{event:'hi'},()=>{MP.lastSent=''});
@@ -502,7 +522,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Village Hall',-256,-128],['Sports complex',-115,470],['Riverfront',-745,350],['Zoar Hill',1420,137]])spots.push({n,x,z});
  $('places').append(...spots.map(s=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>go(s);return b}));
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Start walking';b.onclick=()=>{setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();window.__cg={setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

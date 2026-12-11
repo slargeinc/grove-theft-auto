@@ -282,7 +282,7 @@ function findAction(){if(S.mode=='ride')return['Get out',()=>rideOut()];if(S.mod
  if(S.mode=='in'){const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
  if(S.mode=='drive'){if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<14&&Math.abs(S.car.v)<3)return['Get out to deliver',exitCar];if(Math.abs(S.car.v)<2.5){for(const p of pumps)if(Math.hypot(S.x-p.x,S.z-p.z)<15&&S.x>-1000)return['Pump gas',fill];for(const e of ents)if(['wendys','freez','lj'].includes(e.id)&&Math.hypot(S.x-e.tx,S.z-e.tz)<(e.id=='freez'?6.5:11))return['Drive-thru',()=>orderUI(e.id)];}return null}
  if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<4.5)return['Deliver pizza',()=>{const tip=S.job.left>0?3+S.job.left*.06:0,pay=6+S.job.d*.006+tip;S.money+=pay;S.done++;S.job=null;beacon.visible=false;save();snd(990,.2);toast(S.done%3?`Delivered! You made ${money(pay)}${tip?'':', but it was cold. No tip.'}`:`Delivery number ${S.done}. You made ${money(pay)}.`);hud()}];
- {const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Darlene',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
+ {const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
  for(const c of traffic)if(c.m.visible&&Math.hypot(c.x-S.x,c.z-S.z)<4.4)return[`Take this ${KINDS[c.k].n}`,()=>steal(c)];
  for(const c of cars)if(c.forSale&&Math.hypot(c.x-S.x,c.z-S.z)<3.6)return[`Buy ${KINDS[c.k].n} ($${c.price.toLocaleString()})`,()=>buyUI(c)];
  let b=null,bd=3.6;for(const c of cars){if(c.forSale)continue;const d=Math.hypot(c.x-S.x,c.z-S.z)-(c.k=='bus'?2.5:0);if(d<bd){bd=d;b=c}}if(b)return[`Drive ${KINDS[b.k].n}`,()=>{S.mode='drive';S.car=b;S.yaw=0;S.pitch=0;b.v=0;hud()}];
@@ -546,7 +546,7 @@ function rideDraw(p,o,g,nm){if(g.m=='r'){const hp=hostPose(g.rd);if(hp){const q=
 function rideDraw2(p,o,g,nm){const r=g.m=='r';o.g.children[0].visible=!o.car&&!r;o.lb.position.y=o.car?3.2:r?3.0+.5*((g.st|0)+1):2.45;
  const mine=r&&g.rd==MP.sid;if(mine&&!o.withMe){o.withMe=1;if(S.mode=='drive'){toast(`${nm} hopped in your car.`,2500);snd(520,.08)}}else if(!mine&&o.withMe){o.withMe=0;if(S.mode=='drive')toast(`${nm} got out.`,2000)}}
 
-// ---- Darlene, who rides her mobility scooter around town ----
+// ---- Jenny, who rides her mobility scooter around town ----
 let SC=null;
 function scooterMesh(){const q=new G(),f=tf(0,0,0,0),red='#a8262b',blk='#1b1b1b',skin='#e8c3a2',hair='#b59a5d',top='#7c5d8c',pants='#4d5866',shoe='#d9d6cf';
  // scooter: deck, wheels, seat, tiller, basket, safety flag
@@ -557,7 +557,7 @@ function scooterMesh(){const q=new G(),f=tf(0,0,0,0),red='#a8262b',blk='#1b1b1b'
  q.box(f,0,.3,.56,.07,.72,.07,'#333');q.box(f,0,1,.52,.52,.05,.06,'#333');q.box(f,0,.9,.6,.18,.12,.06,'#4d7fb8');
  q.box(f,0,.55,.76,.42,.26,.3,'#7a7a72');q.box(f,0,.8,.76,.44,.02,.32,'#5e5e58');
  q.box(f,.22,.3,-.62,.025,1.95,.025,'#cfcfcf');q.box(f,.31,2.0,-.62,.18,.14,.015,'#ff7a1a');
- // Darlene, seated
+ // Jenny, seated
  q.box(f,-.11,.63,-.06,.18,.15,.48,pants);q.box(f,.11,.63,-.06,.18,.15,.48,pants);
  q.box(f,-.11,.3,.22,.16,.36,.16,pants);q.box(f,.11,.3,.22,.16,.36,.16,pants);
  q.box(f,-.11,.28,.27,.16,.08,.26,shoe);q.box(f,.11,.28,.27,.16,.08,.26,shoe);
@@ -580,7 +580,7 @@ function scooterTick(dt){if(!SC){if(typeof ents!='undefined'&&ents.length)scoote
  c.v+=clamp(tgt-c.v,-6*dt,1.5*dt);c.s+=c.dir*c.v*dt/l;if(c.s>c.n-1.05||c.s<.05){c.dir*=-1;c.s=clamp(c.s,.05,c.n-1.05)}
  c.x=X;c.z=Z;c.y=ground(X,Z,c.y);const h=Math.atan2(tx,tz);let d=h-c.h;d=Math.atan2(Math.sin(d),Math.cos(d));c.h+=d*Math.min(1,dt*3);c.m.position.set(X,c.y+.02,Z);c.m.rotation.y=c.h;c.m.visible=Math.hypot(X-S.x,Z-S.z)<700;
  if(c.bub){c.bub.position.set(X,c.y+2.35,Z);if((c.bt-=dt)<0){world.remove(c.bub);c.bub=null}}}
-function scooterSay(){const c=SC;if(!c)return;if(c.bub)world.remove(c.bub);c.bub=label('meh.','#14201a');c.bub.position.set(c.x,c.y+2.35,c.z);world.add(c.bub);c.bt=3;c.hold=2.5;toast('Darlene: “meh.”',2200);snd(180,.12,'triangle',.08)}
+function scooterSay(){const c=SC;if(!c)return;if(c.bub)world.remove(c.bub);c.bub=label('meh.','#14201a');c.bub.position.set(c.x,c.y+2.35,c.z);world.add(c.bub);c.bt=3;c.hold=2.5;toast('Jenny: “meh.”',2200);snd(180,.12,'triangle',.08)}
 function scooterNear(r){return SC&&Math.hypot(SC.x-S.x,SC.z-S.z)<r}
 function scooterBump(o){if(!SC)return false;const K=KINDS[o.k],dx=o.x-SC.x,dz=o.z-SC.z,d=Math.hypot(dx,dz)||1,m=K.l*.32+.75;if(d<m&&Math.abs(SC.y-o.y)<3){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d);if(Math.abs(o.v)>3&&!(SC.bt>0))scooterSay();return true}return false}
 

@@ -363,7 +363,7 @@ function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted)S.
    else{const cn=nearRoad(c.x,c.z),vmax=(cn&&cn[1]<1.5)?24+S.wanted*5:[0,23.7,26.8,29.1][S.wanted]||29.1,tv=(S.car&&!S.car.wreck&&d<16)?(c.hitT>0||S.ramCD>0?Math.max(0,Math.abs(S.car.v)-(c.hitT>0?8:4)):Math.min(vmax,Math.abs(S.car.v)+9)):d<10?Math.min(vmax,(S.car?Math.abs(S.car.v):0)+3):vmax*(Math.abs(dh)>1.1?.45:1);c.v+=clamp(tv-c.v,-18*dt,9*dt)}
    c.h+=clamp(dh,-2.2*dt,2.2*dt)*(Math.abs(c.v)>1?1:0)*Math.sign(c.v||1);const ox=c.x,oz=c.z;c.x+=Math.sin(c.h)*c.v*dt;c.z+=Math.cos(c.h)*c.v*dt;
    let bump=false;for(const q of[1.5,-1.5]){const X=c.x+Math.sin(c.h)*q,Z=c.z+Math.cos(c.h)*q,[hx,hz,hh]=hit(X,Z,1,c.y);if(hh){c.x+=hx-X;c.z+=hz-Z;bump=true}}
-   if(ground(c.x,c.z,c.y+.8)<-.9){c.x=ox;c.z=oz;bump=true}if(bump){c.v*=.6;c.stuck+=dt;if(c.stuck>1.2){c.rev=1.1;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt);
+   for(const p of traffic.concat(cars,cops,TRK?[TRK]:[])){if(p==c||p==S.car||p.x==null||(p.m&&!p.m.visible))continue;const pen=carPen(c,KINDS[c.k]||KINDS.sedan,p);if(pen&&Math.abs((p.y||c.y)-c.y)<3){c.x+=pen[0];c.z+=pen[1];bump=true;if(p.s!=null)p.v*=.5}}if(ground(c.x,c.z,c.y+.8)<-.9){c.x=ox;c.z=oz;bump=true}if(bump){c.v*=.6;c.stuck+=dt;if(c.stuck>1.2){c.rev=1.1;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt);
    if(d>420){c.x=ox;world.remove(c.m);c.dead=1;continue}place(c)}
   for(let i=cops.length-1;i>=0;i--){const c=cops[i];if(c.block){c.life-=dt;if(c.life<0)c.dead=1}if(c.dead){world.remove(c.m);cops.splice(i,1)}}
   const lit=(performance.now()/180|0)%2;for(const c of cops){const l=c.m.userData.lights;if(l)l.visible=!!lit||c.block}

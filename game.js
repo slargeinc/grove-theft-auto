@@ -1528,16 +1528,19 @@ function vertivBuild(){const{x:CX,z:CZ,r,W,D,H}=VT,y=tri(CX,CZ)+.2,q=new G(),f=t
 const VWR=[[[-5.6,3],[-5.6,-1.5]],[[-8,-16],[8,-16],[8,-24],[-8,-24]],[[-20,-8],[-20,-30],[-6,-30]]];
 const VTS={on:0,w:[],al:0,det:0,t:0};
 function giveWrench(f){f.wpn='wrench';f.dmg=15;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.28,.06,.06,.5,'#8b9399');q.box(ff,0,-.72,.56,.16,.06,.1,'#8b9399');q.box(ff,0,-.73,.06,.08,.08,.16,'#c0181b');f.m.arm.add(q.mesh(mat))}
-function vtSpawn(){vtClear();const C={shirt:'#d7e335',hat:'#f2f2f2'};for(let i=0;i<3;i++){const p=VWR[i][0],[x,z]=vtW(p),f=addFoe(x,z,{x,z},{gang:{n:'Vertiv worker'},yelled:1},false,false,C);f.st='patrol';f.loot=0;f.hg=0;f.vt=i;f.wp=0;f.wait=1+Math.random()*2;giveWrench(f);VTS.w.push(f)}VTS.on=1;VTS.al=0;VTS.det=0}
+function vtSpawn(){vtClear();const C={shirt:'#d7e335',hat:'#f2f2f2'};for(let i=0;i<3;i++){const p=VWR[i][0],[x,z]=vtW(p),f=addFoe(x,z,{x,z},{gang:{n:'Vertiv worker'},yelled:1},false,false,C);f.st='patrol';f.loot=0;f.hg=0;f.vt=i;f.wp=0;f.wait=1+Math.random()*2;giveWrench(f);VTS.w.push(f)}VTS.on=1;VTS.al=0;VTS.det=0;VTS.called=0}
+// line of sight: walls and buildings block a worker's view
+function losClear(ax,az,bx,bz,y){const d=Math.hypot(bx-ax,bz-az);for(let t=.5;t<d-.4;t+=.35){const k=t/d;if(hit(ax+(bx-ax)*k,az+(bz-az)*k,.05,y)[2])return false}return true}
 function vtW(p){const g=VT.gar;return vtF(g.lx+p[0],g.lz+p[1])}
 function vtClear(){for(const f of VTS.w)if(FOES.includes(f))foeRemove(f);VTS.w=[];VTS.on=0}
 function vtTick(dt){if(!VT.gar)return;const need=H.job&&!H.van&&VAN.o&&S.car!==VAN.o,d=Math.hypot(S.x-VT.gar.x,S.z-VT.gar.z);
  if(!VTS.on){if(need&&d<220)vtSpawn();return}
+ if(VTS.al&&!VTS.called&&(S.car===VAN.o||d>70)){VTS.called=1;const up=VTS.w.filter(f=>f.st!='ko').length;if(up){toast(`${up>1?'The workers you left standing are':'The worker you left standing is'} calling the sheriff!`,3000);setTimeout(()=>{if(VTS.w.some(f=>f.st!='ko')||!VTS.on)setWanted(Math.max(1,S.wanted),'Vertiv reported the stolen van. The sheriff is looking for you.')},4000)}}
  if(!need){if(d>140)vtClear();return}if(d>420){vtClear();return}
  VTS.t+=dt;let seen=0;
  for(const f of VTS.w){if(f.st=='ko')continue;
   if(f.st=='patrol'){const R=VWR[f.vt],t=vtW(R[f.wp]),dx=t[0]-f.x,dz=t[1]-f.z,dd=Math.hypot(dx,dz);if(f.wait>0){f.wait-=dt;if(f.vt==0)f.h=Math.atan2(-Math.cos(VT.r),Math.sin(VT.r))+Math.sin(VTS.t*.5)*.25;else f.h+=Math.sin(VTS.t*.8+f.vt)*dt*.6}else if(dd<.3){f.wp=(f.wp+1)%R.length;f.wait=f.vt==0?5+Math.random()*4:1.5+Math.random()*2}else{const sp=1.3*dt;f.x+=dx/dd*Math.min(sp,dd);f.z+=dz/dd*Math.min(sp,dd);f.y=ground(f.x,f.z,f.y+1);f.h=Math.atan2(dx,dz)}
-   const ex=S.x-f.x,ez=S.z-f.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(f.h)+ez*Math.cos(f.h))/(ed||1);if(S.mode!='in'&&(ed<9&&fwd>.6||ed<1.6)){seen=Math.max(seen,ed<4?2.2:1.2)}f.m.bang.visible=VTS.det>.15&&ed<12}
+   const ex=S.x-f.x,ez=S.z-f.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(f.h)+ez*Math.cos(f.h))/(ed||1);if(S.mode!='in'&&(ed<9&&fwd>.6||ed<1.6)&&losClear(f.x,f.z,S.x,S.z,f.y)){seen=Math.max(seen,ed<4?2.2:1.2)}f.m.bang.visible=VTS.det>.15&&ed<12}
   else if(!VTS.al)vtAlarm('One of the workers is fighting you!')}
  VTS.det=seen?VTS.det+dt*seen:Math.max(0,VTS.det-dt*.7);if(VTS.det>=1&&!VTS.al)vtAlarm('A Vertiv worker spotted you!')}
 function vtAlarm(why){VTS.al=1;for(const f of VTS.w)if(f.st!='ko'){f.st='chase';f.m.bang.visible=false;f.post={x:VT.gar.x,z:VT.gar.z}}toast(`${why} Fight them off or grab the van and go.`,3600);snd(500,.25,'square',.07);setTimeout(()=>snd(400,.25,'square',.07),220)}

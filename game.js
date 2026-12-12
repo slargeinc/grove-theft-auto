@@ -291,7 +291,7 @@ function exitCar(){const o=S.car,s=Math.sin(o.h),c=Math.cos(o.h),w=KINDS[o.k].w/
 $('gar').onclick=()=>{if(!open)garageUI()};$('out').onclick=()=>{if(!open&&S.car)exitCar()};const use=()=>{if(open)return;if(action)action[1]()};$('act').onclick=use;$('eat').onclick=eat;$('clock').onclick=()=>{S.t=(S.t+3)%24;hud()};
 // ---- car lot across Marion Pike from L&J's (placed from aerial photos), plus the car wash beside it
 const LOT={x:-750,z:287,dx:.782,dz:-.623},WASH={x:-699,z:238};
-const SALE=[['sedan',325,'#22456e'],['van',450,'#e8e6e0'],['pickup',625,'#7b1e1e'],['suv',800,'#2c2f33'],['muscle',1200,'#c2410c'],['sport',1750,'#f2c200']];
+const SALE=[['sedan',650,'#22456e'],['van',900,'#e8e6e0'],['pickup',1250,'#7b1e1e'],['suv',1600,'#2c2f33'],['muscle',2400,'#c2410c'],['sport',3500,'#f2c200']];
 const garage=(()=>{try{let g=JSON.parse(localStorage.gtaGarage||'null');if(!Array.isArray(g)){g=[];const o=JSON.parse(localStorage.gtaCar||'null');if(o&&o.k)g.push(o)}return g.filter(o=>o&&KINDS[o.k]&&/^#[0-9a-f]{6}$/i.test(o.c)).slice(0,30)}catch(e){return[]}})();
 const saveGarage=()=>{try{localStorage.gtaGarage=JSON.stringify(garage)}catch(e){}};
 function spawnOwned(o){if(S.mode!='walk'){toast('Get out and stand somewhere clear first.',2500);return}const old=cars.find(c=>c.mine&&c!=S.car);if(old){world.remove(old.m);cars.splice(cars.indexOf(old),1)}
@@ -420,7 +420,7 @@ async function cloudStart(){try{const sb=getSB();if(!sb)return;$('cloud').style.
  const ok=await cloudLoad(CLOUD.code);if(!ok){setTimeout(cloudStart,20000);return}
  setInterval(cloudSave,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')cloudSave()})}catch(e){console.warn('cloud save off',e)}}
 // ---- heists: Clark's and Speedway registers
-const ROB={clarks:{lo:40,hi:90,win:.8,cd:300},speedway:{lo:60,hi:130,win:.8,cd:420}};
+const ROB={clarks:{lo:150,hi:300,win:.8,cd:300},speedway:{lo:150,hi:300,win:.8,cd:420}};
 const robT=id=>{try{return +(localStorage['gtaRob_'+id]||0)}catch(e){return 0}};
 function heist(id){const R=ROB[id],pl=P[id],left=Math.ceil((robT(id)+R.cd*1000-Date.now())/1000);
  if(left>0){toast(`The register’s empty. Come back in ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}.`,3500);return}
@@ -775,8 +775,8 @@ function cashierFight(id){const R=ROB[id],c={shirt:id=='clarks'?'#2a5aa5':'#c326
 
 // ---- Gear from Family Dollar: melee weapons and body armor ----
 Object.assign(WEAPONS,{
- bat:{n:'Baseball bat',dmg:30,counter:12,range:2.9,cd:.6,cone:.4,sound:95,kb:.9,price:150,blurb:'Hits hard and reaches farther, but swings slower.'},
- crowbar:{n:'Crowbar',dmg:26,counter:20,range:2.5,cd:.45,cone:.45,sound:160,kb:.5,price:225,blurb:'Fast swings and brutal counter-hits.'}});
+ bat:{n:'Baseball bat',dmg:30,counter:12,range:2.9,cd:.6,cone:.4,sound:95,kb:.9,price:113,blurb:'Hits hard and reaches farther, but swings slower.'},
+ crowbar:{n:'Crowbar',dmg:26,counter:20,range:2.5,cd:.45,cone:.45,sound:160,kb:.5,price:169,blurb:'Fast swings and brutal counter-hits.'}});
 const ARMOR={price:120,amount:50};
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists';S.armor=clamp(+g.armor||0,0,ARMOR.amount)}catch(e){S.owned=[];S.weapon='fists';S.armor=0}})();
 function gearSave(){try{localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:Math.round(S.armor)})}catch(e){}try{cloudSoon()}catch(e){}}
@@ -1264,9 +1264,9 @@ function monAction(){const m=MI;if(m.st>=6)return null;
 
 // ---- Property, new weapons, and Jeremy's first job: the Village Hall ----
 Object.assign(WEAPONS,{
- pipe:{n:'Lead pipe',dmg:24,counter:14,range:2.6,cd:.5,cone:.45,sound:140,kb:.6,price:100,blurb:'Cheap and heavy, with decent reach.'},
- knife:{n:'Knife',dmg:32,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:300,blurb:'Fastest and deadliest, but you have to get close.'},
- taser:{n:'Taser',dmg:15,counter:0,range:4.2,cd:3.5,cone:.35,sound:900,kb:0,price:400,taser:1,blurb:'Drops a security guard instantly and quietly. Stuns anyone else for a moment.'}});
+ pipe:{n:'Lead pipe',dmg:24,counter:14,range:2.6,cd:.5,cone:.45,sound:140,kb:.6,price:75,blurb:'Cheap and heavy, with decent reach.'},
+ knife:{n:'Knife',dmg:32,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:225,blurb:'Fastest and deadliest, but you have to get close.'},
+ taser:{n:'Taser',dmg:15,counter:0,range:4.2,cd:3.5,cone:.35,sound:900,kb:0,price:300,taser:1,blurb:'Drops a security guard instantly and quietly. Stuns anyone else for a moment.'}});
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists'}catch(e){}})();
 {const st=document.createElement('style');st.textContent=`#fists[data-w=pipe] .wp{display:block;width:18px;height:220px;border-radius:6px;background:linear-gradient(90deg,#4a4d50,#9aa0a4 45%,#55595c);box-shadow:0 0 0 3px #222}
 #fists[data-w=knife] .wp{display:block;width:16px;height:95px;bottom:150px;border-radius:2px 14px 0 0;background:linear-gradient(90deg,#cfd6dc,#f4f7fa 60%,#9aa3aa);box-shadow:0 0 0 3px #2a2f33}
@@ -1275,7 +1275,7 @@ Object.assign(WEAPONS,{
 #fists[data-w=taser] .wp::after{content:"";position:absolute;left:12px;top:-14px;width:22px;height:14px;background:#2a2a2a;box-shadow:0 0 0 3px #000}`;document.head.append(st)}
 function taserHit(f){snd(1900,.22,'square',.08);snd(2600,.15,'sawtooth',.05);if(f.hg){f.hp=0;foeKO(f,false);toast('Guard down. Nobody heard a thing.',2200);return}f.hp-=15;if(f.hp<=0){foeKO(f,false);return}f.st='stun';f.t=2.5;f.m.bang.visible=false;f.m.arm.rotation.x=0;foeBar(f);toast('Zapped!',700)}
 // --- houses you can buy; owning any one unlocks Jeremy's jobs
-const HOMES={small:{n:'Small house on Lane Street',price:2500,x:250.6,z:-114.0,w:8,d:7},mid:{n:'House on Riverside Drive',price:6000,x:-427.9,z:803.7,w:11,d:9},big:{n:'The big house on High Street',price:12000}};
+const HOMES={small:{n:'Small house on Lane Street',price:3250,x:250.6,z:-114.0,w:8,d:7},mid:{n:'House on Riverside Drive',price:6000,x:-427.9,z:803.7,w:11,d:9},big:{n:'The big house on High Street',price:12000}};
 let OWN=null;try{OWN=localStorage.gtaHome||null}catch(e){}if(!HOMES[OWN])OWN=null;
 const SIGNS={};
 function homeSave(){try{if(OWN)localStorage.gtaHome=OWN;else localStorage.removeItem('gtaHome')}catch(e){}for(const k in SIGNS)SIGNS[k].visible=OWN!=k;try{cloudSoon()}catch(e){}}

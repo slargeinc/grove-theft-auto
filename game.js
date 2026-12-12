@@ -757,7 +757,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(f.st=='chase'){if(d>1.55){mv=f.spd;mx=dx/d;mz=dz/d}else{f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}}
   else if(f.st=='wind'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(d>1.9){mv=f.spd*.6;mx=dx/d;mz=dz/d}
    if(f.t<=0){f.m.bang.visible=false;f.m.arm.rotation.x=-1.55;
-    if(here&&d<2.4){const facing=(-dx*fx+-dz*fz)/d>.3;if(isBlock()&&facing){f.st='stun';f.t=.8;snd(950,.06,'square',.09);snd(500,.08,'square',.06);stamHit('fists');if(!S.gb)toast('Blocked!',700)}else{playerHurt(f.dmg+Math.random()*6);f.st='recover';f.t=f.rec+Math.random()*.5}}
+    if(here&&d<2.4){const facing=(-dx*fx+-dz*fz)/d>.3;if(isBlock()&&facing){f.st='stun';f.t=.8;snd(950,.06,'square',.09);snd(500,.08,'square',.06);stamHit(f.wpn);if(!S.gb)toast('Blocked!',700)}else{playerHurt(f.dmg+Math.random()*6);f.st='recover';f.t=f.rec+Math.random()*.5}}
     else{f.st='recover';f.t=f.rec}}}
   else if(f.st=='recover'||f.st=='stun'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,0,Math.min(1,dt*7));if(f.st=='recover'&&d>1.7){mv=f.spd*.5;mx=dx/d;mz=dz/d}if(f.t<=0){if(d<1.75){f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}else f.st='chase'}}
   if(f.st=='idle'||f.st=='home')f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,0,Math.min(1,dt*5));
@@ -861,7 +861,7 @@ function truckRam(o,p){if(p.hitT>0||p.st!='drive')return;const rel=Math.hypot(Ma
  if(p.hp<=0)truckDown();else toast(`Armored truck: ${Math.round(p.hp)}% left`,1200)}
 function truckDown(){const t=TRK;t.st='down';t.v=0;snd(38,1,'sawtooth',.2);for(let i=0;i<6;i++)setTimeout(()=>{snd(980,.18,'square',.05);setTimeout(()=>snd(760,.18,'square',.05),200)},i*420);
  t.alarmT=30;toast('The truck tripped a silent alarm. You have 30 seconds before the sheriff gets the call.',4000);const s=Math.sin(t.h),c=Math.cos(t.h),rx=t.x-s*4.4,rz=t.z-c*4.4,grp={truck:1,yelled:0};
- for(const sd of[-1,1]){const x=t.x+c*sd*2.2-s*1.5,z=t.z-s*sd*2.2-c*1.5;const f=addFoe(x,z,{x:rx+c*sd*1.2,z:rz-s*sd*1.2},grp,true);f.st='chase';t.guards.push(f)}
+ for(const sd of[-1,1]){const x=t.x+c*sd*2.2-s*1.5,z=t.z-s*sd*2.2-c*1.5;const f=addFoe(x,z,{x:rx+c*sd*1.2,z:rz-s*sd*1.2},grp,true);f.st='chase';giveBaton(f);t.guards.push(f)}
  toast('Truck disabled! Deal with the guards, then crack the back doors.',4200)}
 function truckRear(){const t=TRK,s=Math.sin(t.h),c=Math.cos(t.h);return[t.x-s*(KINDS.armored.l/2+.9),t.z-c*(KINDS.armored.l/2+.9)]}
 function crackTruck(){if(TRK.guards.some(f=>f.st!='ko'&&Math.hypot(f.x-S.x,f.z-S.z)<30)){toast('Take care of the guards first.',2400);return}if(TRK.alarmT>0){TRK.alarmT=0;setWanted(Math.max(2,S.wanted),'The drill set off the alarm! The sheriff is on the way.')}
@@ -1404,7 +1404,7 @@ function vhEnter(){S.place='vhall';S.mode='in';room.clear();const w=14,d=12,Hh=3
  room.add(q.mesh(mat,0,0));room.add(new T.HemisphereLight(0x8090a8,0x2a2a30,.9));for(const[x,z]of[[0,3.5],[-4,-3.5],[4,-3.5]]){const p=new T.PointLight(0xdfe8ff,5,9,1.6);p.position.set(x,Hh-.3,z);room.add(p)}
  // camera sweep cone (visible so players can read it)
  const cone=new T.Mesh(new T.ConeGeometry(2.6,7,20,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}));cone.geometry.translate(0,-3.5,0);cone.geometry.rotateX(-PI/2);const cg=new T.Group();cg.position.set(-6.6,2.6,5.4);cg.add(cone);room.add(cg);
- const g=addFoe(0,-1.5,{x:0,z:-1.5},{gang:{n:'Guard'},yelled:1},true,true);g.st='patrol';g.hg=1;g.guard=false;g.wp=2;g.wait=0;
+ const g=addFoe(0,-1.5,{x:0,z:-1.5},{gang:{n:'Guard'},yelled:1},true,true);g.st='patrol';g.hg=1;g.guard=false;g.wp=2;giveBaton(g);g.wait=0;
  RM={w,d,obs,seats:[],clerk:new T.Object3D(),cx:99,cz:99};Object.assign(VS,{g,cg,cone,cut:0,alarm:0,det:0,cdet:0,loot:0,ring:null,t:0,ex:0});
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
  toast('You’re in. Camera in the corner, junction box by the door. The guard walks the offices.',4200);heistInvite()}
@@ -1473,8 +1473,15 @@ function driftFx(o,K,dt,hb){const sl=Math.abs(o.sl),sp=Math.hypot(o.v,o.sl);dfxT
 
 // ---- stamina: blocking costs stamina (not energy); it refills by itself a few seconds after the fight goes quiet
 S.st=100;S.stT=99;S.gb=0;
-const BLOCK_COST={fists:12,pipe:20,bat:20,crowbar:20,knife:16,taser:12};
-function stamHit(w){S.st=Math.max(0,S.st-(BLOCK_COST[w]||12));S.stT=0;if(S.st<=0&&!S.gb){S.gb=1;toast('Too tired to block! Back off and catch your breath.',2400);snd(160,.3,'sawtooth',.08)}}
+// how hard each attacking weapon hits your guard, and how well your own weapon absorbs it (hidden stats)
+const HIT_COST={fists:12,taser:12,knife:16,pipe:22,bat:22,crowbar:22,baton:22};
+const GUARD={fists:1,taser:1.2,knife:1.1,pipe:.85,bat:.75,crowbar:.6};
+const WNAME={knife:'knife',pipe:'pipe',bat:'bat',crowbar:'crowbar',baton:'baton'};
+function stamHit(w){w=w||'fists';const mine=S.weapon||'fists';S.stT=0;
+ if(mine=='fists'&&WNAME[w]){S.st=0;if(!S.gb){S.gb=1;toast(`Guard broken! Bare hands can’t stop a ${WNAME[w]}. Get a weapon from Family Dollar.`,3200);snd(160,.3,'sawtooth',.08);S.shake=Math.min(.35,(S.shake||0)+.2)}return}
+ S.st=Math.max(0,S.st-(HIT_COST[w]||12)*(GUARD[mine]||1));if(S.st<=0&&!S.gb){S.gb=1;toast('Too tired to block! Back off and catch your breath.',2400);snd(160,.3,'sawtooth',.08)}}
+// truck guards and the Village Hall guard carry a black baton
+function giveBaton(f){f.wpn='baton';f.dmg=18;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.36,.07,.07,.62,'#1a1a1a');q.box(ff,0,-.73,.04,.09,.09,.16,'#4a4a4a');q.box(ff,0,-.72,.67,.08,.08,.04,'#2c2c2c');f.m.arm.add(q.mesh(mat))}
 function stamTick(dt){S.stT+=dt;if(S.stT>2.5&&S.st<100)S.st=Math.min(100,S.st+22*dt);if(S.gb&&S.st>=30){S.gb=0}
  let b=document.getElementById('stam');if(!b){b=document.createElement('div');b.id='stam';b.style.cssText='position:fixed;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 150px);transform:translateX(-50%);width:180px;z-index:6;pointer-events:none;text-align:center;font:800 13px Overpass,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000a;transition:opacity .4s';b.innerHTML='<div id="stl">Stamina</div><div style="height:10px;border-radius:5px;background:#0006;overflow:hidden;box-shadow:0 0 0 2px #fff8"><div id="stf" style="height:100%;width:100%;background:#4fc3f7"></div></div>';document.body.append(b)}
  const show=(S.mode=='walk'||S.mode=='in')&&S.st<99.5;b.style.opacity=show?1:0;if(show){const f=document.getElementById('stf');f.style.width=S.st+'%';f.style.background=S.gb?'#e2412f':S.st<25?'#f2b632':'#4fc3f7';document.getElementById('stl').textContent=S.gb?'Too tired to block':'Stamina'}}

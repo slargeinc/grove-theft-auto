@@ -338,9 +338,9 @@ function spawnCop(){let best=null;for(let t=0;t<40;t++){const a=Math.random()*PI
 function roadblock(){const c=S.car;if(!c||Math.abs(c.v)<8)return;const s1=Math.sin(c.h),c1=Math.cos(c.h),X=c.x+s1*140,Z=c.z+c1*140,n=nearRoad(X,Z);if(!n||n[1]>3)return;const[ax,az,bx,bz,w]=n[0],[,u]=segD(X,Z,ax,az,bx,bz),px=lerp(ax,bx,u),pz=lerp(az,bz,u),rh=Math.atan2(bx-ax,bz-az)+PI/2,nx=Math.sin(rh),nz=Math.cos(rh);
  for(const o of[-1.6,1.6]){const m=copMesh();world.add(m);const r={k:'sedan',m,x:px+nx*o*1.4,z:pz+nz*o*1.4,y:0,h:rh+(o>0?.25:-.25),v:0,cop:1,block:1,life:40};r.y=ground(r.x,r.z);cops.push(r);place(r)}toast('Roadblock ahead!',2200)}
 function clearCops(){for(const c of cops)world.remove(c.m);cops.length=0;S.wanted=0;S.evade=0;hud()}
-function arrest(){const took=gearConfiscate(),fine=Math.max(Math.min(S.money,20),Math.round(S.money*.25));S.money-=fine;S.heistCash=0;S.hLoot=0;if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
+function arrest(){const hw=!!S.hw,took=gearConfiscate(),fine=hw?0:Math.max(Math.min(S.money,20),Math.round(S.money*.25));S.money-=fine;S.heistCash=0;S.hLoot=0;if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
  S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;for(let i=0;i<3;i++)setTimeout(()=>snd(600,.2,'square',.05),i*260);
- $('heistb').innerHTML=`<h2>Busted</h2><p>The Lawrence County Sheriff caught you and fined you ${money(fine)}.${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
+ $('heistb').innerHTML=`<h2>Busted</h2><p>${hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine. Anything you were carrying from the job is gone. Pick it back up from your planning board or talk to Jeremy.':`The Lawrence County Sheriff caught you and fined you ${money(fine)}.`}${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
 let siren=null,sg=null;function sirenOn(v){if(!AC)return;if(!siren){try{siren=AC.createOscillator();siren.type='square';const lp=AC.createBiquadFilter();lp.frequency.value=1800;sg=AC.createGain();sg.gain.value=0;siren.connect(lp).connect(sg).connect(AC.destination);siren.start()}catch(e){return}}sg.gain.value=v;siren.frequency.value=650+Math.sin(performance.now()*.006)*170}
 
 // road graph so deputies follow real streets
@@ -353,7 +353,7 @@ function navPath(a,b){const{P,A}=NAV,N=A.length,gS=new Float64Array(N).fill(1e18
  const push=e=>{h.push(e);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const L=2*i+1,R=L+1;let m=i;if(L<h.length&&h[L][0]<h[m][0])m=L;if(R<h.length&&h[R][0]<h[m][0])m=R;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
  h.length=0;push([0,a]);while(h.length&&it++<40000){const[,u]=pop();if(u==b)break;const e=A[u];for(let j=0;j<e.length;j+=2){const v=e[j],nd=gS[u]+e[j+1];if(nd<gS[v]){gS[v]=nd;pr[v]=u;push([nd+Math.hypot(P[2*v]-bx,P[2*v+1]-bz),v])}}}
  if(pr[b]<0&&a!=b)return null;const out=[];for(let v=b;v>=0&&v!=a;v=pr[v])out.push(v);return out.reverse()}
-function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();S.ramCD=Math.max(0,(S.ramCD||0)-dt);
+function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted)S.hw=0;S.ramCD=Math.max(0,(S.ramCD||0)-dt);
  if(S.wanted>0){const want=S.wanted+(S.wanted>=3?1:0);copSpawnT-=dt;if(cops.filter(c=>!c.block).length<want&&copSpawnT<=0){spawnCop();copSpawnT=4}
   if(S.wanted>=2&&S.mode=='drive'){rbT-=dt;if(rbT<=0){roadblock();rbT=S.wanted>=3?18:30}}
   let near=1e9;const tx=S.x+(S.car?Math.sin(S.car.h)*S.car.v*.5:0),tz=S.z+(S.car?Math.cos(S.car.h)*S.car.v*.5:0);
@@ -1444,7 +1444,7 @@ function drillUI(){const v=VS;if(!H.drill){toast('You don’t have a drill.',200
    $('dmsg').style.color='#2e8b3e';$('dmsg').textContent=`The door swings open: ${money(cash)}. Get out and drive it to ${DROP.n}.`;b.textContent='Close';b.onpointerdown=null;b.onclick=()=>dlg('heist',false);$('dstop').style.display='none';return}
   requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function vhExit(){const v=VS;if(!v.g)return;VS.g=null;if(Math.hypot(S.x-VH.op[0],S.z-VH.op[1])>4)return;
- if(v.alarm){setWanted(3,'The Village Hall alarm is ringing.')}
+ if(v.alarm){S.hw=1;setWanted(3,'The Village Hall alarm is ringing.')}
  if(S.hLoot)setTimeout(()=>toast(`Drive the bag to ${DROP.n}. Follow the yellow light.`,4000),2600)}
 function heistPay(){const loot=S.hLoot;S.hLoot=0;const crew=heistCrew(),total=Math.round(loot*(crew.length?1.1:1)),share=Math.floor(total/(1+crew.length));
  if(crew.length){MP.hz={n:Date.now()%1e9,to:crew.map(p=>p.presence.sid),amt:share,from:MP.sid}}
@@ -1535,7 +1535,7 @@ function vtW(p){const g=VT.gar;return vtF(g.lx+p[0],g.lz+p[1])}
 function vtClear(){for(const f of VTS.w)if(FOES.includes(f))foeRemove(f);VTS.w=[];VTS.on=0}
 function vtTick(dt){if(!VT.gar)return;const need=H.job&&!H.van&&VAN.o&&S.car!==VAN.o,d=Math.hypot(S.x-VT.gar.x,S.z-VT.gar.z);
  if(!VTS.on){if(need&&d<220)vtSpawn();return}
- if(VTS.al&&!VTS.called&&(S.car===VAN.o||d>70)){VTS.called=1;const up=VTS.w.filter(f=>f.st!='ko').length;if(up){toast(`${up>1?'The workers you left standing are':'The worker you left standing is'} calling the sheriff!`,3000);setTimeout(()=>{if(VTS.w.some(f=>f.st!='ko')||!VTS.on)setWanted(Math.max(1,S.wanted),'Vertiv reported the stolen van. The sheriff is looking for you.')},4000)}}
+ if(VTS.al&&!VTS.called&&(S.car===VAN.o||d>70)){VTS.called=1;const up=VTS.w.filter(f=>f.st!='ko').length;if(up){toast(`${up>1?'The workers you left standing are':'The worker you left standing is'} calling the sheriff!`,3000);setTimeout(()=>{if(VTS.w.some(f=>f.st!='ko')||!VTS.on){S.hw=1;setWanted(Math.max(1,S.wanted),'Vertiv reported the stolen van. The sheriff is looking for you.')}},4000)}}
  if(!need){if(d>140)vtClear();return}if(d>420){vtClear();return}
  VTS.t+=dt;let seen=0;
  for(const f of VTS.w){if(f.st=='ko')continue;

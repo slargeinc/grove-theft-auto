@@ -1265,7 +1265,7 @@ function monAction(){const m=MI;if(m.st>=6)return null;
 // ---- Property, new weapons, and Jeremy's first job: the Village Hall ----
 Object.assign(WEAPONS,{
  pipe:{n:'Lead pipe',dmg:24,counter:14,range:2.6,cd:.5,cone:.45,sound:140,kb:.6,price:75,blurb:'Cheap and heavy, with decent reach.'},
- knife:{n:'Knife',dmg:32,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:215,blurb:'Fastest and deadliest, but you have to get close.'},
+ knife:{n:'Knife',dmg:27,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:215,blurb:'Fastest and deadliest, but you have to get close.'},
  taser:{n:'Taser',dmg:15,counter:0,range:4.2,cd:3.5,cone:.35,sound:900,kb:0,price:300,taser:1,blurb:'Drops a security guard instantly and quietly. Stuns anyone else for a moment.'}});
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists'}catch(e){}})();
 {const st=document.createElement('style');st.textContent=`#fists[data-w=pipe] .wp{display:block;width:18px;height:220px;border-radius:6px;background:linear-gradient(90deg,#4a4d50,#9aa0a4 45%,#55595c);box-shadow:0 0 0 3px #222}

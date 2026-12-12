@@ -266,6 +266,7 @@ function leave(){for(const f of FOES.filter(f=>f.room))foeRemove(f);if(S.pending
 // ---- UI
 let tt;function toast(s,ms=3600){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)}
 const money=v=>'$'+v.toFixed(2);let open=false;
+function liveDlg(){const on=id=>{const e=$(id);return e&&e.style.display=='flex'};return(on('map')||on('say'))&&!on('menu')&&!on('heist')&&!on('signin')}
 function dlg(id,v){$(id).style.display=v?'flex':'none';open=v;keys={};joy.x=joy.y=0;if(v&&document.exitPointerLock)document.exitPointerLock()}
 function orderUI(id){const pl=P[id],n=pl.m.map(()=>0);const draw=()=>{const sum=n.reduce((s,c,i)=>s+c*pl.m[i][1],0);$('menub').innerHTML=`<h2>${pl.n}</h2><p>${pl.hi} You have ${money(S.money)}.</p>`+pl.m.map((m,i)=>`<div class="row"><b>${m[0]}</b><span>${money(m[1])}</span><button class="q" data-i="${i}" data-d="-1" aria-label="Remove ${m[0].replace('&','and')}">−</button><span class="n">${n[i]}</span><button class="q" data-i="${i}" data-d="1" aria-label="Add ${m[0].replace('&','and')}">+</button></div>`).join('')+(id=='dollar'?gearHTML():'')+(pl.gas?`<div class="act"><button id="scrb" style="background:#ffd84a;color:#12201a">Scratch-off ticket · ${money(TICKET.price)} · 1 in ${TICKET.odds} wins $500 + your $100 back</button></div>`:'')+(ROB[id]?`<div class="act"><button id="robb" style="background:#b3202a;color:#fff">Rob the register</button></div>`:'')+(pl.job?`<div class="act"><button id="jobb">${S.job?'You have a delivery out':'Deliver a pizza for tips'}</button></div>`:'')+`<div class="act"><button id="ox">Never mind</button><button id="ok" class="p">${sum?'Pay '+money(sum):'Pick something'}</button></div>`;
   $('menub').querySelectorAll('.q').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;n[i]=clamp(n[i]+ +b.dataset.d,0,9);const st=$('menub').scrollTop;draw();$('menub').scrollTop=st});$('ox').onclick=()=>dlg('menu',false);
@@ -888,7 +889,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{heistTick(dt);vtTick(dt);wzTick(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();
@@ -1613,6 +1614,61 @@ function wzTick(dt){if(!WZ.box)return;if(WZ.drill)WZ.drill.visible=!!(H.job&&!H.
  WZ.t+=dt;for(const f of WZ.crew){if(f.st=='patrol'){f.h=f.h0+Math.sin(WZ.t*.5+f.h0)*.5;foePlace(f);if(f.hp<f.max)wzAngry('The road crew comes at you with hammers!')}}}
 function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.box.z)>2.6)return null;
  return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
+// ---- Heist music: four original instrumental tracks, one per stage of the Village Hall job. Quiet, synthesized live, no vocals.
+const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,next:null,timer:null,t:0,step:0,out:null,bus:null,rev:null,noise:null,swT:0,chk:0};
+const HMT={
+ van:{n:'Wrench Work',bpm:98,sw:.03,ch:[[62,65,69,72],[58,62,65,69],[55,58,62,65],[57,61,64,67]],root:[38,34,43,45],
+  bass:[[0,0,2],[3,12,1],[4,0,1],[6,7,2],[10,0,1],[11,12,1],[14,10,2]],kick:[0,6,8,11],snare:[4,12],hat:'funk',stab:[2,5,9,13],stabT:'square',
+  lead:[[0,0,74,3],[0,4,77,2],[0,6,76,2],[0,8,74,6],[1,0,72,3],[1,4,74,2],[1,8,69,8],[2,0,70,3],[2,4,74,3],[2,8,77,4],[2,12,76,4],[3,0,73,6],[3,8,76,4],[3,12,74,4]],leadT:'square'},
+ night:{n:'Night Shift',bpm:82,sw:0,ch:[[57,60,64,71],[53,57,60,64],[50,53,57,64],[52,56,59,62]],root:[33,29,26,28],
+  bass:[[0,0,2],[2,0,2],[4,0,2],[6,0,2],[8,0,2],[10,0,2],[12,0,2],[14,0,2]],dark:1,kick:[0,10],snare:[],rim:[12],hat:'tick',
+  arp:[0,-1,2,-1,1,-1,3,-1,2,-1,1,-1,4,-1,3,-1],arpT:'triangle',arpCut:1700,
+  lead:[[0,0,76,8],[1,0,72,8],[2,0,74,6],[2,8,77,8],[3,0,71,12]],leadT:'bell'},
+ hard:{n:'Hard Hat',bpm:112,sw:0,ch:[[64,67,71,76],[60,64,67,71],[57,60,64,67],[59,63,66,69]],root:[40,36,33,35],
+  bass:[[0,0,1],[2,12,1],[4,0,1],[6,12,1],[8,0,1],[10,12,1],[12,0,1],[14,12,1]],kick:[0,8,10],snare:[4,12],hat:'open',stab:[3,6],stabT:'sawtooth',
+  lead:[[0,0,76,2],[0,2,79,2],[0,4,76,2],[0,6,74,2],[0,8,71,4],[1,0,72,2],[1,2,76,2],[1,4,79,4],[1,8,84,4],[2,0,81,4],[2,4,79,2],[2,6,76,2],[2,8,72,4],[3,0,75,4],[3,4,78,4],[3,8,81,8]],leadT:'sawtooth'},
+ vault:{n:'The Vault',bpm:124,sw:0,ch:[[60,63,67,72],[56,60,63,67],[53,56,60,65],[55,59,62,67]],root:[36,32,29,31],
+  bass:[...Array(16).keys()].map(i=>[i,i%4==2?12:0,1]),kick:[0,4,8,12],snare:[4,12],hat:'open',fill:1,
+  arp:[0,1,2,1,0,2,1,2,0,1,2,3,2,1,0,1],arpT:'sawtooth',arpCut:2300,arpOct:1,
+  lead:[[0,0,72,4],[0,4,75,4],[0,8,79,8],[1,0,80,6],[1,6,79,2],[1,8,75,8],[2,0,77,4],[2,4,80,4],[2,8,84,6],[2,14,82,2],[3,0,83,8],[3,8,79,8]],leadT:'triangle'}};
+function hmGraph(){const A=AC;HM.out=A.createGain();HM.out.gain.value=0;const cmp=A.createDynamicsCompressor();cmp.threshold.value=-18;cmp.ratio.value=4;HM.out.connect(cmp).connect(A.destination);
+ HM.bus=A.createGain();HM.bus.gain.value=1;HM.bus.connect(HM.out);
+ const len=A.sampleRate*1.6,ir=A.createBuffer(2,len,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}HM.rev=A.createConvolver();HM.rev.buffer=ir;const rg=A.createGain();rg.gain.value=.3;HM.rev.connect(rg).connect(HM.bus);
+ const nb=A.createBuffer(1,A.sampleRate,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;HM.noise=nb}
+function hN(t,dur,type,f,q,v,rev){const A=AC,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=HM.noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(HM.bus);if(rev)g.connect(HM.rev);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function hKick(t,v=.9){const A=AC,o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.38);o.connect(g).connect(HM.bus);o.start(t);o.stop(t+.4)}
+function hSnare(t,v=1){const A=AC,o=A.createOscillator(),g=A.createGain();o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(145,t+.07);g.gain.setValueAtTime(.26*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(HM.bus);o.start(t);o.stop(t+.13);hN(t,.18,'bandpass',2000,.8,.45*v,true)}
+function hTone(t,n,d,type,v,cut,rev,att=.008){const A=AC,o=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain();o.type=type;o.frequency.value=mf(n);lp.type='lowpass';lp.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,t+Math.max(att,d*.6));g.gain.exponentialRampToValueAtTime(.001,t+d+.06);o.connect(lp).connect(g).connect(HM.bus);if(rev)g.connect(HM.rev);o.start(t);o.stop(t+d+.1)}
+function hBell(t,n,d,v){for(const[m,a]of[[1,1],[2.01,.35],[3.02,.12]]){const A=AC,o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=mf(n)*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.001,t+Math.min(2.4,d+.8));o.connect(g).connect(HM.bus);g.connect(HM.rev);o.start(t);o.stop(t+2.5)}}
+function hBass(t,n,d,dark){const A=AC,o=A.createOscillator(),s=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain(),sg=A.createGain();o.type='sine';s.type='sawtooth';sg.gain.value=dark?.08:.2;lp.type='lowpass';lp.frequency.setValueAtTime(dark?380:800,t);lp.frequency.exponentialRampToValueAtTime(dark?160:240,t+d);
+ o.frequency.value=s.frequency.value=mf(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.01);g.gain.setValueAtTime(.5,t+d*.7);g.gain.exponentialRampToValueAtTime(.001,t+d+.05);o.connect(g);s.connect(sg).connect(lp).connect(g);g.connect(HM.bus);o.start(t);s.start(t);o.stop(t+d+.08);s.stop(t+d+.08)}
+function hPad(t,notes,d){const A=AC,lp=A.createBiquadFilter(),g=A.createGain();lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.5);g.gain.setValueAtTime(.04,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d+.2);lp.connect(g);g.connect(HM.bus);g.connect(HM.rev);
+ for(const n of notes)for(const dt of[-7,7]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=mf(n-12);o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+.25)}}
+function hmTick(){const T=HMT[HM.cur];if(!T||!AC)return;const A=AC,spb=60/T.bpm/4,hot=S.wanted>0||(typeof VS!='undefined'&&VS.alarm);
+ while(HM.t<A.currentTime+.15){const st=HM.step,s=st%16,bar=(st>>4)%4,pass=st>>6,t=HM.t+(s%2?T.sw:0),ch=T.ch[bar];
+  if(T.kick.includes(s)||(hot&&s==14&&bar%2))hKick(t);if(T.snare.includes(s))hSnare(t);if(T.fill&&bar==3&&s>=12)hSnare(t,.35+(s-12)*.15);if(T.rim&&T.rim.includes(s))hN(t,.04,'bandpass',3200,4,.35,true);
+  if(T.hat=='funk'){if(s%2==0||hot)hN(t,.04,'highpass',7600,.5,s%4==2?.12:.06);if(s==14)hN(t,.2,'highpass',7000,.5,.1)}
+  else if(T.hat=='tick')hN(t,.025,'highpass',9000,.5,s%4==0?.07:.035);
+  else if(T.hat=='open'){if(s%4==2)hN(t,.16,'highpass',7000,.5,.1);if(hot||s%2==0)hN(t,.03,'highpass',8500,.5,.045)}
+  if(s==0)hPad(t,ch,16*spb);
+  for(const[b0,o,l]of T.bass)if(b0==s)hBass(t,T.root[bar]+o,l*spb*.9,T.dark);
+  if(T.stab&&T.stab.includes(s))for(const n of ch)hTone(t,n,spb*.9,T.stabT,.035,T.stabT=='square'?1500:1900,false);
+  if(T.arp){const i=T.arp[s];if(i>=0){const n=ch[i%ch.length]+12*((T.arpOct||0)+(i>=ch.length?1:0)+(hot&&s%2?1:0));hTone(t,n,spb*.95,T.arpT,.045,T.arpCut,true)}}
+  if(pass%2==1)for(const[b,p,n,l]of T.lead)if(b==bar&&p==s){if(T.leadT=='bell')hBell(t,n,l*spb,.07);else hTone(t,n,l*spb,T.leadT,T.leadT=='sawtooth'?.05:.07,1700,true,.02)}
+  HM.t+=spb;HM.step++}}
+function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;
+ if(S.place=='vhall'||S.hLoot>0)return'vault';if(!H.job)return null;
+ const n=heistNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;
+ if(!H.van)return(near||(S.car&&S.car.wv)||S.hw)?'van':null;
+ if(H.cs.includes(0))return near?'night':null;
+ if(!H.drill||H.dhot)return(near||S.hw||H.dhot)?'hard':null;
+ return(night()||Math.hypot(VH.op[0]-S.x,VH.op[1]-S.z)<300)?'vault':null}catch(e){return null}}
+function hmSet(k){if(k==HM.cur&&!HM.fading)return;if(!AC){if(!k)return;audio();if(!AC)return}if(!HM.out)hmGraph();const now=AC.currentTime,g=HM.out.gain;
+ if(HM.cur){g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+1.5);HM.fading=1;clearTimeout(HM.ft);HM.ft=setTimeout(()=>{HM.fading=0;clearInterval(HM.timer);HM.timer=null;HM.cur=null;if(k)hmSet(k)},1600);return}
+ if(!k)return;HM.cur=k;HM.t=now+.1;HM.step=0;g.cancelScheduledValues(now);g.setValueAtTime(0,now);g.linearRampToValueAtTime(.22,now+2);HM.timer=setInterval(hmTick,25);hmTick()}
+function hmUpdate(dt){HM.chk-=dt;if(HM.chk>0)return;HM.chk=.5;const k=hmPhase();if(k!=HM.cur&&!HM.fading)hmSet(k)}
+function hmBtn(){const b=$('hmb');if(b)b.textContent=HM.want?'♫ Heist music: on · tap to turn off':'♫ Heist music: off · tap to turn on'}
+(()=>{const m=$('pvpb')||$('mutes');if(!m)return;const b=document.createElement('button');b.id='hmb';b.type='button';b.style.cssText='margin-top:8px;width:100%;min-height:42px;border-radius:9px;font-weight:800;background:#e6eef7;color:#173a63;box-shadow:inset 0 0 0 2px #173a63';b.onclick=()=>{HM.want=!HM.want;try{localStorage.gtaHMus=HM.want?'1':'0'}catch(e){}if(!HM.want)hmSet(null);hmBtn()};m.insertAdjacentElement('afterend',b);hmBtn()})();
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={
@@ -1683,7 +1739,7 @@ function step(dt){
  if(S.job&&S.mode!='title'){S.job.left-=dt;if(beacon)beacon.visible=Math.hypot(S.x-S.job.x,S.z-S.job.z)>7}
  if(S.mode!='title'){police(dt);trainTick();S.t=(S.t+dt/60)%24;S.energy=Math.max(0,S.energy-dt*.04)}}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
- if(S.mode=='title'){tt0+=dt*.05;const a=tt0+2.2;cam.position.set(-60+Math.cos(a)*330,120,30+Math.sin(a)*330);cam.lookAt(-40,14,-40);S.x=-40;S.z=-20;S.y=15}else if(!open)step(dt);
+ if(S.mode=='title'){tt0+=dt*.05;const a=tt0+2.2;cam.position.set(-60+Math.cos(a)*330,120,30+Math.sin(a)*330);cam.lookAt(-40,14,-40);S.x=-40;S.z=-20;S.y=15}else if(!open||liveDlg())step(dt);
  npc(dt);mpFrame(dt);light();if(S.mode!='in')sky.position.copy(cam.position);(window.__camO&&window.__camO(cam),R.render(scene,cam));
  if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=findAction();const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'&&!open?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
  if(ht>.4){ht=0;hud();if(S.mode=='in')$('street').textContent=P[S.place].n;else{const n=nearRoad(S.x,S.z);$('street').textContent=n&&n[0][5]?(n[0][5].replace('52','US 52').replace('US US','US')):'Coal Grove'}}}
@@ -1691,7 +1747,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,HMT,hmPhase,hmSet,liveDlg,mapOpen,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

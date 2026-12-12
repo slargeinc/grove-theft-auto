@@ -1444,7 +1444,7 @@ function drillUI(){const v=VS;if(!H.drill){toast('You don’t have a drill.',200
    $('dmsg').style.color='#2e8b3e';$('dmsg').textContent=`The door swings open: ${money(cash)}. Get out and drive it to ${DROP.n}.`;b.textContent='Close';b.onpointerdown=null;b.onclick=()=>dlg('heist',false);$('dstop').style.display='none';return}
   requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function vhExit(){const v=VS;if(!v.g)return;VS.g=null;if(Math.hypot(S.x-VH.op[0],S.z-VH.op[1])>4)return;
- if(v.alarm){setWanted(3,'The Village Hall alarm is ringing.')}else if(S.hLoot&&Math.random()<.3)setTimeout(()=>setWanted(1,'A deputy rolling by saw you leave.'),1500);
+ if(v.alarm){setWanted(3,'The Village Hall alarm is ringing.')}
  if(S.hLoot)setTimeout(()=>toast(`Drive the bag to ${DROP.n}. Follow the yellow light.`,4000),2600)}
 function heistPay(){const loot=S.hLoot;S.hLoot=0;const crew=heistCrew(),total=Math.round(loot*(crew.length?1.1:1)),share=Math.floor(total/(1+crew.length));
  if(crew.length){MP.hz={n:Date.now()%1e9,to:crew.map(p=>p.presence.sid),amt:share,from:MP.sid}}

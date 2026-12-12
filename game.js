@@ -91,7 +91,7 @@ function build(){
  const RL=new G();for(const p of D.rails){const[q]=resample(p,6);strip(RL,q,1.7,'#8a8177',.12);strip(RL,q.map((c,i)=>c),.05,'#555',.2)}world.add(RL.mesh(roadMat,0));
  const RL2=new G();for(const p of D.rails){const[q]=resample(p,6);const o=s=>q.map((c,i)=>{const a=q[Math.max(0,i-1)],n=q[Math.min(q.length-1,i+1)],l=Math.hypot(n[0]-a[0],n[1]-a[1])||1;return[c[0]-(n[1]-a[1])/l*s,c[1]+(n[0]-a[0])/l*s]});strip(RL2,o(.72),.08,'#3d3a38',.3);strip(RL2,o(-.72),.08,'#3d3a38',.3)}world.add(RL2.mesh(paintMat,0));
  const CK=new G();for(const p of D.creeks){const[q]=resample(p,8);strip(CK,q,2,'#6d8c92',.06)}world.add(CK.mesh(areaMat,0));
- D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();trees();props();fields();cemPaths();cem.forEach(cemetery);
+ D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{vertivBuild()}catch(e){console.warn('vertiv',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();trees();props();fields();cemPaths();cem.forEach(cemetery);
 }
 const WALL=['#e9e6dd','#dcd6c4','#cfd6d8','#b9c4b4','#a54f3d','#8f4637','#e7dcb8','#9fb0bd','#f0eeea','#c7b79c','#7c8b78','#b0604a'],ROOF=['#4a4744','#5b4a41','#3d4247','#6b5a4c','#74423a','#505a52'];
 let targets=[];
@@ -455,7 +455,7 @@ function drawMap(){base=document.createElement('canvas');base.width=(g.nx-1)*g.d
  x.fillStyle='#c2b5a3';for(const h of D.houses)x.fillRect(h[0]-4,h[1]-4,8,8);x.fillStyle='#8d6e5a';for(const b of D.b){path(b.p);x.fill()}}
 const mx=$('mini').getContext('2d');
 function mini(){const s=1.15;mx.setTransform(1,0,0,1,0,0);mx.fillStyle='#b9cf9a';mx.fillRect(0,0,236,236);mx.save();mx.translate(118,118);const yaw=S.mode=='drive'?S.car.h+PI:S.mode=='ride'?(S.rh||0)+PI:S.mode=='in'?0:S.yaw;mx.rotate(yaw);mx.scale(s/MS*.55,s/MS*.55);mx.translate(-(S.x-g.x0)*MS,-(S.z-g.z0)*MS);mx.drawImage(base,0,0);const dot=(X,Z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc((X-g.x0)*MS,(Z-g.z0)*MS,r,0,7);mx.fill()};for(const c of cars)dot(c.x,c.z,c.mine?'#c8202c':'#444',c.mine?6:3.5);for(const c of cops)dot(c.x,c.z,(performance.now()/200|0)%2?'#2a5bff':'#ff2a2a',6);if(GH)for(const h of GH)if(!h.clearedAt)dot(h.px,h.pz,'#7a1fa2',7);for(const st of STASHES)dot(st.x,st.z,'#1f8a3a',6);if(TRK)dot(TRK.x,TRK.z,'#ffc61a',9);if(train[2]&&train[2].visible)dot(train[2].position.x,train[2].position.z,'#f08a00',7);for(const p of MP.peers.values())if(p.obj&&p.presence.g.m!='i'){if(p.presence.dr)dot(p.obj.x,p.obj.z,(performance.now()/300|0)%2?'#ff3b1f':'#ffb000',15);dot(p.obj.x,p.obj.z,'#1d5fd0',8)}for(const e of ents)dot(e.x,e.z,'#00693e',6);if(WP){let dx=WP.x-S.x,dz=WP.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#14201a',12);dot(S.x+dx*k,S.z+dz*k,'#ffd84a',9)}if(S.job){let dx=S.job.x-S.x,dz=S.job.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#ffb000',9)}mx.restore();mx.fillStyle='#14201a';mx.beginPath();mx.moveTo(118,104);mx.lineTo(128,130);mx.lineTo(118,124);mx.lineTo(108,130);mx.fill()}
-const VW={x:-850,z:-640,w:2530,h:1897.5};let spots=[];
+const VW={x:-1330,z:-1190,w:3030,h:2272.5};let spots=[];
 function mapOpen(){if(S.mode=='title')return;const c=$('mapc'),x=c.getContext('2d');x.drawImage(base,(VW.x-g.x0)*MS,(VW.z-g.z0)*MS,VW.w*MS,VW.h*MS,0,0,1200,900);const k=1200/VW.w;x.textAlign='center';for(const s of spots){const X=(s.x-VW.x)*k,Y=(s.z-VW.z)*k;x.fillStyle='#00693e';x.beginPath();x.arc(X,Y,9,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke()}x.font='700 17px Overpass,Arial,sans-serif';x.lineJoin='round';for(const s of spots){const X=(s.x-VW.x)*k,Y=(s.z-VW.z)*k;if(X<-40||X>1240||Y<0||Y>920)continue;x.lineWidth=4;x.strokeStyle='#fffc';x.strokeText(s.n,X,Y-15);x.fillStyle='#14201a';x.fillText(s.n,X,Y-15)}x.lineWidth=4;x.strokeStyle='#fff';if(S.job){x.fillStyle='#ffb000';x.beginPath();x.arc((S.job.x-VW.x)*k,(S.job.z-VW.z)*k,15,0,7);x.fill();x.stroke()}const fr=$('friends');fr.replaceChildren();for(const p of MP.peers.values()){if(!p.obj)continue;if(p.presence.dr){x.fillStyle='#ff3b1f';x.beginPath();x.arc((p.obj.x-VW.x)*k,(p.obj.z-VW.z)*k,24,0,7);x.fill()}x.fillStyle='#1d5fd0';x.beginPath();x.arc((p.obj.x-VW.x)*k,(p.obj.z-VW.z)*k,13,0,7);x.fill();x.stroke();const b=document.createElement('span');b.style.cssText='display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border-radius:8px;background:#dfe9fb;color:#14306b;font-weight:700;font-size:14px';b.textContent='● '+nameOf(p)+(p.presence.dr?' (carrying drugs)':'');fr.append(b)}youBlip(x,k);dlg('map',true)}
 // the player's own blip on the big map: a red arrow pointing where you face, labelled YOU; pinned to the edge if you're off the map
 function youBlip(x,k){let X=(S.x-VW.x)*k,Y=(S.z-VW.z)*k;const off=X<20||X>1180||Y<20||Y>880;X=clamp(X,28,1172);Y=clamp(Y,28,872);let a;if(S.mode=='drive'&&S.car)a=Math.atan2(Math.sin(S.car.h),Math.cos(S.car.h));else a=Math.atan2(-Math.sin(S.yaw),-Math.cos(S.yaw));if(S.mode=='ride'&&S.rh!=null)a=Math.atan2(Math.sin(S.rh),Math.cos(S.rh));const dx=Math.sin(a),dy=Math.cos(a);x.save();x.fillStyle='rgba(200,32,44,.22)';x.beginPath();x.arc(X,Y,34,0,7);x.fill();x.translate(X,Y);x.rotate(Math.atan2(dx,dy)*-1+PI);x.beginPath();x.moveTo(0,-24);x.lineTo(16,16);x.lineTo(0,8);x.lineTo(-16,16);x.closePath();x.fillStyle='#c8202c';x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke();x.restore();x.font='900 22px Overpass,Arial,sans-serif';x.textAlign='center';const t=off?'YOU (off map)':'YOU';x.lineWidth=5;x.strokeStyle='#fff';x.strokeText(t,X,Y-34);x.fillStyle='#c8202c';x.fillText(t,X,Y-34)}
@@ -880,7 +880,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);try{heistTick(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);try{heistTick(dt);vtTick(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();
@@ -1341,12 +1341,12 @@ function vanSpawn(){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN
 function vanPark(){const o=VAN.o;if(!o||S.car==o||!OWN||!HOMES[OWN].drive)return;const p=HOMES[OWN].drive;o.x=p[0];o.z=p[2];o.v=0;place(o)}
 function vanNear(x,z,r){const o=VAN.o;return o&&cars.includes(o)&&Math.hypot(o.x-x,o.z-z)<r}
 function heistNext(){if(S.hLoot)return{x:DROP.x,z:DROP.z,t:`Drive the money to ${DROP.n}${S.wanted?' once you’ve lost the sheriff':''}.`};if(!H.job)return null;
- if(!H.van){if(S.car&&S.car.wv){const e=homeDoor();return e?{x:e.ox,z:e.oz,t:'Drive the work van to your house.'}:null}const o=VAN.o;return o?{x:o.x,z:o.z,t:'Steal the white work van on Commerce Drive.'}:null}
+ if(!H.van){if(S.car&&S.car.wv){const e=homeDoor();return e?{x:e.ox,z:e.oz,t:'Drive the work van to your house.'}:null}const o=VAN.o;return o?{x:o.x,z:o.z,t:'Steal the work van from the Vertiv garage in Ironton. Sneak past the workers or fight them for it.'}:null}
  const i=H.cs.indexOf(0);if(i>=0)return{x:CASE[i][0],z:CASE[i][1],t:dusk()?`Photograph ${CASE[i][2]}.`:'Case the Village Hall after 8 PM. Sleep at home to skip ahead.'};
  if(!H.drill){const e=ents.find(e=>e.id=='dollar');return e?{x:e.x,z:e.z,t:'Buy a heavy-duty drill at Family Dollar.'}:null}
  return{x:VH.op[0],z:VH.op[1],t:night()?'Park the work van at the Village Hall and break in.':'Wait for 10 PM, then take the work van to the Village Hall.'}}
 let hT=0,lastPlace=null;
-function vanFail(){const o=VAN.o;VAN.o=null;if(o)o.wv=0;H.van=0;heistSave();snd(200,.5,'sawtooth',.08);toast('Mission failed: the work van is wrecked. A new one is parked on Commerce Drive, or talk to Jeremy to start the setup over.',6500);setTimeout(()=>{if(H.job)vanSpawn()},1500)}
+function vanFail(){const o=VAN.o;VAN.o=null;if(o)o.wv=0;H.van=0;heistSave();snd(200,.5,'sawtooth',.08);toast('Mission failed: the work van is wrecked. There’s another one in the Vertiv garage, or talk to Jeremy to start the setup over.',6500);setTimeout(()=>{if(H.job)vanSpawn()},1500)}
 function heistTick(dt){hT+=dt;if(S.mode=='title')return;if(H.job&&VAN.o&&VAN.o.wreck)vanFail();
  if(lastPlace=='vhall'&&S.place!='vhall')vhExit();lastPlace=S.place;
  if(hT>.5){hT=0;const n=heistNext();WP=n;if(VAN.beam){VAN.beam.visible=!!n&&S.mode!='in';if(n){VAN.beam.position.set(n.x,ground(n.x,n.z)+35,n.z)}}}
@@ -1365,7 +1365,7 @@ function heistUI(){const ck=v=>v?'<b style="color:#2e8b3e">✓</b>':'<b style="c
  if(!OWN){$('menub').innerHTML='<h2>Planning board</h2><p>Buy a house first.</p><div class="act"><button id="hx" class="p">Okay</button></div>'}
  else if(!H.job){const wait=H.last&&Date.now()-H.last<COOL;$('menub').innerHTML=`<h2>Planning board</h2><p>${wait?`Jeremy says lay low for ${Math.ceil((COOL-(Date.now()-H.last))/60e3)} more minutes.`:'Nothing pinned up yet. Talk to Jeremy at Zoar Baptist Church.'}</p><div class="act"><button id="hx" class="p">Okay</button></div>`}
  else{const n=heistNext();$('menub').innerHTML=`<h2>The Village Hall job</h2><p>The Village Hall keeps the week’s collections (water bills, fines, permit fees) in a safe in the back office until Monday. One night guard, one camera. Solo or with a friend.</p>
-  <div class="row"><b>${ck(H.van)} Steal a work van</b><span>Commerce Drive</span></div><p style="font-size:14px;margin:0 0 8px">Drive the white work van home. You’ll take it to the job so nobody looks twice.</p>
+  <div class="row"><b>${ck(H.van)} Steal a work van</b><span>Vertiv, Ironton</span></div><p style="font-size:14px;margin:0 0 8px">It’s in the maintenance garage at the Vertiv plant on South 9th Street. Three workers with wrenches keep an eye on it: sneak past them or fight them. Drive it home. You’ll take it to the job so nobody looks twice.</p>
   <div class="row"><b>${ck(H.cs.every(Boolean))} Case the building</b><span>${H.cs.filter(Boolean).length}/3 photos</span></div><p style="font-size:14px;margin:0 0 8px">After 8 PM, photograph the camera, the guard and the back door from outside.</p>
   <div class="row"><b>${ck(H.drill)} Get a drill</b><span>Family Dollar · ${money(DRILL)}</span></div><p style="font-size:14px;margin:0 0 8px">A heavy-duty drill for the safe. It gets used up on the job.</p>
   <div class="row"><b>${ck(0)} The job</b><span>10 PM to 5 AM</span></div><p style="font-size:14px;margin:0 0 8px"><b>Quiet:</b> cut the camera feed, get past or tase the guard, drill the safe without overheating it: ${money(4000)}–${money(5000)}. <b>Loud:</b> if the alarm goes off you still get the safe, but some cash burns in the scramble (${money(2500)}–${money(3500)}) and the sheriff comes hard. Then drive the bag to ${DROP.n}. A friend in your crew splits it with you, plus 10% extra.</p>
@@ -1381,7 +1381,7 @@ function jeremyUI(){let met=0;try{met=+localStorage.getItem('cg_jeremy')||0}catc
   else{body+=`<p>“${H.hv?'Same job, same town, they never learn. Want to run it again?':'Here’s one to start with. The Village Hall. Every week the collections sit in a safe in the back office until the bank pickup on Monday: water bills, fines, permits. One night guard, older fella, and one camera.'}”</p><p>“You’ll need three things: a work van nobody looks twice at, a look at the place after dark, and a drill. Do it quiet and it’s four, five thousand. Bring a friend if you want, you split it.”</p>`;btn='<button id="jgo" class="p">I’m in</button>'}}
  else{body+=`<p>“${prepsDone()?'You’re ready. After ten tonight, take the van and go.':'How’s the prep coming? It’s all on your planning board.'}”</p><p><b>Next:</b> ${heistNext()?.t||''}</p>`;btn='<button id="jre">Start the setup over</button>'}
  $('menub').innerHTML=`<h2>Jeremy</h2>${body}<div class="act">${btn}<button id="jrx"${btn.includes('jgo')?'':' class="p"'}>${btn.includes('jgo')?'Not yet':'Leave'}</button></div>`;$('jrx').onclick=()=>dlg('menu',false);
- if($('jre'))$('jre').onclick=()=>{H.van=0;H.cs=[0,0,0];if(VAN.o&&cars.includes(VAN.o)&&S.car!=VAN.o){world.remove(VAN.o.m);cars.splice(cars.indexOf(VAN.o),1)}VAN.o=null;heistSave();vanSpawn();dlg('menu',false);toast('Setup restarted. A fresh work van is parked on Commerce Drive. You’ll need new photos too. Keep the drill if you bought one.',5000)};if($('jgo'))$('jgo').onclick=()=>{H.job=1;H.van=0;H.cs=[0,0,0];heistSave();vanSpawn();dlg('menu',false);snd(660,.2);toast('Job’s on. Start with the work van on Commerce Drive. Follow the yellow light.',4500)};snd(220,.15,'triangle',.06);dlg('menu',true)}
+ if($('jre'))$('jre').onclick=()=>{H.van=0;H.cs=[0,0,0];if(VAN.o&&cars.includes(VAN.o)&&S.car!=VAN.o){world.remove(VAN.o.m);cars.splice(cars.indexOf(VAN.o),1)}VAN.o=null;heistSave();vanSpawn();dlg('menu',false);toast('Setup restarted. There’s a fresh work van in the Vertiv garage. You’ll need new photos too. Keep the drill if you bought one.',5000)};if($('jgo'))$('jgo').onclick=()=>{H.job=1;H.van=0;H.cs=[0,0,0];heistSave();vanSpawn();dlg('menu',false);snd(660,.2);toast('Job’s on. Start with the work van in the Vertiv garage in Ironton. Follow the yellow light.',4500)};snd(220,.15,'triangle',.06);dlg('menu',true)}
 // inside the Village Hall
 const VS={};
 function vhEnter(){S.place='vhall';S.mode='in';room.clear();const w=14,d=12,Hh=3.2,q=new G(),f=tf(0,0,0,0),obs=[],ob=(x,z,hw,hd)=>obs.push([x,z,hw,hd]);
@@ -1475,9 +1475,9 @@ function driftFx(o,K,dt,hb){const sl=Math.abs(o.sl),sp=Math.hypot(o.v,o.sl);dfxT
 // ---- stamina: blocking costs stamina (not energy); it refills by itself a few seconds after the fight goes quiet
 S.st=100;S.stT=99;S.gb=0;
 // how hard each attacking weapon hits your guard, and how well your own weapon absorbs it (hidden stats)
-const HIT_COST={fists:12,taser:12,knife:16,pipe:22,bat:22,crowbar:22,baton:22};
+const HIT_COST={fists:12,taser:12,knife:16,pipe:22,bat:22,crowbar:22,baton:22,wrench:22};
 const GUARD={fists:1,taser:1.2,knife:1.1,pipe:.85,bat:.75,crowbar:.6};
-const WNAME={knife:'knife',pipe:'pipe',bat:'bat',crowbar:'crowbar',baton:'baton'};
+const WNAME={knife:'knife',pipe:'pipe',bat:'bat',crowbar:'crowbar',baton:'baton',wrench:'wrench'};
 function stamHit(w){w=w||'fists';const mine=S.weapon||'fists';S.stT=0;
  if(mine=='fists'&&WNAME[w]){S.st=0;if(!S.gb){S.gb=1;toast(`Guard broken! Bare hands can’t stop a ${WNAME[w]}. Get a weapon from Family Dollar.`,3200);snd(160,.3,'sawtooth',.08);S.shake=Math.min(.35,(S.shake||0)+.2)}return}
  S.st=Math.max(0,S.st-(HIT_COST[w]||12)*(GUARD[mine]||1));if(S.st<=0&&!S.gb){S.gb=1;toast('Too tired to block! Back off and catch your breath.',2400);snd(160,.3,'sawtooth',.08)}}
@@ -1496,6 +1496,51 @@ function alarmTick(dt){let el=document.getElementById('salarm');const on=TRK&&TR
 function carPen(a,Ka,b){const Kb=KINDS[b.k]||KINDS.sedan,dx=a.x-b.x,dz=a.z-b.z;if(dx*dx+dz*dz>((Ka.l+Kb.l)/2+.5)**2)return null;
  const ha=a.h,hb=b.h!=null?b.h:(b.m?b.m.rotation.y:0),A=[[Math.sin(ha),Math.cos(ha),Ka.l/2],[Math.cos(ha),-Math.sin(ha),Ka.w/2]],B=[[Math.sin(hb),Math.cos(hb),Kb.l/2],[Math.cos(hb),-Math.sin(hb),Kb.w/2]];
  let best=1e9,bx=0,bz=0;for(const ax of[A[0],A[1],B[0],B[1]]){const nx=ax[0],nz=ax[1],ra=A[0][2]*Math.abs(A[0][0]*nx+A[0][1]*nz)+A[1][2]*Math.abs(A[1][0]*nx+A[1][1]*nz),rb=B[0][2]*Math.abs(B[0][0]*nx+B[0][1]*nz)+B[1][2]*Math.abs(B[1][0]*nx+B[1][1]*nz),dd=dx*nx+dz*nz,ov=ra+rb-Math.abs(dd);if(ov<=0)return null;if(ov<best){best=ov;const sg=dd<0?-1:1;bx=nx*sg*ov;bz=nz*sg*ov}}return[bx,bz]}
+
+// ---- Vertiv (Ironton): the big plant on South 9th Street. The heist's work van is kept in its maintenance garage.
+const VT={x:-1170.9,z:-1069.7,r:.418,W:134,D:137,H:10,n:'Vertiv'};
+function vtF(lx,lz){const c=Math.cos(VT.r),s=Math.sin(VT.r);return[VT.x+lx*c+lz*s,VT.z-lx*s+lz*c]}
+function vertivBuild(){const{x:CX,z:CZ,r,W,D,H}=VT,y=tri(CX,CZ)+.2,q=new G(),f=tf(CX,y,CZ,r),wall='#d6dadd',roof='#c8ccd0',trim='#9aa2a9';VT.y=y;
+ q.box(f,0,-5,0,W+.4,5.05,D+.4,'#8e9296');q.box(f,0,0,0,W,H,D,wall);q.box(f,0,H,0,W+.5,.4,D+.5,trim);q.box(f,0,H+.4,0,W-1,.05,D-1,roof);
+ for(let i=-4;i<=4;i++)q.box(f,i*14,H+.45,0,.3,.25,D-4,'#b9bec3');for(let i=0;i<10;i++)q.box(f,-50+(i%5)*24,H+.45,-40+((i/5)|0)*70,4,2,3,'#a7adb2');
+ // office front on the east side facing the parking lot, with the red Vertiv sign
+ q.box(f,W/2+.6,0,-34,1.2,5.5,40,'#e9ecee');for(let k=0;k<6;k++)q.box(f,W/2+1.25,1.2,-50+k*6.4,.06,2.8,4.6,'#3b5c7a');q.box(f,W/2+1.25,0,-28,.08,2.6,3.6,'#2a3a4a');
+ q.box(f,W/2+.04,H-3.6,-34,.12,2.6,18,'#d4172b');
+ // loading docks along the south wall, lumber stacks
+ for(let i=0;i<7;i++){q.box(f,-48+i*14,0,D/2+.05,4.2,4.4,.12,'#6f7780');q.box(f,-48+i*14,4.6,D/2+.3,5,.3,.8,trim)}
+ for(let i=0;i<5;i++)q.box(f,-30+i*9,0,D/2+8,6,1.2+(i%3)*.5,2.4,'#c9a36a');
+ world.add(q.mesh(mat));const[ox,oz]=[CX,CZ];addOBB(ox,oz,r,W/2,D/2,y-5,y+H+1);
+ {const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#d4172b';x.fillRect(0,0,512,128);x.fillStyle='#fff';x.font='900 92px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('VERTIV',256,68);
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const p=new T.Mesh(new T.PlaneGeometry(17.6,2.4),new T.MeshBasicMaterial({map:tx}));const pp=f(W/2+.12,H-2.3,-34);p.position.set(pp[0],pp[1],pp[2]);p.rotation.y=r+PI/2;world.add(p)}
+ // parking lot on the east side
+ {const C=[vtF(W/2+2,-68),vtF(W/2+40,-68),vtF(W/2+40,40),vtF(W/2+2,40)];ppPoly(C,'#3a3c40',.14,roadMat);for(let k=-64;k<38;k+=3){const a=vtF(W/2+8,k),b=vtF(W/2+16,k),a2=vtF(W/2+26,k),b2=vtF(W/2+34,k);ppStrip([a,b],.12,'#e8e8e0',.17,paintMat);ppStrip([a2,b2],.12,'#e8e8e0',.17,paintMat)}}
+ // the maintenance garage, northwest corner of the yard, roll-up door open to the yard
+ const gx=-W/2+12,gz=-D/2-14,G2=vtF(gx,gz),gy=Math.max(ground(G2[0],G2[1]),tri(G2[0],G2[1]))+.15;VT.gar={x:G2[0],z:G2[1],y:gy,lx:gx,lz:gz};
+ {const g=new G(),ff=tf(G2[0],gy,G2[1],r),gw=16,gd=12,gh=6;g.box(ff,0,-4,0,gw+.4,4.05,gd+.4,'#8e9296');g.box(ff,0,0,0,gw,.12,gd,'#7b7f84');
+  g.box(ff,0,0,gd/2,gw,gh,.3,'#c7ccd1');g.box(ff,-gw/2,0,0,.3,gh,gd,'#c7ccd1');g.box(ff,gw/2,0,0,.3,gh,gd,'#c7ccd1');g.box(ff,-gw/2+2,0,-gd/2,4,gh,.3,'#c7ccd1');g.box(ff,gw/2-2,0,-gd/2,4,gh,.3,'#c7ccd1');g.box(ff,0,gh-1.2,-gd/2,gw-8,1.2,.3,'#c7ccd1');
+  g.box(ff,0,gh,0,gw+.6,.3,gd+.6,'#7d858c');g.box(ff,0,gh-1.5,-gd/2-.05,gw-8.2,.25,.25,'#555');for(let k=0;k<3;k++)g.box(ff,0,gh-1.2+k*.12,-gd/2+.4,gw-8.4,.1,.6,'#9aa3aa');
+  g.box(ff,-gw/2+.8,0,1,1.2,1,4,'#6b4a33');g.box(ff,-gw/2+.8,1,1,1.3,.06,4.1,'#8a8f94');for(let k=0;k<4;k++)g.box(ff,-gw/2+.4,1.6,-.4+k*.9,.1,.6,.5,'#c0181b');g.box(ff,gw/2-1,0,2,1.4,1.8,.8,'#c0181b');
+  g.box(ff,0,gh+.3,-gd/2-.1,7,1.1,.12,'#d4172b');world.add(g.mesh(mat));
+  addOBB(...vtF(gx,gz+gd/2),r,gw/2,.3,gy-2,gy+gh);addOBB(...vtF(gx-gw/2,gz),r,.3,gd/2,gy-2,gy+gh);addOBB(...vtF(gx+gw/2,gz),r,.3,gd/2,gy-2,gy+gh);addOBB(...vtF(gx-gw/2+2,gz-gd/2),r,2,.3,gy-2,gy+gh);addOBB(...vtF(gx+gw/2-2,gz-gd/2),r,2,.3,gy-2,gy+gh)}
+ // the van parks inside, nose out toward the door
+ VAN_SPOT.x=G2[0];VAN_SPOT.z=G2[1];VAN_SPOT.h=r+PI}
+// three workers in hi-vis vests and hard hats, carrying wrenches. They patrol; if one sees you, they all come at you.
+const VWR=[[[-5.6,3],[-5.6,-1.5]],[[-8,-16],[8,-16],[8,-24],[-8,-24]],[[-20,-8],[-20,-30],[-6,-30]]];
+const VTS={on:0,w:[],al:0,det:0,t:0};
+function giveWrench(f){f.wpn='wrench';f.dmg=15;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.28,.06,.06,.5,'#8b9399');q.box(ff,0,-.72,.56,.16,.06,.1,'#8b9399');q.box(ff,0,-.73,.06,.08,.08,.16,'#c0181b');f.m.arm.add(q.mesh(mat))}
+function vtSpawn(){vtClear();const C={shirt:'#d7e335',hat:'#f2f2f2'};for(let i=0;i<3;i++){const p=VWR[i][0],[x,z]=vtW(p),f=addFoe(x,z,{x,z},{gang:{n:'Vertiv worker'},yelled:1},false,false,C);f.st='patrol';f.loot=0;f.hg=0;f.vt=i;f.wp=0;f.wait=1+Math.random()*2;giveWrench(f);VTS.w.push(f)}VTS.on=1;VTS.al=0;VTS.det=0}
+function vtW(p){const g=VT.gar;return vtF(g.lx+p[0],g.lz+p[1])}
+function vtClear(){for(const f of VTS.w)if(FOES.includes(f))foeRemove(f);VTS.w=[];VTS.on=0}
+function vtTick(dt){if(!VT.gar)return;const need=H.job&&!H.van&&VAN.o&&S.car!==VAN.o,d=Math.hypot(S.x-VT.gar.x,S.z-VT.gar.z);
+ if(!VTS.on){if(need&&d<220)vtSpawn();return}
+ if(!need){if(d>140)vtClear();return}if(d>420){vtClear();return}
+ VTS.t+=dt;let seen=0;
+ for(const f of VTS.w){if(f.st=='ko')continue;
+  if(f.st=='patrol'){const R=VWR[f.vt],t=vtW(R[f.wp]),dx=t[0]-f.x,dz=t[1]-f.z,dd=Math.hypot(dx,dz);if(f.wait>0){f.wait-=dt;if(f.vt==0)f.h=Math.atan2(-Math.cos(VT.r),Math.sin(VT.r))+Math.sin(VTS.t*.5)*.25;else f.h+=Math.sin(VTS.t*.8+f.vt)*dt*.6}else if(dd<.3){f.wp=(f.wp+1)%R.length;f.wait=f.vt==0?5+Math.random()*4:1.5+Math.random()*2}else{const sp=1.3*dt;f.x+=dx/dd*Math.min(sp,dd);f.z+=dz/dd*Math.min(sp,dd);f.y=ground(f.x,f.z,f.y+1);f.h=Math.atan2(dx,dz)}
+   const ex=S.x-f.x,ez=S.z-f.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(f.h)+ez*Math.cos(f.h))/(ed||1);if(S.mode!='in'&&(ed<9&&fwd>.6||ed<1.6)){seen=Math.max(seen,ed<4?2.2:1.2)}f.m.bang.visible=VTS.det>.15&&ed<12}
+  else if(!VTS.al)vtAlarm('One of the workers is fighting you!')}
+ VTS.det=seen?VTS.det+dt*seen:Math.max(0,VTS.det-dt*.7);if(VTS.det>=1&&!VTS.al)vtAlarm('A Vertiv worker spotted you!')}
+function vtAlarm(why){VTS.al=1;for(const f of VTS.w)if(f.st!='ko'){f.st='chase';f.m.bang.visible=false;f.post={x:VT.gar.x,z:VT.gar.z}}toast(`${why} Fight them off or grab the van and go.`,3600);snd(500,.25,'square',.07);setTimeout(()=>snd(400,.25,'square',.07),220)}
 
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
@@ -1572,7 +1617,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=findAction();const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'&&!open?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
  if(ht>.4){ht=0;hud();if(S.mode=='in')$('street').textContent=P[S.place].n;else{const n=nearRoad(S.x,S.z);$('street').textContent=n&&n[0][5]?(n[0][5].replace('52','US 52').replace('US US','US')):'Coal Grove'}}}
 async function start(){try{D=await(await fetch('town.json')).json();await new Promise(r=>setTimeout(r,30));build();populate();drawMap();try{await document.fonts.ready}catch(e){}
- spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Village Hall',-256,-128],['Sports complex',-115,470],['Riverfront',-745,350]])spots.push({n,x,z});
+ spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Village Hall',-256,-128],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
  requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}

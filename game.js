@@ -775,8 +775,8 @@ function cashierFight(id){const R=ROB[id],c={shirt:id=='clarks'?'#2a5aa5':'#c326
 
 // ---- Gear from Family Dollar: melee weapons and body armor ----
 Object.assign(WEAPONS,{
- bat:{n:'Baseball bat',dmg:30,counter:12,range:2.9,cd:.6,cone:.4,sound:95,kb:.9,price:113,blurb:'Hits hard and reaches farther, but swings slower.'},
- crowbar:{n:'Crowbar',dmg:26,counter:20,range:2.5,cd:.45,cone:.45,sound:160,kb:.5,price:169,blurb:'Fast swings and brutal counter-hits.'}});
+ bat:{n:'Baseball bat',dmg:30,counter:12,range:2.9,cd:.6,cone:.4,sound:95,kb:.9,price:110,blurb:'Hits hard and reaches farther, but swings slower.'},
+ crowbar:{n:'Crowbar',dmg:26,counter:20,range:2.5,cd:.45,cone:.45,sound:160,kb:.5,price:160,blurb:'Fast swings and brutal counter-hits.'}});
 const ARMOR={price:120,amount:50};
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists';S.armor=clamp(+g.armor||0,0,ARMOR.amount)}catch(e){S.owned=[];S.weapon='fists';S.armor=0}})();
 function gearSave(){try{localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:Math.round(S.armor)})}catch(e){}try{cloudSoon()}catch(e){}}
@@ -1265,7 +1265,7 @@ function monAction(){const m=MI;if(m.st>=6)return null;
 // ---- Property, new weapons, and Jeremy's first job: the Village Hall ----
 Object.assign(WEAPONS,{
  pipe:{n:'Lead pipe',dmg:24,counter:14,range:2.6,cd:.5,cone:.45,sound:140,kb:.6,price:75,blurb:'Cheap and heavy, with decent reach.'},
- knife:{n:'Knife',dmg:32,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:225,blurb:'Fastest and deadliest, but you have to get close.'},
+ knife:{n:'Knife',dmg:32,counter:18,range:2.1,cd:.38,cone:.5,sound:200,kb:.25,price:215,blurb:'Fastest and deadliest, but you have to get close.'},
  taser:{n:'Taser',dmg:15,counter:0,range:4.2,cd:3.5,cone:.35,sound:900,kb:0,price:300,taser:1,blurb:'Drops a security guard instantly and quietly. Stuns anyone else for a moment.'}});
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists'}catch(e){}})();
 {const st=document.createElement('style');st.textContent=`#fists[data-w=pipe] .wp{display:block;width:18px;height:220px;border-radius:6px;background:linear-gradient(90deg,#4a4d50,#9aa0a4 45%,#55595c);box-shadow:0 0 0 3px #222}

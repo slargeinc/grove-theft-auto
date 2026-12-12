@@ -91,7 +91,7 @@ function build(){
  const RL=new G();for(const p of D.rails){const[q]=resample(p,6);strip(RL,q,1.7,'#8a8177',.12);strip(RL,q.map((c,i)=>c),.05,'#555',.2)}world.add(RL.mesh(roadMat,0));
  const RL2=new G();for(const p of D.rails){const[q]=resample(p,6);const o=s=>q.map((c,i)=>{const a=q[Math.max(0,i-1)],n=q[Math.min(q.length-1,i+1)],l=Math.hypot(n[0]-a[0],n[1]-a[1])||1;return[c[0]-(n[1]-a[1])/l*s,c[1]+(n[0]-a[0])/l*s]});strip(RL2,o(.72),.08,'#3d3a38',.3);strip(RL2,o(-.72),.08,'#3d3a38',.3)}world.add(RL2.mesh(paintMat,0));
  const CK=new G();for(const p of D.creeks){const[q]=resample(p,8);strip(CK,q,2,'#6d8c92',.06)}world.add(CK.mesh(areaMat,0));
- D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();carLot();trees();props();fields();cemPaths();cem.forEach(cemetery);
+ D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}carLot();trees();props();fields();cemPaths();cem.forEach(cemetery);
 }
 const WALL=['#e9e6dd','#dcd6c4','#cfd6d8','#b9c4b4','#a54f3d','#8f4637','#e7dcb8','#9fb0bd','#f0eeea','#c7b79c','#7c8b78','#b0604a'],ROOF=['#4a4744','#5b4a41','#3d4247','#6b5a4c','#74423a','#505a52'];
 let targets=[];
@@ -397,10 +397,10 @@ function refreshMine(){const o=garage[0];if(!o)return;const cur=cars.find(c=>c.m
 async function cloudLoad(code){const sb=getSB();if(!sb)return false;const me=!!CLOUD.user;const{data,error}=me?await sb.rpc('gta_load_me',{p_code:CLOUD.code}):await sb.rpc('gta_load',{p_code:code});if(error||!data)return false;
  const fresh=!data.name&&(!data.garage||!data.garage.length)&&+data.money==60&&!data.deliveries;
  if(fresh&&(me||code==CLOUD.code)){CLOUD.ok=true;CLOUD.last='';await cloudSave();return true}
- S.money=+data.money;S.done=data.deliveries||0;garage.length=0;for(const o of data.garage||[])if(o&&KINDS[o.k]&&/^#[0-9a-f]{6}$/i.test(o.c))garage.push({k:o.k,c:o.c});saveGarage();if(data.name)setName(data.name);
+ S.money=+data.money;S.done=data.deliveries||0;garage.length=0;for(const o of data.garage||[])if(o&&KINDS[o.k]&&/^#[0-9a-f]{6}$/i.test(o.c))garage.push({k:o.k,c:o.c});saveGarage();if(data.name)setName(data.name);if(data.gear&&Object.keys(data.gear).length){S.drugs=Math.max(0,data.drugs|0);S.stash=Math.max(0,data.stash|0);S.owned=(data.gear.owned||[]).filter(w=>WEAPONS[w]&&w!='fists');S.weapon=S.owned.includes(data.gear.weapon)?data.gear.weapon:'fists';S.armor=clamp(+data.gear.armor||0,0,ARMOR.amount);try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash});localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:S.armor})}catch(e){}if(typeof gearUI=='function')gearUI()}
  try{localStorage.cg1=JSON.stringify({money:S.money,done:S.done})}catch(e){}refreshMine();CLOUD.ok=true;CLOUD.last='';hud();return true}
-async function cloudSave(){const sb=getSB();if(!sb||!CLOUD.ok)return;const body={p_code:CLOUD.code,p_name:MP.nick,p_money:+S.money.toFixed(2),p_garage:garage,p_deliveries:S.done||0},j=JSON.stringify(body);if(j==CLOUD.last)return;CLOUD.last=j;
- const{data,error}=CLOUD.user?await sb.rpc('gta_save_me',{p_name:body.p_name,p_money:body.p_money,p_garage:body.p_garage,p_deliveries:body.p_deliveries}):await sb.rpc('gta_save',body);if(error){CLOUD.last='';return}if(data&&+data.money<S.money-.01){S.money=+data.money;hud()}}
+async function cloudSave(){const sb=getSB();if(!sb||!CLOUD.ok)return;const body={p_code:CLOUD.code,p_name:MP.nick,p_money:+S.money.toFixed(2),p_garage:garage,p_deliveries:S.done||0,p_drugs:S.drugs|0,p_stash:S.stash|0,p_gear:{owned:S.owned||[],weapon:S.weapon||'fists',armor:Math.round(S.armor||0)}},j=JSON.stringify(body);if(j==CLOUD.last)return;CLOUD.last=j;
+ const{data,error}=CLOUD.user?await sb.rpc('gta_save_me',{p_name:body.p_name,p_money:body.p_money,p_garage:body.p_garage,p_deliveries:body.p_deliveries,p_drugs:body.p_drugs,p_stash:body.p_stash,p_gear:body.p_gear}):await sb.rpc('gta_save',body);if(error){CLOUD.last='';return}if(data&&+data.money<S.money-.01){S.money=+data.money;hud()}if(data&&data.gear){let ch=false;if((data.drugs|0)+(data.stash|0)<(S.drugs|0)+(S.stash|0)){S.drugs=data.drugs|0;S.stash=data.stash|0;ch=true}const own=(data.gear.owned||[]);if(S.owned&&S.owned.some(w=>!own.includes(w))){S.owned=S.owned.filter(w=>own.includes(w));if(!S.owned.includes(S.weapon))S.weapon='fists';ch=true}if(ch){try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash});localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:Math.round(S.armor)})}catch(e){}CLOUD.last='';hud()}}}
 function authUI(){const u=CLOUD.user;$('acct-in').style.display=u?'':'none';$('acct-out').style.display=u?'none':'';if(u)$('acctwho').textContent=u.email||'your account';$('signbtn').textContent=u?'Signed in':'Sign in to save';}
 function signinOpen(){if(CLOUD.user){toast('You’re signed in as '+(CLOUD.user.email||'your account')+'.',2500);return}$('sie').value='';$('sim').textContent='';$('sic').style.display='none';dlg('signin',1);setTimeout(()=>{try{$('sie').focus()}catch(e){}},50)}
 async function cloudStart(){try{const sb=getSB();if(!sb)return;$('cloud').style.display='';$('signbtn').style.display='';$('codev').textContent=CLOUD.code;
@@ -676,7 +676,7 @@ KINDS.armored={w:2.4,l:6.4,v:28,n:'armored truck'};
 S.hp=100;S.hpT=99;S.punchT=0;S.blockM=0;S.blockT=0;
 const DRUG_PRICE=140;
 (()=>{try{const d=JSON.parse(localStorage.gtaDrugs||'{}');S.drugs=Math.max(0,d.c|0);S.stash=Math.max(0,d.s|0)}catch(e){S.drugs=0;S.stash=0}})();
-function drugSave(){try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash})}catch(e){}}
+function drugSave(){try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash})}catch(e){}try{cloudSoon()}catch(e){}}
 const isBlock=()=>(S.mode=='walk'||S.mode=='in')&&!open&&!!(keys.KeyK||S.blockM||S.blockT);
 
 // ---- car wash repairs
@@ -779,7 +779,7 @@ Object.assign(WEAPONS,{
  crowbar:{n:'Crowbar',dmg:26,counter:20,range:2.5,cd:.45,cone:.45,sound:160,kb:.5,price:225,blurb:'Fast swings and brutal counter-hits.'}});
 const ARMOR={price:120,amount:50};
 (()=>{try{const g=JSON.parse(localStorage.gtaGear||'{}');S.owned=Array.isArray(g.owned)?g.owned.filter(w=>WEAPONS[w]&&w!='fists'):[];S.weapon=S.owned.includes(g.weapon)?g.weapon:'fists';S.armor=clamp(+g.armor||0,0,ARMOR.amount)}catch(e){S.owned=[];S.weapon='fists';S.armor=0}})();
-function gearSave(){try{localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:Math.round(S.armor)})}catch(e){}}
+function gearSave(){try{localStorage.gtaGear=JSON.stringify({owned:S.owned,weapon:S.weapon,armor:Math.round(S.armor)})}catch(e){}try{cloudSoon()}catch(e){}}
 function cycleWeapon(){const list=['fists',...S.owned];if(list.length<2){toast('Buy a bat or crowbar at Family Dollar.',2400);return}S.weapon=list[(list.indexOf(S.weapon)+1)%list.length];gearSave();snd(420,.06);toast(WEAPONS[S.weapon].n,900);gearUI();hud()}
 function gearHTML(){const row=(k)=>{const w=WEAPONS[k],own=S.owned.includes(k);return`<div class="row"><b>${w.n}<br><span style="font-weight:500;font-size:13px;opacity:.75">${w.blurb}</span></b><span>${money(w.price)}</span><button class="q gb" data-g="${k}" style="width:auto;padding:0 12px"${own?' disabled':''}>${own?'Owned':'Buy'}</button></div>`};
  return`<h3 style="margin:16px 0 4px">Hardware aisle</h3>`+row('bat')+row('crowbar')+`<div class="row"><b>Body armor<br><span style="font-weight:500;font-size:13px;opacity:.75">Soaks up the next ${ARMOR.amount} damage. You have ${Math.round(S.armor)}.</span></b><span>${money(ARMOR.price)}</span><button class="q gb" data-g="armor" style="width:auto;padding:0 12px"${S.armor>=ARMOR.amount?' disabled':''}>${S.armor>=ARMOR.amount?'Full':'Buy'}</button></div>`}
@@ -996,6 +996,54 @@ function homeAction(){const x=S.ix,z=S.iz;
  if(Math.hypot(x+4,z+4.4)<1.4)return['Pet the cat',()=>{toast('The cat purrs and immediately walks away.',2200);snd(180,.25,'triangle',.05)}];
  if(Math.hypot(x+6.6,z-2.2)<1.6)return['Watch TV',()=>toast(['Channel 3 news: traffic backed up at the Marion Pike roundabout.','A rerun of a 90s sitcom. You laugh anyway.','Weather: cloudy over the Ohio River, chance of rain.','A local car lot ad. The prices seem suspiciously low.'][Math.random()*4|0],3200)];
  return null}
+
+// ---- Paul Porter Park, laid out from satellite imagery ----
+const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
+const PP={
+ loop:[[660,550],[650,470],[655,400],[690,345],[760,326],[840,330],[910,352],[945,392],[950,450],[930,500],[890,550],[840,578],[790,583]],
+ rail:[[700,322],[770,312],[850,316],[920,338],[958,385],[963,450],[940,510],[900,560]],
+ walk:[[790,500],[790,565]],
+ park:[[650,560],[900,560],[905,600],[640,605]]};
+function ppStrip(pts,w,col,lift,matl){const q=new G();for(let i=0;i<pts.length-1;i++){const[ax,az]=pts[i],[bx,bz]=pts[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2,n=Math.max(1,Math.ceil(l/3));
+  for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,x0=ax+dx*t0,z0=az+dz*t0,x1=ax+dx*t1,z1=az+dz*t1,y=(x,z)=>ground(x,z)+lift;
+   q.quad([x0-nx,y(x0-nx,z0-nz),z0-nz],[x0+nx,y(x0+nx,z0+nz),z0+nz],[x1+nx,y(x1+nx,z1+nz),z1+nz],[x1-nx,y(x1-nx,z1-nz),z1-nz],col)}}world.add(q.mesh(matl,0))}
+function ppPoly(pts,col,lift,matl){const q=new G(),cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+ for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];for(let k=0;k<4;k++){const t0=k/4,t1=(k+1)/4,P=(t,s)=>{const x=cx+(lerp(a[0],b[0],s)-cx)*t,z=cz+(lerp(a[1],b[1],s)-cz)*t;return[x,ground(x,z)+lift,z]};q.quad(P(t0,0),P(t1,0),P(t1,1),P(t0,1),col)}}world.add(q.mesh(matl,0))}
+function ppDisc(x,z,r,col,lift,matl){const q=new G();for(let i=0;i<24;i++){const a0=i/24*PI*2,a1=(i+1)/24*PI*2;for(let k=0;k<3;k++){const P=(t,a)=>{const X=x+Math.sin(a)*r*t,Z=z+Math.cos(a)*r*t;return[X,ground(X,Z)+lift,Z]};q.quad(P(k/3,a0),P((k+1)/3,a0),P((k+1)/3,a1),P(k/3,a1),col)}}world.add(q.mesh(matl,0))}
+function ppShelter(x,z,r,w,d,roof,posts){const y=ground(x,z),q=new G(),f=tf(x,y,z,r);q.box(f,0,-.3,0,w+.6,.45,d+.6,'#bdb8ad');
+ const px=w/2-.25,pz=d/2-.25;for(const sx of[-1,0,1])for(const sz of[-1,1])if(posts>4||sx){q.box(f,sx*px,.15,sz*pz,.28,2.75,.28,'#6d4f35');addOBB(...(p=>[p[0],p[2]])(f(sx*px,0,sz*pz)),r,.18,.18,y-1,y+3)}
+ const e=.7,h0=2.9,h1=4.2;q.quad(f(-w/2-e,h0,d/2+e),f(w/2+e,h0,d/2+e),f(w/2-d/4,h1,0),f(-w/2+d/4,h1,0),roof);q.quad(f(w/2+e,h0,-d/2-e),f(-w/2-e,h0,-d/2-e),f(-w/2+d/4,h1,0),f(w/2-d/4,h1,0),roof);q.tri(f(w/2+e,h0,d/2+e),f(w/2+e,h0,-d/2-e),f(w/2-d/4,h1,0),roof);q.tri(f(-w/2-e,h0,-d/2-e),f(-w/2-e,h0,d/2+e),f(-w/2+d/4,h1,0),roof);
+ q.box(f,0,2.75,0,w,.18,d,'#7a5a3e');const nt=Math.max(1,Math.floor(w/3.4));for(let i=0;i<nt;i++)ppTable(q,f,-w/2+w*(i+.5)/nt,0);
+ world.add(q.mesh(mat))}
+function ppTable(q,f,x,z){q.box(f,x,.72,z,1.9,.07,.8,'#8a6a45');for(const s of[-1,1]){q.box(f,x,.42,z+s*.62,1.9,.06,.3,'#8a6a45');q.box(f,x+s*.7,0,z,.12,.72,.12,'#555')}}
+function ppTree(q,x,z,s){const y=ground(x,z),f=tf(x,y,z,0),g=['#3d6e32','#477a36','#35602c'][Math.abs(x*7+z*3|0)%3];q.box(f,0,0,0,.4*s,2.6*s,.4*s,'#5b4632');q.box(f,0,2.2*s,0,3.2*s,2.4*s,3.2*s,g);q.box(f,0,3.9*s,0,2.2*s,1.5*s,2.2*s,g);addOBB(x,z,0,.3*s,.3*s,y-1,y+3)}
+function parkBuild(){const P=a=>a.map(([sx,sy])=>[PPX(sx),PPZ(sy)]);
+ ppPoly(P(PP.park),'#b9b2a2',.14,roadMat);ppStrip(P(PP.loop),5,'#a9a294',.15,roadMat);ppStrip(P(PP.walk),2.2,'#d6d1c6',.17,paintMat);ppDisc(PPX(770),PPZ(485),6.5,'#d6d1c6',.17,paintMat);
+ // little train track for the holiday train
+ {const r=P(PP.rail);ppStrip(r,1.6,'#6b5a48',.16,paintMat);const q=new G();for(let i=0;i<r.length-1;i++){const[ax,az]=r[i],[bx,bz]=r[i+1],l=Math.hypot(bx-ax,bz-az),h=Math.atan2(bx-ax,bz-az);for(let t=0;t<l;t+=1){const x=ax+(bx-ax)*t/l,z=az+(bz-az)*t/l,y=ground(x,z)+.17,f=tf(x,y,z,h);q.box(f,0,0,0,1.4,.06,.22,'#4a3b2c');q.box(f,-.42,.06,0,.07,.07,1.02,'#8a8f94');q.box(f,.42,.06,0,.07,.07,1.02,'#8a8f94')}}world.add(q.mesh(mat,0))}
+ // shelters: the big reservable one, the small first-come one, and the newer one on the east side
+ ppShelter(PPX(712),PPZ(447),.35,15,11,'#8a3324',6);ppShelter(PPX(800),PPZ(470),0,6.5,10.5,'#6b4a32',4);ppShelter(PPX(933),PPZ(375),.2,11,7.5,'#5f666d',6);
+ // small block building (restrooms) and the east building
+ for(const[sx,sy,w,d,c,rc]of[[690,405,8,8,'#c9b79a','#4a4744'],[958,512,7,9,'#7a4a32','#4a3b30']]){const x=PPX(sx),z=PPZ(sy),y=ground(x,z),q=new G(),f=tf(x,y,z,.25);q.box(f,0,-.8,0,w,3.6,d,c);q.box(f,0,2.8,0,w+.5,.2,d+.5,rc);q.box(f,-w/4,0,d/2+.02,1,2.1,.06,'#3b4652');q.box(f,w/4,0,d/2+.02,1,2.1,.06,'#3b4652');world.add(q.mesh(mat));addOBB(x,z,.25,w/2,d/2,y-2,y+4)}
+ // McDaniel Playground
+ {const x=PPX(770),z=PPZ(385),y=ground(x,z),q=new G(),f=tf(x,y,z,.3);ppDisc(x,z,9,'#8a5a36',.16,paintMat);
+  for(const[a,b]of[[-2,-1.5],[1.5,-1.5],[-2,1.5],[1.5,1.5]])q.box(f,a,0,b,.16,2.4,.16,'#2a5aa5');q.box(f,-.25,1.3,0,4,.14,3.4,'#e0b420');q.box(f,-.25,2.4,0,4.3,.12,3.7,'#c0181b');
+  for(let k=0;k<6;k++)q.box(f,-2.6-k*.0,1.3-k*.22,-.6+0*k,.1,.06,.6,'#555');q.box(f,3.2,.05,0,.9,1.3,.12,'#2a5aa5');
+  const sl=(s)=>q.quad(f(1.75,1.35,-.5+s),f(1.75,1.35,.5+s),f(5,.25,.5+s),f(5,.25,-.5+s),'#18a34a');sl(0);
+  q.box(f,0,0,5.2,.14,2.6,.14,'#555');q.box(f,4.5,0,5.2,.14,2.6,.14,'#555');q.box(f,2.25,2.5,5.2,4.8,.14,.14,'#555');for(const sx of[1.2,3.3]){q.box(f,sx-.25,1.1,5.2,.03,1.4,.03,'#333');q.box(f,sx+.25,1.1,5.2,.03,1.4,.03,'#333');q.box(f,sx,.95,5.2,.6,.06,.25,'#222')}
+  q.box(f,-5,0,-3,.12,.9,.12,'#555');q.box(f,-5,.9,-3,1.4,.5,.06,'#1b5e3a');world.add(q.mesh(mat));addOBB(x,z,.3,2.4,2,y-1,y+3)
+  const sg=label('McDaniel Playground','#1b5e3a');sg.scale.multiplyScalar(.3);sg.position.set(x,y+3.6,z);world.add(sg)}
+ // sand court with a net
+ {const x=PPX(890),z=PPZ(410),y=ground(x,z),q=new G(),f=tf(x,y,z,.4);ppPoly([[x-6,z-4],[x+6,z-4],[x+6,z+4],[x-6,z+4]],'#d9c79a',.16,paintMat);q.box(f,-4.6,0,0,.1,2.4,.1,'#666');q.box(f,4.6,0,0,.1,2.4,.1,'#666');q.box(f,0,1.6,0,9.2,.8,.03,'#eeeeee');world.add(q.mesh(mat))}
+ // round plaza with a small gazebo, benches and lamps along the walk
+ {const x=PPX(770),z=PPZ(485),y=ground(x,z),q=new G(),f=tf(x,y,z,0);for(let i=0;i<6;i++){const a=i/6*PI*2;q.box(f,Math.sin(a)*1.8,0,Math.cos(a)*1.8,.16,2.5,.16,'#f2f2ec')}q.box(f,0,.1,0,4.2,.2,4.2,'#d8d2c4');q.quad(f(-2.4,2.5,2.4),f(2.4,2.5,2.4),f(0,3.6,0),f(0,3.6,0),'#3d4146');q.quad(f(2.4,2.5,-2.4),f(-2.4,2.5,-2.4),f(0,3.6,0),f(0,3.6,0),'#3d4146');q.tri(f(2.4,2.5,2.4),f(2.4,2.5,-2.4),f(0,3.6,0),'#3d4146');q.tri(f(-2.4,2.5,-2.4),f(-2.4,2.5,2.4),f(0,3.6,0),'#3d4146');world.add(q.mesh(mat))}
+ {const q=new G();for(const[sx,sy,h]of[[780,520,0],[800,540,PI],[760,470,0],[740,470,.3],[850,470,1.2],[700,500,1.6]]){const x=PPX(sx),z=PPZ(sy),y=ground(x,z),f=tf(x,y,z,h);q.box(f,0,.42,0,1.6,.06,.45,'#7a5a3e');q.box(f,0,.5,-.22,1.6,.4,.05,'#7a5a3e');q.box(f,-.65,0,0,.08,.42,.4,'#333');q.box(f,.65,0,0,.08,.42,.4,'#333')}
+  for(const[sx,sy]of[[805,510],[775,545],[805,575],[700,560],[870,560]]){const x=PPX(sx),z=PPZ(sy),y=ground(x,z),f=tf(x,y,z,0);q.box(f,0,0,0,.12,3.4,.12,'#2b2b2b');q.box(f,0,3.4,0,.4,.3,.4,'#fff3c4')}world.add(q.mesh(mat))}
+ // trees, as in the photo: a cluster in the middle, one by the east loop, a line along the west side
+ {const q=new G();for(const[sx,sy,s]of[[735,405,1.1],[760,415,1.2],[785,400,1],[745,440,.9],[805,420,1.1],[825,395,1],[870,485,1.3],[885,505,1.1],[860,520,1],[640,430,1.2],[635,470,1],[645,515,1.1],[620,390,1.3],[960,560,1.2],[985,520,1.1],[975,470,1.2],[700,600,1],[900,610,1.1]])ppTree(q,PPX(sx),PPZ(sy),s);world.add(q.mesh(mat))}
+ // entrance sign at the parking lot
+ {const x=PPX(760),z=PPZ(575),y=ground(x,z),q=new G(),f=tf(x,y,z,0);q.box(f,-1.6,0,0,.2,1.6,.2,'#5b4632');q.box(f,1.6,0,0,.2,1.6,.2,'#5b4632');q.box(f,0,.9,0,3.8,1.2,.14,'#1b5e3a');world.add(q.mesh(mat));const sg=label('Paul Porter Park','#1b5e3a');sg.scale.multiplyScalar(.52);sg.position.set(x,y+1.55,z+.3);world.add(sg)}
+}
 
 let last=0,mt=0,ht=0,tt0=0;const cp=new T.Vector3();
 function step(dt){

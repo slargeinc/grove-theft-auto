@@ -1621,7 +1621,7 @@ function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.b
  return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
 // ---- Heist music: two looping tracks from Pixabay Music (free for use in games).
 // Setups: "Dark Trap" by The_Mountain. The break-in: "Heist Crime Robbery" by YevhenAstafiev, from 10 PM once the preps are done until the payout.
-const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.28};
+const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.21};
 const HMF={setup:'music/setup.mp3',heist:'music/heist.mp3'};
 function hmLoad(k){if(HM.buf[k]||HM.loading[k])return;HM.loading[k]=1;fetch(HMF[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{HM.buf[k]=d;HM.loading[k]=0;if(HM.cur==k&&!HM.src)hmPlay(k)}).catch(()=>{HM.loading[k]=0})}
 function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.currentTime;if(!HM.out){HM.out=A.createGain();HM.out.gain.value=1;HM.out.connect(A.destination)}

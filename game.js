@@ -233,7 +233,7 @@ function populate(){
  const F=ents.find(e=>e.id=='freez');S.x=F.ox;S.z=F.oz+.2;S.yaw=Math.atan2(F.nx,F.nz);
  const pk=PK;
  let own=null;try{own=JSON.parse(localStorage.gtaCar||'null')}catch(e){}const lots=[[F.ox-14,F.oz+2,PI,own&&KINDS[own.k]?own.k:'sedan',own&&/^#[0-9a-f]{6}$/i.test(own.c)?own.c:'#b3202a',1]];
- for(const e of ents)if(e.id!='freez'&&e.id!='pantry')lots.push([e.ox+e.nx*6-e.nz*7,e.oz+e.nz*6+e.nx*7,Math.atan2(-e.nx,-e.nz),['sedan','pickup','van'][rnd()*3|0],pk[rnd()*7|0]]);
+ for(const e of ents)if(e.id!='freez'&&e.id!='pantry'){const k=['sedan','pickup','van'][rnd()*3|0],c=pk[rnd()*7|0];for(const[o,sd]of[[6,-7],[6,7],[4,-6],[4,6],[9,-8],[9,8]]){const X=e.ox+e.nx*o-e.nz*sd,Z=e.oz+e.nz*o+e.nx*sd,n=nearRoad(X,Z);if(n&&n[1]<1.8)continue;lots.push([X,Z,Math.atan2(-e.nx,-e.nz),k,c]);break}}
  lots.push([-8,-135,PI/2,'bus','#f0b41c'],[-60,655,0,'bus','#f0b41c'],[-225,-120,0,'sport','#e8e6e0']);
  for(const a of D.areas)if(a.k=='parking'&&a.p[0]>-900){const v=a.p,x=(v[0]+v[4%v.length])/2,z=(v[1]+v[5%v.length])/2;lots.push([x,z,rnd()*6,['sedan','pickup','van'][rnd()*3|0],pk[rnd()*7|0]])}
  for(const[x,z,h,k,c,m]of lots){let X=x,Z=z;for(let i=0;i<10;i++){const q=hit(X,Z,2.4,tri(X,Z));if(!q[2])break;[X,Z]=q}addCar(k,c,X,Z,h,m)}
@@ -1000,7 +1000,7 @@ function homeBuild(){const{x:HX,z:HZ,W,D:Dd}=HOME,nr=nearRoad(HX,HZ);let r=HOME.
  q.quad(f(gx-3.9,3.7,Dd/2-.1),f(gx+3.9,3.7,Dd/2-.1),f(gx+3.9,5.1,.3),f(gx-3.9,5.1,.3),roof);q.quad(f(gx+3.9,3.7,-Dd/2+.7),f(gx-3.9,3.7,-Dd/2+.7),f(gx-3.9,5.1,.3),f(gx+3.9,5.1,.3),roof);for(const s of[-1,1])q.tri(f(gx+s*3.5,3.7,Dd/2-.4),f(gx+s*3.5,3.7,-Dd/2+1),f(gx+s*3.5,5,.3),wh);
  for(const s of[-1.6,1.6]){q.box(f,gx+s,0,Dd/2-.38,2.8,2.5,.1,trim);for(let yy=.1;yy<2.4;yy+=.5)q.box(f,gx+s,yy,Dd/2-.32,2.6,.42,.06,'#ebe7de')}q.box(f,gx,2.75,Dd/2-.3,.5,.4,.08,'#2a2a2a');
  // driveway, front walk, hedges, lamps, pool out back
- const L=Math.max(4,HOME.road-Dd/2-2);q.box(f,gx,-.25,Dd/2+L/2-.4,6.4,.3,L+.8,'#c9c6bd');q.box(f,0,-.25,Dd/2+3.6+L/2,1.8,.3,L,'#d8d4ca');
+ const L=Math.max(4,HOME.road-Dd/2-2);HOME.gd=f(gx,0,Dd/2+3.4);HOME.gh=r+Math.PI;q.box(f,gx,-.25,Dd/2+L/2-.4,6.4,.3,L+.8,'#c9c6bd');q.box(f,0,-.25,Dd/2+3.6+L/2,1.8,.3,L,'#d8d4ca');
  for(const s of[-1,1]){for(let k=0;k<3;k++)q.box(f,s*(5+k*1.1),-.1,Dd/2+.9,1,1.05,1,'#2f6b2a');q.box(f,s*1.6,-.2,Dd/2+5.2,.14,2.2,.14,'#1f1f1f');q.box(f,s*1.6,1.9,Dd/2+5.2,.42,.5,.42,'#fff3c4')}
  q.box(f,0,-.3,-Dd/2-5.6,11,.32,6.6,'#d8d2c4');q.box(f,0,-.27,-Dd/2-5.6,8.4,.32,4.2,'#3fb4dd');q.box(f,0,-.12,-Dd/2-5.6,8.6,.06,.12,'#f2f2ec');
  for(const s of[-3,3])q.box(f,s,-.05,-Dd/2-8.2,1.6,.35,.7,'#f2f2ec');
@@ -1329,7 +1329,7 @@ function homesInit(){for(const k of['small','mid']){const Hm=HOMES[k],h=D.houses
   const[x,z,r,w,d,s]=h,y=tri(x,z)+.35,f=tf(x,y,z,r),dx=s%2?-w*.12:w*.14,dp=f(dx,0,d/2+.5),op=f(dx,0,d/2+3.2);
   ents.push({id:'h_'+k,n:Hm.n,x:dp[0],z:dp[2],ox:op[0],oz:op[2],nx:Math.sin(r),nz:Math.cos(r),tx:dp[0],tz:dp[2]});P['h_'+k]={n:Hm.n,k:'house',hi:''};
   const sp=f(w/2-.8,0,d/2+4.2);SIGNS[k]=saleSign(sp[0],ground(sp[0],sp[2]),sp[2],r);Hm.drive=f(s%3==1?w/2+1.8:-w/2-3,0,d/2+5)}
- const he=ents.find(e=>e.id=='home');if(he){const sp=[he.ox+(he.oz-he.z)*.6,0,he.oz-(he.ox-he.x)*.6];SIGNS.big=saleSign(sp[0],ground(sp[0],sp[2]),sp[2],Math.atan2(he.ox-he.x,he.oz-he.z));HOMES.big.drive=[he.ox+(he.ox-he.x)*2,0,he.oz+(he.oz-he.z)*2]}
+ const he=ents.find(e=>e.id=='home');if(he){const sp=[he.ox+(he.oz-he.z)*.6,0,he.oz-(he.ox-he.x)*.6];SIGNS.big=saleSign(sp[0],ground(sp[0],sp[2]),sp[2],Math.atan2(he.ox-he.x,he.oz-he.z));HOMES.big.drive=HOME.gd||[he.ox+(he.ox-he.x)*2,0,he.oz+(he.oz-he.z)*2];HOMES.big.dh=HOME.gh}
  homeSave()}
 function homeDoor(){const e=ents.find(e=>e.id==(OWN=='big'?'home':'h_'+OWN));return e}
 function homeBuyUI(k){const Hm=HOMES[k],trade=OWN&&OWN!=k?Math.floor(HOMES[OWN].price/2):0,cost=Hm.price-trade;
@@ -1376,9 +1376,9 @@ const prepsDone=()=>H.van&&H.cs.every(Boolean)&&H.drill;
 function heistInit(){homesInit();ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
  const bm=new T.Mesh(new T.CylinderGeometry(1.4,1.4,70,16,1,true),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false}));bm.visible=false;world.add(bm);VAN.beam=bm;
  if(H.job)vanSpawn()}
-function vanSpawn(){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=0}}
+function vanSpawn(){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}
  const o=addCar('van','#f1f1ee',x,z,h);o.wv=1;o.fuel=80;const tag=label('Work van','#14201a');tag.scale.multiplyScalar(.5);tag.position.y=3.4;o.m.add(tag);VAN.o=o}
-function vanPark(){const o=VAN.o;if(!o||S.car==o||!OWN||!HOMES[OWN].drive)return;const p=HOMES[OWN].drive;o.x=p[0];o.z=p[2];o.v=0;place(o)}
+function vanPark(){const o=VAN.o;if(!o||S.car==o||!OWN||!HOMES[OWN].drive)return;const p=HOMES[OWN].drive;o.x=p[0];o.z=p[2];if(HOMES[OWN].dh!=null)o.h=HOMES[OWN].dh;o.v=0;place(o)}
 function vanNear(x,z,r){const o=VAN.o;return o&&cars.includes(o)&&Math.hypot(o.x-x,o.z-z)<r}
 function heistNext(){if(S.hLoot)return{x:DROP.x,z:DROP.z,t:`Drive the money to ${DROP.n}${S.wanted?' once you’ve lost the sheriff':''}.`};if(!H.job)return null;
  if(!H.van){if(S.car&&S.car.wv){const e=crewHomeDoor();return e?{x:e.ox,z:e.oz,t:crewMember()?'Drive the work van to your crew leader’s house.':'Drive the work van to your house.'}:null}const o=VAN.o;return o?{x:o.x,z:o.z,t:'Steal the work van from the Vertiv garage in Ironton. Sneak past the workers or fight them for it.'}:null}
@@ -2152,9 +2152,9 @@ function popSound(vol){if(!AC)return;popLoad();const A=AC,t=A.currentTime;if(GP.
   const o=A.createOscillator(),og=A.createGain();o.type='sine';o.frequency.setValueAtTime(95,t+dt);o.frequency.exponentialRampToValueAtTime(40,t+dt+.09);og.gain.setValueAtTime(.12*vol*v,t+dt);og.gain.exponentialRampToValueAtTime(.001,t+dt+.11);o.connect(og).connect(A.destination);o.start(t+dt);o.stop(t+dt+.12)}}
 function popFire(m,vol){const g=flameRig(m);g.userData.t=.26;g.visible=true;popSound(vol)}
 function flameTick(m,dt){const g=m&&m.flames;if(!g||!g.visible)return;const u=g.userData;u.t-=dt;if(u.t<=0){g.visible=false;return}const e=u.t>.2?(.26-u.t)/.06:u.t/.2;for(const c of g.children){const k=(.55+Math.random()*.7)*e;c.scale.set(.8+Math.random()*.4,.8+Math.random()*.4,Math.max(.05,k))}}
-function gorchePops(o,th,dt){popLoad();const mph=o.v*2.237,p=o.pp||(o.pp={plan:[],peak:0,fresh:0});p.peak=Math.max(p.peak,mph);
- if((mph<12&&!p.fresh)||(th>0&&p.peak-mph>15)){const bands=[[22,38],[50,68],[78,95]].filter(b=>b[1]>mph+6);let plan=bands.map(b=>Math.max(mph+5,b[0])+Math.random()*(b[1]-Math.max(mph+5,b[0])));if(plan.length==3&&Math.random()<.4)plan.splice(Math.random()*3|0,1);p.plan=plan;p.peak=mph;p.fresh=mph<12?1:0}
- if(mph>=12)p.fresh=0;
+function gorchePops(o,th,dt){popLoad();const mph=o.v*2.237,p=o.pp||(o.pp={plan:[],peak:0,fresh:0,lift:0});p.peak=Math.max(p.peak,mph);
+ if((mph<12&&!p.fresh)||(th>0&&(p.peak-mph>15||p.lift>=.85))){const bands=[[22,38],[50,68],[78,95]].filter(b=>b[1]>mph+6);let plan=bands.map(b=>Math.max(mph+5,b[0])+Math.random()*(b[1]-Math.max(mph+5,b[0])));if(plan.length==3&&Math.random()<.4)plan.splice(Math.random()*3|0,1);p.plan=plan;p.peak=mph;p.fresh=mph<12?1:0;p.lift=0}
+ if(mph>=12)p.fresh=0;if(th>0)p.lift=0;else p.lift+=dt;
  if(th>0&&p.plan.length&&mph>=p.plan[0]){p.plan.shift();popFire(o.m,1);GP.n=(GP.n+1)%1e6;MP.lastSent=''}
  flameTick(o.m,dt)}
 function peerPopTick(o,pr,dt){if(!o.car)return;if(pr.gp!=null&&pr.gp!==o.gpN){const first=o.gpN===undefined;o.gpN=pr.gp;if(!first&&pr.g&&pr.g.k=='kestrel'){const d=Math.hypot(o.x-S.x,o.z-S.z);if(d<120)popFire(o.car,Math.max(.08,1-d/120))}}flameTick(o.car,dt)}

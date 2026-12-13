@@ -919,7 +919,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{crewTick(dt);heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{crewTick(dt);crewVhTick();heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();
@@ -1399,7 +1399,7 @@ function entLabel(id){
  if(id=='home'&&OWN!='big')return['Look at the house for sale',()=>homeBuyUI('big')];
  if(id=='h_small'||id=='h_mid'){const k=id.slice(2);return OWN==k?['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}liteEnter(k)}]:['Look at the house for sale',()=>homeBuyUI(k)]}
  if(id=='vhall'){if(!H.job||!prepsDone())return['Try the door',()=>toast(night()||!dusk()?'The Village Hall is locked.':'Locked. Office hours are over.',2200)];
-  return['Break in',()=>{if(S.wanted){toast('Not with the sheriff watching. Lose them first.',2500);return}if(!night()){toast('Too early. Wait until 10 PM, when the building’s empty except for the night guard.',3200);return}if(!vanNear(VH.op[0],VH.op[1],40)){toast('Bring the work van and park it out front first. Nobody looks twice at a work van.',3600);return}vhEnter()}]}
+  return['Break in',()=>{if(S.wanted){toast('Not with the sheriff watching. Lose them first.',2500);return}if(!night()){toast('Too early. Wait until 10 PM, when the building’s empty except for the night guard.',3200);return}if(!vanNear(VH.op[0],VH.op[1],40)&&!crewVanAtHall()){toast('Bring the work van and park it out front first. Nobody looks twice at a work van.',3600);return}vhEnter()}]}
  return null}
 function heistUI(){const ck=v=>v?'<b style="color:#2e8b3e">✓</b>':'<b style="color:#b3202a">•</b>';
  if(!OWN){$('menub').innerHTML='<h2>Planning board</h2><p>Buy a house first.</p><div class="act"><button id="hx" class="p">Okay</button></div>'}
@@ -1421,7 +1421,7 @@ function jeremyUI(){if(crewMember()){const L=leadPeer();$('menub').innerHTML=`<h
   else{body+=`<p>“${H.hv?'Same job, same town, they never learn. Want to run it again?':'Here’s one to start with. The Village Hall. Every week the collections sit in a safe in the back office until the bank pickup on Monday: water bills, fines, permits. One night guard, older fella, and one camera.'}”</p><p>“You’ll need three things: a work van nobody looks twice at, a look at the place after dark, and a drill. There’s a road crew working on 52 that leaves a good one in their job box. Grab it and they’ll call the sheriff, so be ready to run. If you want something for the guard, Family Dollar sells tasers. Do it quiet and it’s four, five thousand. Bring a friend if you want, you split it.”</p>`;btn='<button id="jgo" class="p">I’m in</button>'}}
  else{body+=`<p>“${prepsDone()?'You’re ready. After ten tonight, take the van and go.':'How’s the prep coming? It’s all on your planning board.'}”</p><p><b>Next:</b> ${heistNext()?.t||''}</p>`;btn='<button id="jre">Start the setup over</button>'}
  $('menub').innerHTML=`<h2>Jeremy</h2>${body}<div class="act">${btn}<button id="jrx"${btn.includes('jgo')?'':' class="p"'}>${btn.includes('jgo')?'Not yet':'Leave'}</button></div>`;$('jrx').onclick=()=>dlg('menu',false);
- if($('jre'))$('jre').onclick=()=>{H.van=0;H.cs=[0,0,0];if(VAN.o&&cars.includes(VAN.o)&&S.car!=VAN.o){world.remove(VAN.o.m);cars.splice(cars.indexOf(VAN.o),1)}VAN.o=null;heistSave();vanSpawn();dlg('menu',false);toast('Setup restarted. There’s a fresh work van in the Vertiv garage. You’ll need new photos too. Keep the drill if you bought one.',5000)};if($('jgo'))$('jgo').onclick=()=>{H.job=1;H.van=0;H.cs=[0,0,0];heistSave();vanSpawn();if(crewOn())crewEv('start');dlg('menu',false);snd(660,.2);toast('Job’s on. Start with the work van in the Vertiv garage in Ironton. Follow the yellow light.',4500)};snd(220,.15,'triangle',.06);dlg('menu',true)}
+ if($('jre'))$('jre').onclick=()=>{H.van=0;H.cs=[0,0,0];if(VAN.o&&cars.includes(VAN.o)&&S.car!=VAN.o){world.remove(VAN.o.m);cars.splice(cars.indexOf(VAN.o),1)}VAN.o=null;heistSave();vanSpawn();dlg('menu',false);toast('Setup restarted. There’s a fresh work van in the Vertiv garage. You’ll need new photos too. Keep the drill if you bought one.',5000)};if($('jgo'))$('jgo').onclick=()=>{H.job=1;H.van=0;H.cs=[0,0,0];CR.vh={};heistSave();vanSpawn();if(crewOn())crewEv('start');dlg('menu',false);snd(660,.2);toast('Job’s on. Start with the work van in the Vertiv garage in Ironton. Follow the yellow light.',4500)};snd(220,.15,'triangle',.06);dlg('menu',true)}
 // inside the Village Hall
 const VS={};
 function vhEnter(){S.place='vhall';S.mode='in';room.clear();const w=14,d=12,Hh=3.2,q=new G(),f=tf(0,0,0,0),obs=[],ob=(x,z,hw,hd)=>obs.push([x,z,hw,hd]);
@@ -1448,7 +1448,7 @@ function vhEnter(){S.place='vhall';S.mode='in';room.clear();const w=14,d=12,Hh=3
  const g=addFoe(0,-1.5,{x:0,z:-1.5},{gang:{n:'Guard'},yelled:1},true,true);g.st='patrol';g.hg=1;g.guard=false;g.wp=2;giveBaton(g);g.wait=0;
  RM={w,d,obs,seats:[],clerk:new T.Object3D(),cx:99,cz:99};Object.assign(VS,{g,cg,cone,cut:0,alarm:0,det:0,cdet:0,loot:0,ring:null,t:0,ex:0});
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
- toast('You’re in. Camera in the corner, junction box by the door. The guard walks the offices.',4200);heistInvite()}
+ toast(crewOn()&&crewPeers().some(p=>p.presence.g&&p.presence.g.pl=='vhall')?'You’re in with your crew. Camera in the corner, junction box by the door.':'You’re in. Camera in the corner, junction box by the door. The guard walks the offices.',4200);heistInvite();try{crewVhSync()}catch(e){}}
 const GPATH=[[0,1.2],[0,-1.4],[4.2,-3.2],[0,-1.4],[-3.6,-3.6],[0,-1.4]];
 function vhTick(dt){const v=VS;if(!v.g)return;v.t+=dt;const g=v.g,PX=S.ix,PZ=S.iz;
  // patrol
@@ -2055,10 +2055,11 @@ function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performa
  else if(e.k=='van'){if(lead){H.van=1;heistSave();if(!VAN.o)vanSpawn()}CR.away=0;toast(`${nm} parked the work van at ${lead?'your':'the leader’s'} house.`,3200)}
  else if(e.k=='vfail'){if(lead){H.van=0;heistSave();crewVanDrop();vanSpawn()}CR.away=0;toast(`${nm} wrecked the work van. There’s another one in the Vertiv garage.`,4000)}
  else if(e.k=='vt'){if(VAN.o&&S.car!==VAN.o)crewVanDrop();CR.away=1;toast(`${nm} has the work van. Cover them!`,2600)}
- else if(e.k=='done'){if(lead){H.job=0;H.van=0;H.cs=[0,0,0];H.last=Date.now();heistSave();crewVanDrop()}}
+ else if(e.k=='done'){CR.vh={};if(lead){H.job=0;H.van=0;H.cs=[0,0,0];H.last=Date.now();heistSave();crewVanDrop()}}
  else if(e.k=='vtal'){if(VTS.on&&!VTS.al){CR.echo=1;try{vtAlarm(`${nm} got spotted at Vertiv!`)}catch(x){}CR.echo=0}}
  else if(e.k=='heat'){const n=Math.max(1,Math.min(3,e.a|0));if(n>S.wanted&&S.mode!='title'){CR.echo=1;S.hw=1;setWanted(n,`${nm} has the sheriff on the crew.`);CR.echo=0}}
- else if(e.k=='start'&&!lead)toast(`${nm} started the Village Hall job. Follow the yellow light.`,4000);
+ else if(e.k=='vh'&&['cut','gko','safe','alarm'].includes(e.a)){const was=CR.vh[e.a];CR.vh[e.a]=1;if(S.place=='vhall'&&!was){crewVhSync();if(e.a=='gko')toast(`${nm} took out the guard.`,2200);else if(e.a=='cut')toast(`${nm} cut the camera feed.`,2200);else if(e.a=='safe')toast(`${nm} cracked the safe. Get out!`,2600)}}
+ else if(e.k=='start'&&!lead&&(CR.vh={}))toast(`${nm} started the Village Hall job. Follow the yellow light.`,4000);
  MP.lastSent=''}
 function crewRecv(p,pr){if(p.crS===undefined){p.crS=1;p.ciN=pr.ci?pr.ci.n:null;p.ceN=Array.isArray(pr.ce)&&pr.ce.length?pr.ce[pr.ce.length-1].n:0;return}
  if(pr.ci&&pr.ci.n!==p.ciN){p.ciN=pr.ci.n;if(Array.isArray(pr.ci.to)&&pr.ci.to.includes(MP.sid)&&pr.ci.from===pr.sid&&!open)crewInvited(p,pr)}
@@ -2075,7 +2076,7 @@ function crewTick(dt){if(!crewOn())return;if(VAN.o&&S.car===VAN.o){if(!CR.vtSent
  const hs=L&&L.presence.hs,live=k=>CR.pend[k]&&now-CR.pend[k]<8000;let job=0,van=0,cs=[0,0,0],drill=0;
  if(hs){job=hs.j?1:0;van=hs.v?1:0;cs=[0,1,2].map(i=>(hs.c||'')[i]=='1'?1:0);drill=hs.d?1:0;CR.house=HOMES[hs.h]?hs.h:null}
  for(let i=0;i<3;i++)if(live('cs'+i))cs[i]=1;if(live('drill'))drill=1;if(live('dused'))drill=0;if(live('van'))van=1;if(live('vfail'))van=0;if(live('done')){job=0;van=0;cs=[0,0,0]}
- if(!job&&H.job)crewVanDrop();if(van&&!H.van)CR.away=0;H.job=job;H.van=van;H.cs=cs;H.drill=drill;CR.last={job,van,cs:cs.slice(),drill};
+ if(!job&&H.job){crewVanDrop();CR.vh={}}if(van&&!H.van)CR.away=0;H.job=job;H.van=van;H.cs=cs;H.drill=drill;CR.last={job,van,cs:cs.slice(),drill};
  // your own copy of the work van
  if(!job){if(VAN.o&&S.car!==VAN.o)crewVanDrop();return}
  const someoneHasIt=crewPeers().some(p=>p.presence.wv);
@@ -2093,6 +2094,12 @@ function crewUI(){const me=MP.sid,mates=crewPeers(),others=MP.peers?[...MP.peers
 // share heat and the Vertiv alarm with the crew
 {const sw=setWanted;setWanted=function(n,why){const b=S.wanted;sw(n,why);if(!CR.echo&&crewOn()&&S.hw&&S.wanted>b)crewEv('heat',S.wanted)}}
 {const va=vtAlarm;vtAlarm=function(why){va(why);if(!CR.echo&&crewOn())crewEv('vtal')}}
+// crews inside the Village Hall: anyone in the crew can follow a crewmate in, and the camera, guard, alarm and safe stay in sync
+CR.vh={};
+function crewVanAtHall(){return crewPeers().some(p=>{const g=p.presence.g;return g&&(g.pl=='vhall'||(g.k=='van'&&Math.hypot(g.x-VH.op[0],g.z-VH.op[1])<40))})}
+function crewVhSync(){const v=VS,c=CR.vh;if(!v.g)return;if(c.cut)v.cut=1;if(c.safe)v.loot=v.loot||1;if(c.gko&&v.g.st!='ko'){v.g.hp=0;foeKO(v.g,false)}if(c.alarm&&!v.alarm){CR.echo=1;vhAlarm('The alarm is already ringing.');CR.echo=0}}
+function crewVhTick(){if(!crewOn()||S.place!='vhall'||!VS.g)return;const v=VS,c=CR.vh;
+ if(v.cut&&!c.cut){c.cut=1;crewEv('vh','cut')}if(v.g.st=='ko'&&!c.gko){c.gko=1;crewEv('vh','gko')}if(v.loot&&!c.safe){c.safe=1;crewEv('vh','safe')}if(v.alarm&&!c.alarm){c.alarm=1;crewEv('vh','alarm')}}
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={

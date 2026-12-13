@@ -2160,16 +2160,15 @@ function gorchePops(o,th,dt){const mph=o.v*2.237,p=o.pp||(o.pp={plan:[],peak:0,f
  flameTick(o.m,dt)}
 function peerPopTick(o,pr,dt){if(!o.car)return;if(pr.gp!=null&&pr.gp!==o.gpN){const first=o.gpN===undefined;o.gpN=pr.gp;if(!first&&pr.g&&pr.g.k=='kestrel'){const d=Math.hypot(o.x-S.x,o.z-S.z);if(d<120)popFire(o.car,Math.max(.08,1-d/120))}}flameTick(o.car,dt)}
 // ---- after a quiet Village Hall job: 3 blue "investigating" stars. Be 300 m away when deputies arrive in 20 s, or it turns into a real 3-star chase
-const INV_R=200,INV_T=20;
+const INV_R=275,INV_T=20;
 try{const v=JSON.parse(localStorage.gtaInv||'null');if(v&&v.end>Date.now())S.inv=v;else localStorage.removeItem('gtaInv')}catch(e){}
 function invStart(x,z){S.inv={end:Date.now()+INV_T*1000,x,z};try{localStorage.gtaInv=JSON.stringify(S.inv)}catch(e){}snd(520,.15,'triangle',.05);
- toast(`Clean job, but someone will notice the safe. Deputies will be here in ${INV_T} seconds. Get at least ${INV_R} m away from the Village Hall.`,5200);hud()}
+ toast('Clean job, but someone will notice the safe. Police are on the way to investigate. Leave the area.',5000);hud()}
 function invEnd(){S.inv=null;try{localStorage.removeItem('gtaInv')}catch(e){}hud()}
 function invTick(dt){const v=S.inv;if(!v||S.mode=='title')return;if(S.wanted){invEnd();return}
  if(Date.now()<v.end)return;const d=Math.hypot(S.x-v.x,S.z-v.z);invEnd();
  if(d<INV_R){S.hw=1;setWanted(3,'Deputies spotted you near the Village Hall!')}else{snd(660,.15);toast('Deputies pulled up to the Village Hall. You got away clean.',3200)}}
-function invHud(){const v=S.inv;if(!v||S.wanted)return'';const sec=Math.max(0,Math.ceil((v.end-Date.now())/1000)),d=Math.round(Math.hypot(S.x-v.x,S.z-v.z)),ok=d>=INV_R;
- return`<b class="wblink" style="color:#2f7cf6">★★★</b> <i style="font-weight:600">Investigating ${sec}s · ${ok?'far enough':d+' / '+INV_R+' m'}</i>`}
+function invHud(){const v=S.inv;if(!v||S.wanted)return'';return`<b class="wblink" style="color:#2f7cf6">★★★</b> <i style="font-weight:600">Police investigating · leave the area</i>`}
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={

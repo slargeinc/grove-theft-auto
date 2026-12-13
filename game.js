@@ -762,7 +762,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(f.st=='ko'){f.t+=dt;if(!R&&f.t>40&&Math.hypot(f.x-S.x,f.z-S.z)>40)foeRemove(f);continue}if(f.st=='patrol'){foePlace(f);continue}
   const dx=PX-f.x,dz=PZ-f.z,d=Math.hypot(dx,dz)||.01,homeD=Math.hypot(f.x-f.post.x,f.z-f.post.z);
   if(!R&&S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-f.x,S.car.z-f.z)<KINDS[S.car.k].l*.42+.5){foeKO(f,true);continue}
-  if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`,2400);snd(200,.2,'sawtooth',.05)}}
+  if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)&&(R||losClear(f.x,f.z,PX,PZ,f.y))){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`,2400);snd(200,.2,'sawtooth',.05)}}
    else if(d<25)f.h+=Math.atan2(Math.sin(Math.atan2(dx,dz)-f.h),Math.cos(Math.atan2(dx,dz)-f.h))*Math.min(1,dt*2)}
   else if(f.st!='home'&&!R&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
   let mv=0,mx=0,mz=0;
@@ -1429,13 +1429,15 @@ function vhTick(dt){const v=VS;if(!v.g)return;v.t+=dt;const g=v.g,PX=S.ix,PZ=S.i
  // patrol
  if(g.st=='patrol'){const t=GPATH[g.wp],dx=t[0]-g.x,dz=t[1]-g.z,dd=Math.hypot(dx,dz);if(g.wait>0)g.wait-=dt;else if(dd<.15){g.wp=(g.wp+1)%GPATH.length;g.wait=g.wp%3==0?1.6:.4}else{const sp=1.35*dt;g.x+=dx/dd*Math.min(sp,dd);g.z+=dz/dd*Math.min(sp,dd);g.h=Math.atan2(dx,dz)}
   // vision: in front, in range, not behind the partition
-  const ex=PX-g.x,ez=PZ-g.z,ed=Math.hypot(ex,ez),blocked=(PZ>0)!=(g.z>0)&&!(Math.abs(PX)<1.2||Math.abs(g.x)<1.2);const fwd=(ex*Math.sin(g.h)+ez*Math.cos(g.h))/(ed||1);
-  const sees=ed<6.5&&fwd>.64&&!blocked||ed<1.3;v.det=sees?v.det+dt*(ed<3?2.2:1.2):Math.max(0,v.det-dt*.8);g.m.bang.visible=v.det>.15;if(v.det>=1){vhAlarm('The guard spotted you!');g.st='chase'}}
+  const ex=PX-g.x,ez=PZ-g.z,ed=Math.hypot(ex,ez),blocked=vhWall(g.x,g.z,PX,PZ);const fwd=(ex*Math.sin(g.h)+ez*Math.cos(g.h))/(ed||1);
+  const sees=!blocked&&(ed<6.5&&fwd>.64||ed<1.3);v.det=sees?v.det+dt*(ed<3?2.2:1.2):Math.max(0,v.det-dt*.8);g.m.bang.visible=v.det>.15;if(v.det>=1){vhAlarm('The guard spotted you!');g.st='chase'}}
  else if(g.st!='ko'&&!v.alarm)vhAlarm('The guard hit his radio!');
  // camera sweep
  v.cg.rotation.y=2.36+Math.sin(v.t*.7)*.55;v.cone.visible=!v.cut;
- if(!v.cut&&!v.alarm){const cx=PX+6.6,cz=PZ-5.4,cd=Math.hypot(cx,cz),dir=v.cg.rotation.y,fx=Math.sin(dir),fz=Math.cos(dir),dot=(cx*fx+cz*fz)/(cd||1);const seen=cd<6.5&&dot>.93;v.cdet=seen?v.cdet+dt:Math.max(0,v.cdet-dt*.6);if(seen&&v.cdet>.25&&(!v.camNag||v.t-v.camNag>2)){v.camNag=v.t;toast('The camera is on you. Move!',1200);snd(900,.06,'square',.05)}if(v.cdet>=1)vhAlarm('The camera caught you!')}
+ if(!v.cut&&!v.alarm){const cx=PX+6.6,cz=PZ-5.4,cd=Math.hypot(cx,cz),dir=v.cg.rotation.y,fx=Math.sin(dir),fz=Math.cos(dir),dot=(cx*fx+cz*fz)/(cd||1);const seen=cd<6.5&&dot>.93&&!vhWall(-6.6,5.4,PX,PZ);v.cdet=seen?v.cdet+dt:Math.max(0,v.cdet-dt*.6);if(seen&&v.cdet>.25&&(!v.camNag||v.t-v.camNag>2)){v.camNag=v.t;toast('The camera is on you. Move!',1200);snd(900,.06,'square',.05)}if(v.cdet>=1)vhAlarm('The camera caught you!')}
  if(v.alarm&&(!v.ring||v.t-v.ring>.5)){v.ring=v.t;snd(1250,.22,'square',.05);setTimeout(()=>snd(1000,.22,'square',.05),250)}}
+// the wall between the lobby (z>0) and the offices (z<0) runs along z=0, with a doorway where |x|<1.15
+function vhWall(ax,az,bx,bz){if((az>0)==(bz>0)||az==bz)return false;const t=az/(az-bz),x0=ax+(bx-ax)*t;return Math.abs(x0)>1.15}
 function vhAlarm(why){const v=VS;if(v.alarm)return;v.alarm=1;toast(`${why} ALARM! Grab what you can and get out. The sheriff is coming.`,4500);snd(700,.4,'sawtooth',.08);if(v.g.st=='patrol')v.g.st='chase'}
 function vhAction(){const v=VS,x=S.ix,z=S.iz;
  if(!v.cut&&Math.hypot(x-6.5,z-4.6)<1.4)return['Cut the camera feed',()=>{v.cut=1;snd(500,.08,'square',.06);snd(120,.2,'sine',.08);toast('Snip. The camera’s light goes dark.',2400)}];
@@ -1549,7 +1551,9 @@ const VTS={on:0,w:[],al:0,det:0,t:0};
 function giveWrench(f){f.wpn='wrench';f.dmg=15;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.28,.06,.06,.5,'#8b9399');q.box(ff,0,-.72,.56,.16,.06,.1,'#8b9399');q.box(ff,0,-.73,.06,.08,.08,.16,'#c0181b');f.m.arm.add(q.mesh(mat))}
 function vtSpawn(){vtClear();const C={shirt:'#d7e335',hat:'#f2f2f2'};for(let i=0;i<3;i++){const p=VWR[i][0],[x,z]=vtW(p),f=addFoe(x,z,{x,z},{gang:{n:'Vertiv worker'},yelled:1},false,false,C);f.st='patrol';f.loot=0;f.hg=0;f.vt=i;f.wp=0;f.wait=i==0?Math.random()*12:1+Math.random()*2;giveWrench(f);VTS.w.push(f)}VTS.on=1;VTS.al=0;VTS.det=0;VTS.called=0}
 // line of sight: walls and buildings block a worker's view
-function losClear(ax,az,bx,bz,y){const d=Math.hypot(bx-ax,bz-az);for(let t=.5;t<d-.4;t+=.35){const k=t/d;if(hit(ax+(bx-ax)*k,az+(bz-az)*k,.05,y)[2])return false}return true}
+const LOS_TALL={van:1,pickup:1,suv:1,bus:1,armored:1};
+function losClear(ax,az,bx,bz,y){const d=Math.hypot(bx-ax,bz-az);const vs=[];for(const c of cars.concat(traffic,TRK?[TRK]:[])){if(c==S.car||!LOS_TALL[c.k]||c.x==null||(c.m&&c.m.visible===false))continue;const K=KINDS[c.k],r=K.l/2+.5;if(c.x<Math.min(ax,bx)-r||c.x>Math.max(ax,bx)+r||c.z<Math.min(az,bz)-r||c.z>Math.max(az,bz)+r)continue;const h=c.h!=null?c.h:(c.m?c.m.rotation.y:0);vs.push([c.x,c.z,Math.sin(h),Math.cos(h),K.l/2,K.w/2])}
+ for(let t=.5;t<d-.4;t+=.35){const k=t/d,x=ax+(bx-ax)*k,z=az+(bz-az)*k;if(hit(x,z,.05,y)[2])return false;for(const[cx,cz,sh,ch,hl,hw]of vs){const dx=x-cx,dz=z-cz,lz=dx*sh+dz*ch,lx=dx*ch-dz*sh;if(Math.abs(lz)<hl&&Math.abs(lx)<hw)return false}}return true}
 function vtW(p){const g=VT.gar;return vtF(g.lx+p[0],g.lz+p[1])}
 function vtClear(){for(const f of VTS.w)if(FOES.includes(f))foeRemove(f);VTS.w=[];VTS.on=0}
 function vtTick(dt){if(!VT.gar)return;const d=Math.hypot(S.x-VT.gar.x,S.z-VT.gar.z),need=H.job&&!H.van&&VAN.o&&(S.car!==VAN.o||d<40);
@@ -1732,7 +1736,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

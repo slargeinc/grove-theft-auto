@@ -2292,3 +2292,5 @@ async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }
+
+// deploy 1797197215

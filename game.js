@@ -2159,15 +2159,35 @@ function gorchePops(o,th,dt){const mph=o.v*2.237,p=o.pp||(o.pp={plan:[],peak:0,f
  if(th>0&&p.plan.length&&mph>=p.plan[0]){p.plan.shift();popFire(o.m,1);GP.n=(GP.n+1)%1e6;MP.lastSent=''}
  flameTick(o.m,dt)}
 function peerPopTick(o,pr,dt){if(!o.car)return;if(pr.gp!=null&&pr.gp!==o.gpN){const first=o.gpN===undefined;o.gpN=pr.gp;if(!first&&pr.g&&pr.g.k=='kestrel'){const d=Math.hypot(o.x-S.x,o.z-S.z);if(d<120)popFire(o.car,Math.max(.08,1-d/120))}}flameTick(o.car,dt)}
-// ---- after a quiet Village Hall job: 3 blue "investigating" stars. Be 300 m away when deputies arrive in 20 s, or it turns into a real 3-star chase
-const INV_R=275,INV_T=20;
+// ---- after a quiet Village Hall job: 3 blue "investigating" stars while deputies drive to the hall with sirens. Be far enough away when they arrive, or they come for you
+const INV_R=250,INV_T=20,RESP=[];let respOsc=null,respGain=null;
 try{const v=JSON.parse(localStorage.gtaInv||'null');if(v&&v.end>Date.now())S.inv=v;else localStorage.removeItem('gtaInv')}catch(e){}
 function invStart(x,z){S.inv={end:Date.now()+INV_T*1000,x,z};try{localStorage.gtaInv=JSON.stringify(S.inv)}catch(e){}snd(520,.15,'triangle',.05);
  toast('Clean job, but someone will notice the safe. Police are on the way to investigate. Leave the area.',5000);hud()}
 function invEnd(){S.inv=null;try{localStorage.removeItem('gtaInv')}catch(e){}hud()}
-function invTick(dt){const v=S.inv;if(!v||S.mode=='title')return;if(S.wanted){invEnd();return}
+function respSpawn(v){if(!NAV)navBuild();const left=Math.max(4,(v.end-Date.now())/1000),goal=navNear(v.x,v.z);if(goal<0)return;
+ for(let k=0;k<2;k++){for(let t=0;t<60;t++){const a=Math.random()*PI*2,r=380+Math.random()*100,x=v.x+Math.sin(a)*r,z=v.z+Math.cos(a)*r,n=nearRoad(x,z);if(!n||n[1]>2)continue;
+  const s=navNear(x,z);if(s<0)continue;const p=navPath(s,goal);if(!p||p.length<2)continue;let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(NAV.P[2*p[i]]-NAV.P[2*p[i-1]],NAV.P[2*p[i]+1]-NAV.P[2*p[i-1]+1]);
+  if(L<280||L>700)continue;if(RESP.some(c=>Math.hypot(c.x-NAV.P[2*p[0]],c.z-NAV.P[2*p[0]+1])<60))continue;
+  const m=copMesh();world.add(m);const c={k:'sedan',m,x:NAV.P[2*p[0]],z:NAV.P[2*p[0]+1],h:0,v:Math.min(38,Math.max(14,L/(left-.5))),path:p,pi:1,cop:1,park:k?4:-4};c.y=ground(c.x,c.z);RESP.push(c);place(c);break}}}
+function respClear(){for(const c of RESP)world.remove(c.m);RESP.length=0}
+function respToCops(){for(const c of RESP){c.v=Math.min(c.v,12);c.stuck=0;c.rev=0;delete c.path;cops.push(c)}RESP.length=0}
+function respTick(dt){const now=performance.now();let near=1e9;
+ for(const c of RESP){if(c.path&&c.pi<c.path.length){const n=c.path[c.pi],tx=NAV.P[2*n],tz=NAV.P[2*n+1],dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),st=c.v*dt;
+   if(d<=st){c.x=tx;c.z=tz;c.pi++}else{c.x+=dx/d*st;c.z+=dz/d*st}const want=Math.atan2(dx,dz);c.h+=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h))*Math.min(1,dt*6)}
+  else if(c.path){const v=S.inv||c.dest;if(v){const tx=v.x+c.park,tz=v.z+3,d=Math.hypot(tx-c.x,tz-c.z);if(d>1){c.x+=(tx-c.x)/d*Math.min(d,6*dt);c.z+=(tz-c.z)/d*Math.min(d,6*dt)}}}
+  c.y=ground(c.x,c.z);place(c);if(c.m.userData.lights)c.m.userData.lights.visible=(now/140|0)%2==0;near=Math.min(near,Math.hypot(c.x-S.x,c.z-S.z));
+  if(c.parkT!=null){c.parkT-=dt}}
+ for(let i=RESP.length-1;i>=0;i--)if(RESP[i].parkT!=null&&RESP[i].parkT<=0){world.remove(RESP[i].m);RESP.splice(i,1)}
+ // their sirens: louder as they close in, quieter indoors, silent once they've parked
+ if(AC){if(!respOsc){respOsc=AC.createOscillator();respOsc.type='square';const lp=AC.createBiquadFilter();lp.frequency.value=1600;respGain=AC.createGain();respGain.gain.value=0;respOsc.connect(lp).connect(respGain).connect(AC.destination);respOsc.start()}
+  const moving=RESP.some(c=>c.parkT==null),vol=moving&&near<420?.022*Math.pow(1-near/420,1.4)*(S.mode=='in'?.35:1):0;respGain.gain.setTargetAtTime(vol,AC.currentTime,.15);respOsc.frequency.value=700+Math.sin(now*.0055)*180}}
+function invTick(dt){const v=S.inv;try{respTick(dt)}catch(e){}if(!v||S.mode=='title')return;
+ if(!RESP.length&&!v.sent&&v.end-Date.now()>3000){v.sent=1;try{respSpawn(v)}catch(e){console.warn('responders',e)}}
+ if(S.wanted){invEnd();respToCops();return}
  if(Date.now()<v.end)return;const d=Math.hypot(S.x-v.x,S.z-v.z);invEnd();
- if(d<INV_R){S.hw=1;setWanted(3,'Deputies spotted you near the Village Hall!')}else{snd(660,.15);toast('Deputies pulled up to the Village Hall. You got away clean.',3200)}}
+ if(d<INV_R){S.hw=1;setWanted(3,'Deputies spotted you near the Village Hall!');respToCops()}
+ else{for(const c of RESP){c.parkT=60;c.dest={x:v.x,z:v.z}}snd(660,.15);toast('Deputies pulled up to the Village Hall. You got away clean.',3200)}}
 function invHud(){const v=S.inv;if(!v||S.wanted)return'';return`<b class="wblink" style="color:#2f7cf6">★★★</b> <i style="font-weight:600">Police investigating · leave the area</i>`}
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
@@ -2247,7 +2267,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

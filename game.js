@@ -734,13 +734,13 @@ const CSTY=document.createElement('style');CSTY.textContent=`#fists{position:fix
 #fists.blk .fl{transform:translate(86px,-80px) rotate(6deg)}#fists.blk .fr{transform:translate(-86px,-80px) rotate(-6deg)}
 #fists.pr .fr{transform:translate(-150px,-120px) scale(.66) rotate(-2deg)}#fists.pl .fl{transform:translate(150px,-120px) scale(.66) rotate(2deg)}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 170px 50px #d00000;opacity:0;transition:opacity .4s;z-index:1}
-#fight{display:none;gap:10px}#fight button{min-width:96px;min-height:56px;border-radius:12px;font-weight:900;font-size:17px;box-shadow:inset 0 0 0 2px #14201a,0 3px 10px #0006}
+#fight{display:none;gap:10px}#fight #fwpn{min-width:0;padding:0 12px;font-size:15px;background:#f3eedd}@media (max-width:560px){#fight{flex-direction:column;align-items:stretch;gap:8px}#fight button{min-height:50px}}#fight button{min-width:96px;min-height:56px;border-radius:12px;font-weight:900;font-size:17px;box-shadow:inset 0 0 0 2px #14201a,0 3px 10px #0006}
 #fpunch{background:#ffc61a;color:#14201a}#fblock{background:#e9e3cf;color:#14201a}#fblock.on{background:#2a5aa5;color:#fff}`;document.head.appendChild(CSTY);
 {const st=document.createElement('style');st.textContent='#fists[data-w=none]{display:none!important}';document.head.appendChild(st)}const FX=document.createElement('div');FX.id='fists';FX.innerHTML='<i class="fl"></i><i class="fr"></i>';document.body.appendChild(FX);
 const HURT=document.createElement('div');HURT.id='hurt';document.body.appendChild(HURT);
-const FB=document.createElement('div');FB.id='fight';FB.innerHTML='<button id="fblock" type="button">Block</button><button id="fpunch" type="button">Punch</button>';$('br').insertBefore(FB,$('act'));
+const FB=document.createElement('div');FB.id='fight';FB.innerHTML='<button id="fwpn" type="button">Fists</button><button id="fblock" type="button">Block</button><button id="fpunch" type="button">Punch</button>';$('br').insertBefore(FB,$('act'));
 {const b=$('fblock'),on=v=>{S.blockT=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();on(1)});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>on(0));
- $('fpunch').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();punch()})}
+ $('fpunch').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();punch()});$('fwpn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!open)cycleWeapon()})}
 addEventListener('keydown',e=>{if(!fightSpace()||open||e.repeat)return;if(e.code=='KeyJ')punch()});
 cv.addEventListener('pointerdown',e=>{if(!fightSpace()||open||e.pointerType!='mouse')return;if(e.button==0&&document.pointerLockElement==cv)punch();if(e.button==2)S.blockM=1});
 addEventListener('pointerup',e=>{if(e.button==2)S.blockM=0});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -805,7 +805,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(here&&d<.75){f.x-=dx/d*(.75-d);f.z-=dz/d*(.75-d)}
   if(R)f.y=0;else{const ty=ground(f.x,f.z,f.y+.6);f.y=ty>f.y?lerp(f.y,ty,Math.min(1,dt*12)):Math.max(ty,f.y-dt*12)}foePlace(f)}
  for(const L of LOOT)L.m.rotation.y+=dt*1.5;
- const near=FOES.some(f=>f.st!='ko'&&(f.room?S.mode=='in'&&Math.hypot(f.x-S.ix,f.z-S.iz)<16:onFoot&&Math.hypot(f.x-S.x,f.z-S.z)<16));FX.style.display=near||(S.weapon&&S.weapon!='fists'&&(onFoot||S.mode=='in'))?'block':'none';$('fight').style.display=near&&touch?'flex':'none';
+ const near=FOES.some(f=>f.st!='ko'&&(f.room?S.mode=='in'&&Math.hypot(f.x-S.ix,f.z-S.iz)<16:onFoot&&Math.hypot(f.x-S.x,f.z-S.z)<16));FX.style.display=near||(S.weapon&&S.weapon!='fists'&&(onFoot||S.mode=='in'))?'block':'none';$('fight').style.display=touch&&(onFoot||S.mode=='in')?'flex':'none';
  fistT=Math.max(0,fistT-dt);FX.className=isBlock()?'blk':fistT>0?(fistSide?'pr':'pl'):'';
  if((onFoot||S.mode=='in')&&S.shake>0){cam.position.x+=(Math.random()-.5)*S.shake;cam.position.y+=(Math.random()-.5)*S.shake*.5;cam.position.z+=(Math.random()-.5)*S.shake;S.shake=Math.max(0,S.shake-dt*1.6)}}
 // a robbery that goes wrong: the cashier jumps the counter and fights you inside the store
@@ -837,7 +837,7 @@ const GSTY=document.createElement('style');GSTY.textContent=`#fists .wp{position
 #wpnb{display:none}`;document.head.appendChild(GSTY);
 FX.insertAdjacentHTML('beforeend','<b class="wp"></b>');
 {const b=document.createElement('button');b.id='wpnb';b.className='sm';b.type='button';b.onclick=()=>{if(!open)cycleWeapon()};$('br').insertBefore(b,$('gar'))}
-function gearUI(){FX.dataset.w=S.weapon;const b=$('wpnb');if(b){b.textContent=WEAPONS[S.weapon].n.replace('Baseball ','');b.style.display=(S.mode=='walk'||S.mode=='in')?'':'none'}}
+function gearUI(){FX.dataset.w=S.weapon;{const fw=$('fwpn'),fp=$('fpunch'),nm=(n=>n[0].toUpperCase()+n.slice(1))((WEAPONS[S.weapon]||WEAPONS.fists).n.replace('Baseball ',''));if(fw){fw.textContent=(S.weapon=='none'?'Unarmed':S.weapon=='fists'?'Fists':nm)+' ⇄';fw.style.display=S.owned&&S.owned.length?'':'none'}if(fp)fp.textContent=S.weapon=='none'||S.weapon=='fists'?'Punch':'Attack'}const b=$('wpnb');if(b){b.textContent=WEAPONS[S.weapon].n.replace('Baseball ','');b.style.display=(S.mode=='walk'||S.mode=='in')?'':'none'}}
 addEventListener('keydown',e=>{if(e.code=='KeyQ'&&!e.repeat&&!open&&(S.mode=='walk'||S.mode=='in'))cycleWeapon()});
 
 // ---- more stash houses, so nobody can camp one spot

@@ -389,7 +389,7 @@ function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted){S
   {const vx=(S.x-(S.ppx??S.x))/Math.max(dt,1e-3),vz=(S.z-(S.ppz??S.z))/Math.max(dt,1e-3);if(Math.hypot(vx,vz)<80){S.pvx=lerp(S.pvx||0,vx,.1);S.pvz=lerp(S.pvz||0,vz,.1)}S.ppx=S.x;S.ppz=S.z}
   if(S.seen){S.spotted=1;S.lkx=S.x;S.lkz=S.z;S.lkvx=S.pvx||0;S.lkvz=S.pvz||0;S.lsT=0;if(S.search){S.search=0;toast('They spotted you!',1800);snd(700,.2,'sawtooth',.05);hud()}}
   else if(!S.spotted){S.respT=(S.respT||0)+dt;S.lkx=S.x;S.lkz=S.z;S.lkvx=S.pvx||0;S.lkvz=S.pvz||0;if(S.respT>30){S.spotted=1;S.lsT=99}} // responding: dispatch knows where you are
-  else{S.lsT=(S.lsT||0)+dt;if(!S.search&&S.lsT>5){S.search=1;S.srT=0;for(const c of cops)c.sp=null;toast('They lost sight of you. Stay out of view.',2400);hud()}}
+  else{S.lsT=(S.lsT||0)+dt;if(!S.search&&S.lsT>10){S.search=1;S.srT=0;for(const c of cops)c.sp=null;toast('They lost sight of you. Stay out of view.',2400);hud()}}
   if(S.search){S.srT+=dt;if(S.srT>SEARCH_T[S.wanted]){clearCops();S.search=0;S.lsT=0;toast('The sheriff gave up the search. You’re in the clear.',3500);snd(880,.2);return}}
   let near=1e9;const tx=S.x+(S.car?Math.sin(S.car.h)*S.car.v*.5:0),tz=S.z+(S.car?Math.cos(S.car.h)*S.car.v*.5:0);
   for(const c of cops){const d=Math.hypot(S.x-c.x,S.z-c.z);c.hitT=Math.max(0,(c.hitT||0)-dt);near=Math.min(near,d);if(c.block)continue;

@@ -838,7 +838,7 @@ function gangInit(){GH=[];if(!D||!D.houses)return;
   GH.push({x:b[0],z:b[1],px,pz,street:b[7]||'',gang:GANGS[gi],up:false,members:[],clearedAt:0,yelled:0})}}
 function gangTick(){if(!GH){if(D&&D.houses)gangInit();if(!GH)return}const now=performance.now()/1000;
  for(const h of GH){const d=Math.hypot(h.px-S.x,h.pz-S.z);
-  if(!h.up&&d<230&&(!h.clearedAt||now-h.clearedAt>360&&d>120)){h.up=true;h.clearedAt=0;h.yelled=0;h.members=[];const n=2+(Math.random()*2|0);for(let i=0;i<n;i++){const a=i/n*PI*2+Math.random(),x=h.px+Math.sin(a)*1.7,z=h.pz+Math.cos(a)*1.7;h.members.push(addFoe(x,z,{x,z},h,false))}}
+  if(!h.up&&d<230&&(!h.clearedAt||now-h.clearedAt>360&&d>120)){h.up=true;h.clearedAt=0;h.yelled=0;h.members=[];const n=2+(Math.random()*2|0);for(let i=0;i<n;i++){const a=i/n*PI*2+Math.random(),x=h.px+Math.sin(a)*1.7,z=h.pz+Math.cos(a)*1.7;h.members.push(givePipe(addFoe(x,z,{x,z},h,false)))}}
   if(h.up){if(h.members.every(f=>f.st=='ko')){if(!h.clearedAt){h.clearedAt=now;toast(`${h.gang.n} house on ${h.street||'this street'} is cleared.`,2600)}}
    else if(d>450){for(const f of h.members)foeRemove(f);h.members=[];h.up=false}
    if(h.clearedAt&&d>450){for(const f of h.members)if(FOES.includes(f))foeRemove(f);h.members=[];h.up=false}}}}
@@ -1501,6 +1501,8 @@ const WNAME={knife:'knife',pipe:'pipe',bat:'bat',crowbar:'crowbar',baton:'baton'
 function stamHit(w){w=w||'fists';const mine=S.weapon=='none'?'fists':S.weapon||'fists';S.stT=0;
  if(mine=='fists'&&WNAME[w]){S.st=0;if(!S.gb){S.gb=1;toast(`Guard broken! Bare hands can’t stop a ${WNAME[w]}. Get a weapon from Family Dollar.`,3200);snd(160,.3,'sawtooth',.08);S.shake=Math.min(.35,(S.shake||0)+.2)}return}
  S.st=Math.max(0,S.st-(HIT_COST[w]||12)*(GUARD[mine]||1));if(S.st<=0&&!S.gb){S.gb=1;toast('Too tired to block! Back off and catch your breath.',2400);snd(160,.3,'sawtooth',.08)}}
+// street gang members swing lead pipes
+function givePipe(f){f.wpn='pipe';f.dmg=16;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.32,.065,.065,.7,'#6e7276');q.box(ff,0,-.72,.68,.09,.09,.06,'#5a5e62');q.box(ff,0,-.72,-.02,.09,.09,.06,'#5a5e62');f.m.arm.add(q.mesh(mat));return f}
 // truck guards and the Village Hall guard carry a black baton
 function giveBaton(f){f.wpn='baton';f.dmg=18;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.36,.07,.07,.62,'#1a1a1a');q.box(ff,0,-.73,.04,.09,.09,.16,'#4a4a4a');q.box(ff,0,-.72,.67,.08,.08,.04,'#2c2c2c');f.m.arm.add(q.mesh(mat))}
 // hot cash pays out once the sheriff gives up; stars are remembered for 10 minutes so closing the tab doesn't wipe them

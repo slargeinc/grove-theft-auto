@@ -769,7 +769,8 @@ function foeKO(f,byCar){if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=
  if(byCar&&f.loot>0&&!f.room&&!S.carTip){S.carTip=1;toast('Run them over and the drugs get crushed. Fight them on foot to get the goods.',3600)}if(f.loot>0&&!f.room&&!byCar){const m=pkgMesh();const L={x:f.x+.4,z:f.z+.3,y:ground(f.x+.4,f.z+.3,f.y+1),n:f.loot,m,rd:!!(REAL.m==1&&f.g&&f.g===realH())};m.position.set(L.x,L.y+.02,L.z);LOOT.push(L);if(!S.lootTip){S.lootTip=1;toast('They dropped something. Walk over and pick it up.',3200)}}
  if(byCar)gangHeat(f)}
 // jumping gang members in the street draws one star, unless your face is covered by the shiesty mask from The Realist
-function gangHeat(f){if(!f||f.guard||f.room||!f.g||!f.g.gang||S.wanted)return;if(FIT.wear&&FIT.wear.face=='shiesty')return;setWanted(1,'Somebody saw your face. Wear a shiesty mask and they can’t pin it on you.')}
+function gangHeat(f){if(!f||f.guard||f.room||!f.g||!f.g.gang||S.wanted)return;if(f.g.mission||(REAL.m==1&&f.g===realH()))return; // The Realist's targets never draw the sheriff
+if(FIT.wear&&FIT.wear.face=='shiesty')return;setWanted(1,'Somebody saw your face. Wear a shiesty mask and they can’t pin it on you.')}
 function pkgMesh(){const q=new G(),f=tf(0,0,0,0);q.box(f,0,0,0,.42,.26,.3,'#8b6a43');q.box(f,0,.255,0,.43,.02,.08,'#e9e3cf');q.box(f,0,0,0,.08,.27,.31,'#e9e3cf');const m=q.mesh(mat);world.add(m);return m}
 // Weapons: everything about a swing lives here, so melee weapons can be added later as new entries
 // (dmg: hit damage, counter: extra damage on a stunned or interrupted enemy, range in metres, cd: seconds between swings, cone: how centred the target must be, sound: hit pitch)
@@ -2277,7 +2278,7 @@ function bossDress(f){const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,.84,0,.56,.5,.36
 function rvBuild(){rvClear();const n=nearRoad(RV0.x,RV0.z);if(!n)return;const[ax,az,bx,bz]=n[0],dl=Math.hypot(bx-ax,bz-az)||1,dx=(bx-ax)/dl,dz=(bz-az)/dl;
  let nx=-dz,nz=dx;if((RV0.hx-RV0.x)*nx+(RV0.hz-RV0.z)*nz<0){nx=-nx;nz=-nz}const P=(a,s)=>[RV0.x+dx*a+nx*s,RV0.z+dz*a+nz*s],hd=Math.atan2(dx,dz);
  const[cx,cz]=rlP(-2.8,10.9),[bx2,bz2]=rlP(3.4,16);RV.c=rvCar('muscle','#1c1c22',cx,cz,Math.atan2(-RLOT.nx,-RLOT.nz));RV.b=rvCar('suv','#6e7176',bx2,bz2,Math.atan2(RLOT.ux,RLOT.uz));RV.b.buy=1;
- const grp={gang:GANGS[0],yelled:1};RV.grp=grp;
+ const grp={gang:GANGS[0],yelled:1,mission:1};RV.grp=grp;
 {const[x,z]=rlP(.6,14.4),f=addFoe(x,z,{x,z},grp,false);f.st='patrol';f.h=Math.atan2(bx2-x,bz2-z);f.loot=0;giveKnife(bossDress(f));foePlace(f);RV.boss0=f;RV.foes.push(f)}
  for(const[a,sv]of[[-1.6,15.6],[1.4,12.4]]){const[x,z]=rlP(a,sv),f=addFoe(x,z,{x,z},grp,false);f.h=hd+Math.PI/2;givePipe(f);foePlace(f);RV.foes.push(f);(RV.thugs=RV.thugs||[]).push(f)}
  RV.thugs=RV.foes.slice(1);RV.on=1;RV.st='wait';RV.far=0}

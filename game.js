@@ -653,6 +653,8 @@ const PUFFS=[];
 function carHit(o,amt){if(!o||o.wreck)return;o.hp=Math.max(0,hpOf(o)-amt);S.shake=Math.min(.55,(S.shake||0)+amt/45);snd(50+rnd()*25,.32,'square',.2);snd(260+rnd()*80,.09,'sawtooth',.07);if(o.hp<=0)wreck(o);hud()}
 function wreck(o){o.wreck=1;o.v=0;try{o.m.traverse(m=>{if(m.material&&!m.userData.burnt){m.material=m.material.clone();if(m.material.color)m.material.color.multiplyScalar(.42);m.userData.burnt=1}})}catch(e){}
  snd(38,.9,'sawtooth',.25);snd(90,.5,'square',.15);if(o==S.car)toast(o.mine?'Your car is wrecked! Get out and run. You can get a fresh one from My cars.':'This car is wrecked! Get out and run.',4200)}
+// wrecks clear themselves away once nobody's sitting in them for 30 seconds
+function wreckTick(dt){for(let i=cars.length-1;i>=0;i--){const c=cars[i];if(!c.wreck||c===S.car)continue;c.wreckT=(c.wreckT||0)+dt;if(c.wreckT>30){world.remove(c.m);if(c.tag)world.remove(c.tag);if(c.tagBack)world.remove(c.tagBack);cars.splice(i,1)}}}
 function copRam(o,p){if((p.hitT||0)>0||(S.ramCD||0)>0)return;S.ramCD=2.5;const rel=Math.hypot(Math.sin(o.h)*o.v-Math.sin(p.h)*p.v,Math.cos(o.h)*o.v-Math.cos(p.h)*p.v),dmg=clamp(4+rel*1.25,4,25);p.hitT=3.5;if(!p.block&&Math.abs(o.v)<4)p.rev=.55;
  if(!S.ramTip){S.ramTip=1;toast('The sheriff is ramming you! Watch your car health.',3000)}carHit(o,dmg)}
 let PUFTEX=null;function pufTex(){if(PUFTEX)return PUFTEX;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);PUFTEX=new T.CanvasTexture(c);return PUFTEX}
@@ -899,7 +901,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();

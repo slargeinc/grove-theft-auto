@@ -2160,7 +2160,7 @@ function gorchePops(o,th,dt){const mph=o.v*2.237,p=o.pp||(o.pp={plan:[],peak:0,f
  flameTick(o.m,dt)}
 function peerPopTick(o,pr,dt){if(!o.car)return;if(pr.gp!=null&&pr.gp!==o.gpN){const first=o.gpN===undefined;o.gpN=pr.gp;if(!first&&pr.g&&pr.g.k=='kestrel'){const d=Math.hypot(o.x-S.x,o.z-S.z);if(d<120)popFire(o.car,Math.max(.08,1-d/120))}}flameTick(o.car,dt)}
 // ---- after a quiet Village Hall job: 3 blue "investigating" stars. Be 300 m away when deputies arrive in 20 s, or it turns into a real 3-star chase
-const INV_R=300,INV_T=20;
+const INV_R=200,INV_T=20;
 try{const v=JSON.parse(localStorage.gtaInv||'null');if(v&&v.end>Date.now())S.inv=v;else localStorage.removeItem('gtaInv')}catch(e){}
 function invStart(x,z){S.inv={end:Date.now()+INV_T*1000,x,z};try{localStorage.gtaInv=JSON.stringify(S.inv)}catch(e){}snd(520,.15,'triangle',.05);
  toast(`Clean job, but someone will notice the safe. Deputies will be here in ${INV_T} seconds. Get at least ${INV_R} m away from the Village Hall.`,5200);hud()}

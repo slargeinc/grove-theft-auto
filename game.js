@@ -1749,8 +1749,8 @@ function skyApply(){const t=performance.now()/1000;skyU.tm.value=t;const d=sun.p
  const low=clamp(1-d.y*3,0,1);skyU.cl.value.setRGB(.06+.94*day,.07+.93*day,.09+.91*day).lerp(cA.copy(sun.color).multiplyScalar(day*1.1+.05),low*.55)}
 // ambient occlusion: render the scene into a buffer, darken creases and contact points, then tone map to the screen
 const FSC=new T.OrthographicCamera(-1,1,1,-1,0,1),FSS=new T.Scene();
-const fsMat=(fs,u)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:fs});
-const AOU={tD:{value:null},pI:{value:new T.Matrix4()},pM:{value:new T.Matrix4()},res:{value:new T.Vector2(1,1)},rad:{value:2.2}};
+const fsMat=(fs,u)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;\nprecision highp sampler2D;\n'+fs});
+const AOU={qb:{value:0},tD:{value:null},pI:{value:new T.Matrix4()},pM:{value:new T.Matrix4()},res:{value:new T.Vector2(1,1)},rad:{value:2.2}};
 const BLU={tA:{value:null},tD:{value:null},res:{value:new T.Vector2(1,1)},nr:{value:.12},fr:{value:3200}};
 const CMU={tC:{value:null},tA:{value:null},str:{value:.85},dbg:{value:0}};
 let aoMat=null;const blMat=fsMat(`#include <packing>
@@ -1761,9 +1761,10 @@ const cmMat=fsMat(`uniform sampler2D tC,tA;uniform float str,dbg;varying vec2 vU
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`,CMU);
-function makeAoMat(ns){return fsMat(`uniform sampler2D tD;uniform mat4 pI,pM;uniform vec2 res;uniform float rad;varying vec2 vUv;
-vec3 vp(vec2 u){float d=texture2D(tD,u).x;vec4 v=pI*vec4(u*2.-1.,d*2.-1.,1.);return v.xyz/v.w;}
-void main(){float d=texture2D(tD,vUv).x;if(d>=1.){gl_FragColor=vec4(1.);return;}
+function makeAoMat(ns){return fsMat(`uniform sampler2D tD;uniform mat4 pI,pM;uniform vec2 res;uniform float rad,qb;varying vec2 vUv;
+float gd(vec2 u){float d=texture2D(tD,u).x;return qb>0.?floor(d*qb)/qb:d;}
+vec3 vp(vec2 u){float d=gd(u);vec4 v=pI*vec4(u*2.-1.,d*2.-1.,1.);return v.xyz/v.w;}
+void main(){float d=gd(vUv);if(d>=1.){gl_FragColor=vec4(1.);return;}
  vec3 P=vp(vUv);vec2 px=1./res;vec3 N=normalize(cross(vp(vUv+vec2(px.x,0.))-P,vp(vUv+vec2(0.,px.y))-P));if(dot(N,P)>0.)N=-N;
  float ssR=min(rad*pM[1][1]*.5*res.y/(-P.z),60.);if(ssR<1.5){gl_FragColor=vec4(1.);return;}
  float an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831,ao=0.;
@@ -1774,7 +1775,7 @@ function gfxApply(){const L=GFXL[GFX.lvl];R.setPixelRatio(Math.min(devicePixelRa
  R.shadowMap.type=L.soft?T.PCFSoftShadowMap:T.PCFShadowMap;sun.shadow.mapSize.set(L.sh,L.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}{const s=sun.shadow.camera;s.left=s.bottom=-L.box;s.right=s.top=L.box;s.updateProjectionMatrix()}
  scene.traverse(o=>{if(o.material){for(const m of[].concat(o.material))m.needsUpdate=true}});
  if(GFX.rt){GFX.rt.dispose();GFX.aoRT.dispose();GFX.blRT.dispose();GFX.rt=null}
- if(L.ao&&R.capabilities.isWebGL2){const s=new T.Vector2();R.getDrawingBufferSize(s);const dt=new T.DepthTexture(s.x,s.y);dt.type=T.FloatType;GFX.rt=new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:4,depthTexture:dt});
+ if(L.ao&&R.capabilities.isWebGL2&&R.capabilities.precision=='highp'){const s=new T.Vector2();R.getDrawingBufferSize(s);const dt=new T.DepthTexture(s.x,s.y);dt.type=T.FloatType;GFX.rt=new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:touch?0:4,depthTexture:dt});
   GFX.aoRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});GFX.blRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});aoMat=makeAoMat(L.ns);if(!GFX.fsq){GFX.fsq=new T.Mesh(new T.PlaneGeometry(2,2));GFX.fsq.frustumCulled=false;FSS.add(GFX.fsq)}gfxSize()}
  gfxBtn()}
 function gfxRender(){if(!GFX.rt){R.setRenderTarget(null);R.render(scene,cam);return}

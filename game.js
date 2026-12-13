@@ -2041,12 +2041,12 @@ function crewSend(o){if(!crewOn()&&!CR.inv)return;if(CR.lead)o.cr=CR.lead;if(CR.
  if(crewLeader())o.hs={j:H.job?1:0,v:H.van?1:0,c:H.cs.map(v=>v?1:0).join(''),d:H.drill?1:0,h:OWN||''};if(VAN.o&&S.car===VAN.o)o.wv=1}
 function crewVanDrop(){const o=VAN.o;if(o&&cars.includes(o)&&S.car!==o){world.remove(o.m);cars.splice(cars.indexOf(o),1)}if(S.car!==o)VAN.o=null}
 function crewJoin(lead,nm){if(crewOn())crewLeave(true);CR.saved={job:H.job,van:H.van,cs:H.cs.slice(),drill:H.drill,dhot:H.dhot};CR.lead=lead;CR.last=null;CR.pend={};CR.away=0;CR.lostT=0;CR.inv=null;
- crewVanDrop();try{vtClear()}catch(e){}MP.lastSent='';snd(880,.15);toast(`You’re in ${nm}’s crew. You share their heist, PvP is off between you, and everyone gets a cut.`,4500);hud()}
+ crewVanDrop();try{vtClear()}catch(e){}MP.lastSent='';snd(880,.15);toast(`You’re in ${nm}’s crew.`,3000);hud()}
 function crewLeave(quiet){if(!crewOn())return;const wasMember=crewMember();CR.lead=null;CR.inv=null;CR.pend={};CR.last=null;
  if(wasMember&&CR.saved){crewVanDrop();try{vtClear()}catch(e){}Object.assign(H,{job:CR.saved.job,van:CR.saved.van,cs:CR.saved.cs.slice(),drill:CR.saved.drill,dhot:CR.saved.dhot});CR.saved=null;heistSave();if(H.job)vanSpawn()}
  MP.lastSent='';if(!quiet)toast(wasMember?'You left the crew. Your own job is back where you left it.':'You broke up the crew.',3200);hud()}
 function crewInvited(p,pr){const nm=clean(nameOf(p));
- $('menub').innerHTML=`<h2>Crew invite</h2><p>${nm} wants you in their crew.</p><p style="font-size:14px">A crew runs ${nm}’s Village Hall job together. You see the same setups (the Vertiv workers, the road crew and the van), the sheriff comes for all of you when one of you gets caught out, PvP stays off between you, and everyone gets a share of the money, wherever they are.${crewOn()?' You’ll leave your current crew.':''}${H.job&&!crewMember()?' Your own setup is saved and comes back if you leave.':''}</p><div class="act"><button id="cn">No thanks</button><button id="cy" class="p">Join the crew</button></div>`;
+ $('menub').innerHTML=`<h2>Crew invite</h2><p>${nm} wants you in their crew.</p><p style="font-size:14px">Crews take on jobs together, share the heat and split the payout. PvP is off between crew members.${crewOn()?' You’ll leave your current crew.':''}${H.job&&!crewMember()?' Your own progress is saved and comes back if you leave.':''}</p><div class="act"><button id="cn">No thanks</button><button id="cy" class="p">Join the crew</button></div>`;
  dlg('menu',true);$('cy').onclick=()=>{dlg('menu',false);crewJoin(pr.sid,nm)};$('cn').onclick=()=>dlg('menu',false)}
 function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performance.now();
  if(e.k=='cs'&&lead&&CASE[e.a]&&!H.cs[e.a]){H.cs[e.a]=1;heistSave();toast(`${nm} got a photo of ${CASE[e.a][2]}.`,3000)}
@@ -2083,9 +2083,9 @@ function crewTick(dt){if(!crewOn())return;if(VAN.o&&S.car===VAN.o){if(!CR.vtSent
  if(!VAN.o&&!someoneHasIt&&(van||!CR.away))vanSpawn()}
 function crewUI(){const me=MP.sid,mates=crewPeers(),others=MP.peers?[...MP.peers.values()].filter(p=>p.presence&&p.presence.sid&&p.presence.sid!==me&&!crewHas(p)):[],L=leadPeer();
  const who=p=>clean(nameOf(p));let body='';
- if(crewOn()){body+=`<p>${crewLeader()?'You lead this crew. Your Village Hall job is the crew’s job.':`You’re in ${L?who(L):'a'} crew. You share their job.`}</p>`;
+ if(crewOn()){body+=`<p>${crewLeader()?'You lead this crew. Your jobs are the crew’s jobs.':`You’re in ${L?who(L)+'’s':'a'} crew.`}</p>`;
   body+=`<div class="row"><b>${crewLeader()?'You (leader)':'You'}</b><span></span></div>`+(crewMember()&&L?`<div class="row"><b>${who(L)} (leader)</b><span></span></div>`:'')+mates.filter(p=>p!==L).map(p=>`<div class="row"><b>${who(p)}</b><span></span></div>`).join('')}
- else body+='<p>Put a crew together to run heists with friends. Your crew shares the setups: you all see the Vertiv workers, the road crew and the work van, the sheriff comes for all of you, PvP is off inside the crew, and everyone gets a cut wherever they are. Whoever sends the invites leads, and the leader’s job is the crew’s job.</p>';
+ else body+='<p>Team up with other players. Crews take on jobs together, share the heat and split the payout, and PvP is off between crew members. Whoever sends the invites leads the crew.</p>';
  if(!crewMember()){body+=`<h3 style="margin:12px 0 6px;font-size:16px">Invite someone</h3>`+(others.length?others.map(p=>`<div class="row"><b>${who(p)}</b><button class="ci" data-s="${String(p.presence.sid).replace(/[^\w-]/g,'')}">${CR.inv&&CR.inv.to.includes(p.presence.sid)&&Date.now()-CR.inv.at<60000?'Invited':'Invite'}</button></div>`).join(''):'<p style="opacity:.8">Nobody else is online right now.</p>')}
  $('menub').innerHTML=`<h2>Crew</h2>${body}<div class="act">${crewOn()?`<button id="crl">${crewLeader()?'Break up the crew':'Leave the crew'}</button>`:''}<button id="crx" class="p">Done</button></div>`;
  $('menub').querySelectorAll('.ci').forEach(b=>b.onclick=()=>{if(mates.length>=3){toast('A crew is four people at most.',2200);return}const sid=b.dataset.s;if(!CR.lead){CR.lead=MP.sid}const to=CR.inv&&Date.now()-CR.inv.at<60000?CR.inv.to.filter(s=>s!==sid).concat(sid):[sid];CR.inv={n:Date.now()%1e9,to,from:MP.sid,at:Date.now()};MP.lastSent='';b.textContent='Invited';toast('Invite sent.',1800);hud()});

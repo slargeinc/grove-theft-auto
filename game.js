@@ -112,7 +112,7 @@ function build(){
  const RL=new G();for(const p of D.rails){const[q]=resample(p,6);strip(RL,q,1.7,'#8a8177',.12);strip(RL,q.map((c,i)=>c),.05,'#555',.2)}world.add(RL.mesh(roadMat,0));
  const RL2=new G();for(const p of D.rails){const[q]=resample(p,6);const o=s=>q.map((c,i)=>{const a=q[Math.max(0,i-1)],n=q[Math.min(q.length-1,i+1)],l=Math.hypot(n[0]-a[0],n[1]-a[1])||1;return[c[0]-(n[1]-a[1])/l*s,c[1]+(n[0]-a[0])/l*s]});strip(RL2,o(.72),.08,'#3d3a38',.3);strip(RL2,o(-.72),.08,'#3d3a38',.3)}world.add(RL2.mesh(paintMat,0));
  const CK=new G();for(const p of D.creeks){const[q]=resample(p,8);strip(CK,q,2,'#6d8c92',.06)}world.add(CK.mesh(areaMat,0));
- D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{(window.WALKS=window.WALKS||[]).push((x,z)=>{const lx=x-CH.x,lz=z-CH.z;if(Math.abs(lx)<2.3&&lz>=CH.wpz-.3&&lz<=CH.wz0)return CH.wy+.05;if(Math.abs(lx)<1.5&&lz>CH.wz0&&lz<CH.wz0+CH.steps*.32){const i=Math.floor((lz-CH.wz0)/.32);return CH.wy+.05-CH.wrise*(i+1)}return -1e9})}catch(e){}try{wzBuild()}catch(e){console.warn('wz',e)}try{vertivBuild()}catch(e){console.warn('vertiv',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();try{bikeShop()}catch(e){console.warn('bikes',e)}trees();props();fields();cemPaths();cem.forEach(cemetery);
+ D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{(window.WALKS=window.WALKS||[]).push((x,z)=>{const lx=x-CH.x,lz=z-CH.z;if(Math.abs(lx)<2.3&&lz>=CH.wpz-.3&&lz<=CH.wz0)return CH.wy+.05;if(Math.abs(lx)<1.5&&lz>CH.wz0&&lz<CH.wz0+CH.steps*.32){const i=Math.floor((lz-CH.wz0)/.32);return CH.wy+.05-CH.wrise*(i+1)}return -1e9})}catch(e){}try{wzBuild()}catch(e){console.warn('wz',e)}try{vertivBuild()}catch(e){console.warn('vertiv',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();try{bikeShop()}catch(e){console.warn('bikes',e)}try{wadesBuild()}catch(e){console.warn('wades',e)}trees();props();fields();cemPaths();cem.forEach(cemetery);
 }
 const WALL=['#e9e6dd','#dcd6c4','#cfd6d8','#b9c4b4','#a54f3d','#8f4637','#e7dcb8','#9fb0bd','#f0eeea','#c7b79c','#7c8b78','#b0604a'],ROOF=['#4a4744','#5b4a41','#3d4247','#6b5a4c','#74423a','#505a52'];
 let targets=[];
@@ -264,7 +264,7 @@ function npc(dt){scooterTick(dt);smokeTick(dt);crimeTick(dt);for(const c of traf
  trS+=dt*13/8;const n=trainPath.length/2,tot=n+60;if(trS>tot+120)trS=0;train.forEach((m,i)=>{const s=trS-i*15/8;m.visible=s>1&&s<n-2;if(m.visible){const[x,z,dx,dz]=along(trainPath,n,s);m.position.set(x,tri(x,z)+.2,z);m.rotation.y=Math.atan2(dx,dz)}})}
 // ---- interiors
 let RM=null;
-function enter(id){if(id=='home'){homeEnter();boardAdd();return}if(id=='church'){churchEnter();return}if(id=='monitor'){monitorEnter();return}const pl=P[id];S.place=id;S.mode='in';room.clear();const q=new G(),W={freez:[13,14],giov:[13,15],wendys:[12,13],subway:[10,12],speedway:[17,13],clarks:[14,12],dollar:[22,20]}[id],[w,d]=W,f=tf(0,0,0,0),obs=[],seats=[];RM={w,d,obs,seats};
+function enter(id){if(id=='home'){homeEnter();boardAdd();return}if(id=='church'){churchEnter();return}if(id=='monitor'){monitorEnter();return}if(id=='wades'){wadesEnter();return}const pl=P[id];S.place=id;S.mode='in';room.clear();const q=new G(),W={freez:[13,14],giov:[13,15],wendys:[12,13],subway:[10,12],speedway:[17,13],clarks:[14,12],dollar:[22,20]}[id],[w,d]=W,f=tf(0,0,0,0),obs=[],seats=[];RM={w,d,obs,seats};
  const th={freez:{fl:['#8c8c88','#77777a'],wa:'#b3262b',wl:'#c9c9c6',ce:['#7d2426','#151a1b'],ct:'#7a3a30',tp:'#d2363c',ch:'#d2363c',tb:'#6e7173'},giov:{fl:['#3a3834','#45413a'],wa:'#9a5a2e',wl:'#a83a34',ce:['#d9d4c8','#d4cfc2'],ct:'#4c3020',tp:'#2b1d15',ch:'#8d2a2c',tb:'#9a7a4e'},wendys:{fl:['#a89f92','#9c9385'],wa:'#7d5238',wl:'#e6dccb',ce:['#efece5','#e9e6df'],ct:'#8d2f2a',tp:'#444',ch:'#a5312c',tb:'#8a6846'},subway:{fl:['#b9b2a4','#aaa395'],wa:'#2d6b43',wl:'#efe6c8',ce:['#efece5','#e9e6df'],ct:'#2d6b43',tp:'#ddd',ch:'#2d6b43',tb:'#c8ad6c'}}[id]||{fl:['#d9d6ce','#cfcbc2'],wa:id=='speedway'?'#c3262f':id=='clarks'?'#2a5aa5':'#c9232c',wl:'#ece9e1',ce:['#f3f1ec','#eceae4'],ct:'#8f8a80',tp:'#444',ch:'#444',tb:'#999'};
  const H=3.1;for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=-w/2+i,z=-d/2+j,e=(i+j)%2;q.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],th.fl[e]);q.quad([x,H,z],[x+1,H,z],[x+1,H,z+1],[x,H,z+1],id=='freez'?th.ce[(i*7+j*3)%2]:th.ce[e])}
  q.box(f,0,0,-d/2-.1,w,H,.2,id=='freez'?'#b9bcbd':th.wl);for(const s of[-1,1]){q.box(f,s*(w/2+.1),0,0,.2,H,d,th.wl);q.box(f,s*(w/2),0,0,.08,1,d,th.wa)}
@@ -301,7 +301,7 @@ const LINES=['“Hey! Haven’t seen you around.”','“You try the Freez-Ett y
 let action=null;
 function findAction(){if(S.mode=='ride')return['Get out',()=>rideOut()];if(S.mode=='train'){const a=[];if(trainLoot!=trainPass&&!S.heistCash)return['Break into the boxcar',crackBoxcar];return['Jump off',hopOff]}
  if(S.mode=='drive'&&!open){const w=washOffer();if(w)return w}if(S.mode=='drive'&&!open){const i=nearBoxcar(S.x,S.z,9);if(i!=null&&Math.abs(Math.abs(S.car.v)-TRAIN_V)<6)return['Jump onto the train',()=>hopOn(i)]}
- if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
+ if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='wades'){const wa=wadesAction();if(wa)return wa}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
  if(S.mode=='drive'){if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<14&&Math.abs(S.car.v)<3)return['Get out to deliver',exitCar];if(Math.abs(S.car.v)<2.5){for(const p of pumps)if(Math.hypot(S.x-p.x,S.z-p.z)<15&&S.x>-1000)return['Pump gas',fill];for(const e of ents)if(['wendys','freez','lj'].includes(e.id)&&Math.hypot(S.x-e.tx,S.z-e.tz)<(e.id=='freez'?6.5:11))return['Drive-thru',()=>orderUI(e.id)];}return null}
  if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<4.5)return['Deliver pizza',()=>{const tip=S.job.left>0?3+S.job.left*.06:0,pay=6+S.job.d*.006+tip;S.money+=pay;S.done++;S.job=null;beacon.visible=false;save();snd(990,.2);toast(S.done%3?`Delivered! You made ${money(pay)}${tip?'':', but it was cold. No tip.'}`:`Delivery number ${S.done}. You made ${money(pay)}.`);hud()}];
  {const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
@@ -533,7 +533,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  if(MP.lmo!=S.mode){MP.lmo=S.mode;MP.vx=MP.vz=0;MP.pt=0}if(MP.pt){const dt=(now-MP.pt)/1000;if(dt>0.01&&dt<3){const ax=(S.x-MP.px)/dt,az=(S.z-MP.pz)/dt;if(Math.hypot(ax,az)<90){MP.vx=(MP.vx||0)*.5+ax*.5;MP.vz=(MP.vz||0)*.5+az*.5}}}MP.px=S.x;MP.pz=S.z;MP.pt=now;
  const sp=Math.hypot(MP.vx||0,MP.vz||0),still=sp<.3,vx=still?0:+(MP.vx||0).toFixed(1),vz=still?0:+(MP.vz||0).toFixed(1);
  const g={x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),h:+(c?c.h:S.yaw).toFixed(2),vx,vz,m:S.mode=='drive'?'d':S.mode=='in'?'i':S.mode=='ride'?'r':'w',k:c?c.k:'',c:c?c.hex:'',pl:S.place||''};if(S.mode=='in'){g.ix=+S.ix.toFixed(2);g.iz=+S.iz.toFixed(2);g.h=+S.yaw.toFixed(2)}if(S.ride){g.rd=S.ride.sid;g.st=S.ride.st}
- const o={g,n:MP.nick,who:{c:MP.col}};if(MP.msg)o.msg=MP.msg;o.id=MP.me;o.sid=MP.sid;pvpSendExtra(o);
+ const o={g,n:MP.nick,who:{c:MP.col,f:fitStr()}};if(MP.msg)o.msg=MP.msg;o.id=MP.me;o.sid=MP.sid;pvpSendExtra(o);
  // what counts as a real change: not tiny jitter
  const L=MP.lg,big=!L||L.m!=g.m||L.k!=g.k||L.c!=g.c||L.pl!=g.pl||L.rd!=g.rd||L.st!=g.st||(o.pv|0)!=(MP.lpv|0)||(o.dr|0)!=(MP.ldr|0)||o.hp!=MP.lhp||o.w!=MP.lw||o.n!=MP.ln||(MP.msg&&MP.msg.t)!=MP.lm||MP.lastSent=='';
  const moved=L&&(Math.hypot(g.x-L.x-(L.vx*(now-MP.ls)/1000),g.z-L.z-(L.vz*(now-MP.ls)/1000))>.6||Math.abs(Math.atan2(Math.sin(g.h-L.h),Math.cos(g.h-L.h)))>.12||(g.m=='i'&&L.m=='i'&&Math.hypot(g.ix-(L.ix??g.ix),g.iz-(L.iz??g.iz))>.25)||(vx==0&&vz==0)!=(L.vx==0&&L.vz==0));
@@ -542,7 +542,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  if(big||(!rid&&moved&&gap>(fight?90:180))||(!rid&&!still&&gap>500)||gap>5000){MP.lg=g;MP.lpv=o.pv;MP.ldr=o.dr;MP.lhp=o.hp;MP.lw=o.w;MP.ln=o.n;MP.lm=MP.msg&&MP.msg.t;MP.lastSent='x';MP.ls=now;try{MP.room.presence(o)}catch(e){}}}
 function mpFrame(dt){if(!MP.room)return;let n=0;const now=Date.now();for(const[id,p]of MP.peers){if(now-p.seen>12000){drop(id);continue}const g=p.presence&&p.presence.g;if(!g||typeof g.x!='number'||!isFinite(g.x+g.z+g.y+g.h))continue;n++;
   if(!p.obj){const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0',gr=new T.Group(),body=person(col,'#2b2320');gr.add(body);const nm=nameOf(p),lb=label(nm,'#00693e');lb.position.y=2.45;gr.add(lb);world.add(gr);p.obj={g:gr,lb,nm,car:null,ck:'',x:g.x,y:g.y,z:g.z,h:g.h,bub:null,bt:0,mt:p.presence.msg&&p.presence.msg.t||-1}}
-  const o=p.obj,nm=nameOf(p);if(nm!=o.nm){o.g.remove(o.lb);o.lb=label(nm,'#00693e');o.lb.position.y=o.car?3.2:2.45;o.g.add(o.lb);o.nm=nm}
+  const o=p.obj,nm=nameOf(p);{const w=p.presence.who,fk=(w&&typeof w.f=='string'?w.f:'')+'|'+(w&&w.c);if(o.fk!==fk){const old=o.g.children[0],nb=fitBody(fitParse(w&&w.f,typeof w?.c=='string'&&/^#[0-9a-f]{6}$/i.test(w.c)?w.c:'#2b6cb0'));nb.visible=old.visible;nb.position.copy(old.position);nb.rotation.copy(old.rotation);old.parent=null;nb.parent=o.g;o.g.children[0]=nb;o.fk=fk}}if(nm!=o.nm){o.g.remove(o.lb);o.lb=label(nm,'#00693e');o.lb.position.y=o.car?3.2:2.45;o.g.add(o.lb);o.nm=nm}
   const ahead=Math.min(1.5,(now-p.seen)/1000),cv=v=>Math.max(-70,Math.min(70,+v||0)),tx=g.x+cv(g.vx)*ahead,tz=g.z+cv(g.vz)*ahead,k=Math.min(1,dt*8),far=Math.hypot(tx-o.x,tz-o.z)>40;o.x=far?tx:lerp(o.x,tx,k);o.z=far?tz:lerp(o.z,tz,k);o.y=far?g.y:lerp(o.y,g.y,k);let dh=g.h-o.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.h+=dh*k;
   const ck=g.m=='d'&&KINDS[g.k]?g.k+(/^#[0-9a-f]{6}$/i.test(g.c)?g.c:'#888888'):'';if(ck!=o.ck){if(o.car)world.remove(o.car);o.car=ck?carMesh(g.k,ck.slice(-7)):null;if(o.car)world.add(o.car);o.ck=ck;o.g.children[0].visible=!ck;o.lb.position.y=ck?3.2:2.45}
   rideDraw(p,o,g,nm);const inside=g.m=='i';o.g.visible=!inside;if(o.car){o.car.visible=!inside;o.car.position.set(o.x,o.y+.06,o.z);o.car.rotation.set(0,o.h,0)}o.g.position.set(o.x,o.y+(o.car?0:.04),o.z);if(!o.car)o.g.children[0].rotation.y=o.h;rideDraw2(p,o,g,nm);try{roomPeer(p,o,g,nm,dt)}catch(e){}pvpRecv(p,o,nm);
@@ -1688,7 +1688,7 @@ function pedPunch(W,PX,PZ){const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let bes
 // ---- other players inside the same building show up in the room
 function roomPeer(p,o,g,nm,dt){const show=g.m=='i'&&S.mode=='in'&&!!g.pl&&g.pl===S.place&&typeof g.ix=='number'&&typeof g.iz=='number';
  if(!show){if(o.rg)o.rg.visible=false;return}
- if(!o.rg||o.rgNm!==nm){if(o.rg&&o.rg.parent)o.rg.parent.remove(o.rg);const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0';o.rg=new T.Group();o.rg.add(person(col,'#2b2320'));const lb=label(nm,'#00693e');lb.position.y=2.1;lb.scale.multiplyScalar(.6);o.rg.add(lb);o.rgNm=nm;o.rx=g.ix;o.rz=g.iz}
+ if(!o.rg||o.rgNm!==nm+(p.presence.who&&p.presence.who.f||'')){if(o.rg&&o.rg.parent)o.rg.parent.remove(o.rg);const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0';o.rg=new T.Group();o.rg.add(fitBody(fitParse(who&&who.f,col)));const lb=label(nm,'#00693e');lb.position.y=2.1;lb.scale.multiplyScalar(.6);o.rg.add(lb);o.rgNm=nm+(p.presence.who&&p.presence.who.f||'');o.rx=g.ix;o.rz=g.iz}
  if(o.rg.parent!==room)room.add(o.rg);o.rg.visible=true;const k=Math.min(1,dt*10);o.rx=lerp(o.rx,g.ix,k);o.rz=lerp(o.rz,g.iz,k);o.rg.position.set(o.rx,0,o.rz);o.rg.children[0].rotation.y=g.h}
 // ---- sound: other players' engines you can hear, and a very quiet outdoor ambience
 const PENG=new Map();
@@ -1841,6 +1841,178 @@ function wxApply(dt){if(!PRC.rain)prcInit();const P=wxNow();WX.p=P;WX.name=P.n;c
   WX.rainG.gain.setTargetAtTime((S.mode=='title'?0:S.mode=='in'?.012:.03)*Math.min(1.3,P.rain),AC.currentTime,.5);WX.rainLP.frequency.setTargetAtTime(S.mode=='in'?900:6000,AC.currentTime,.3)}}
 function thunder(){if(!AC||S.mode=='title')return;const A=AC,t=A.currentTime,len=A.sampleRate*4,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*8}
  const s=A.createBufferSource();s.buffer=b;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;const g=A.createGain(),v=S.mode=='in'?.06:.13;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.setValueAtTime(v*.8,t+.5);g.gain.exponentialRampToValueAtTime(.001,t+3.6);s.connect(lp).connect(g).connect(A.destination);s.start(t);s.stop(t+4)}
+// ---- Wade's Boots & Apparel: work and western wear on Marion Pike. Clothes you buy show on your character for everyone ----
+const WADE={x:-574.6,z:59.5,r:-.074,W:23,D:44,H:4.3,n:"Wade's Boots & Apparel"};
+P.wades={n:WADE.n,k:'apparel',hi:'“Holler if you need a size.”',m:[]};
+// s: slot, n: name, $: price, c: main color, c2: trim, st: style
+const ITEMS={
+ tee_w:{s:'top',n:'White T-shirt',$:12,c:'#ecebe6',st:'tee'},tee_k:{s:'top',n:'Black T-shirt',$:12,c:'#222326',st:'tee'},tee_r:{s:'top',n:'Red T-shirt',$:12,c:'#b3262b',st:'tee'},tee_g:{s:'top',n:'Heather grey T-shirt',$:12,c:'#8d9093',st:'tee'},
+ tank:{s:'top',n:'White tank top',$:10,c:'#f0efea',st:'tank'},polo:{s:'top',n:'Navy polo',$:26,c:'#1f2d4d',c2:'#17223b',st:'polo'},henley:{s:'top',n:'Oatmeal henley',$:24,c:'#c9b99a',c2:'#8a7a5c',st:'henley'},
+ flan_r:{s:'top',n:'Red buffalo-check flannel',$:32,c:'#a82424',c2:'#1d1414',st:'plaid'},flan_b:{s:'top',n:'Blue flannel',$:32,c:'#2f4f86',c2:'#152036',st:'plaid'},flan_g:{s:'top',n:'Green flannel',$:32,c:'#2f5b38',c2:'#141f15',st:'plaid'},
+ pearl:{s:'top',n:'Western pearl-snap shirt',$:45,c:'#8fb2d4',c2:'#e9eef2',st:'pearl'},hood_g:{s:'top',n:'Grey hoodie',$:38,c:'#7d8085',c2:'#62656a',st:'hood'},hood_k:{s:'top',n:'Black hoodie',$:38,c:'#26272b',c2:'#1a1b1e',st:'hood'},
+ hivis:{s:'top',n:'Hi-vis work shirt',$:28,c:'#d8f03a',c2:'#d9dde0',st:'hivis'},
+ duck:{s:'outer',n:'Duck-canvas work coat',$:95,c:'#8a5a2b',c2:'#4a3018',st:'coat'},denim:{s:'outer',n:'Denim jacket',$:65,c:'#4a6a96',c2:'#c9a24a',st:'coat'},leather:{s:'outer',n:'Black leather jacket',$:140,c:'#1c1c1e',c2:'#9aa0a6',st:'coat'},
+ camo:{s:'outer',n:'Camo hunting jacket',$:85,c:'#5b6440',c2:'#3a3f28',st:'camo'},puffer:{s:'outer',n:'Navy puffer coat',$:110,c:'#22325a',c2:'#18233f',st:'puffer'},vest:{s:'outer',n:'Insulated work vest',$:55,c:'#5a3d22',c2:'#2e2014',st:'vest'},
+ jean_b:{s:'pants',n:'Classic blue jeans',$:35,c:'#2e4a78'},jean_l:{s:'pants',n:'Light-wash jeans',$:35,c:'#6f8fb8'},jean_k:{s:'pants',n:'Black jeans',$:38,c:'#1e1f23'},work_k:{s:'pants',n:'Khaki work pants',$:40,c:'#b39a6c'},
+ carp:{s:'pants',n:'Duck carpenter pants',$:45,c:'#8a5a2b'},camo_p:{s:'pants',n:'Camo pants',$:42,c:'#5b6440',st:'camo'},overall:{s:'pants',n:'Bib overalls',$:60,c:'#33507e',st:'bib'},sweats:{s:'pants',n:'Grey sweatpants',$:22,c:'#8a8d91'},shorts:{s:'pants',n:'Denim shorts',$:25,c:'#4f6f9c',st:'shorts'},
+ wb_t:{s:'shoes',n:'Wheat work boots',$:120,c:'#b5874d',h:.3,st:'work'},wb_b:{s:'shoes',n:'Brown steel-toe work boots',$:150,c:'#5a3a22',h:.34,st:'work'},hike:{s:'shoes',n:'Hiking boots',$:110,c:'#6b5a46',c2:'#a33a2a',h:.26,st:'work'},muck:{s:'shoes',n:'Rubber muck boots',$:70,c:'#2a2c2a',h:.42,st:'rubber'},
+ cow_b:{s:'shoes',n:'Brown cowboy boots',$:180,c:'#6b3f1f',c2:'#c9a26b',h:.4,st:'cowboy'},cow_k:{s:'shoes',n:'Black cowboy boots',$:190,c:'#1d1a18',c2:'#7a6a5a',h:.4,st:'cowboy'},cow_x:{s:'shoes',n:'Ostrich cowboy boots',$:350,c:'#a8642f',c2:'#e0b07a',h:.42,st:'cowboy'},
+ snk_w:{s:'shoes',n:'White sneakers',$:60,c:'#efefec',h:.1,st:'sneaker'},snk_k:{s:'shoes',n:'Black running shoes',$:75,c:'#222326',c2:'#d83a2a',h:.1,st:'sneaker'},
+ straw:{s:'hat',n:'Straw cowboy hat',$:45,c:'#d9c27e',c2:'#5a3a22',st:'cowboy'},felt:{s:'hat',n:'Black felt cowboy hat',$:85,c:'#1f1e1d',c2:'#8a7a5c',st:'cowboy'},cap_r:{s:'hat',n:'Red ball cap',$:18,c:'#b3262b',st:'cap'},
+ cap_c:{s:'hat',n:'Camo ball cap',$:18,c:'#5b6440',c2:'#e57a1f',st:'cap'},trucker:{s:'hat',n:'Trucker hat',$:20,c:'#f2f0ea',c2:'#2a3a5a',st:'cap'},beanie:{s:'hat',n:'Blaze-orange beanie',$:15,c:'#e5641c',st:'beanie'},hard:{s:'hat',n:'Hard hat',$:30,c:'#f2c418',st:'hard'},
+ shades:{s:'eyes',n:'Sunglasses',$:20,c:'#111214'},aviator:{s:'eyes',n:'Aviator sunglasses',$:35,c:'#2a2a24',c2:'#d4af37'},
+ bandana:{s:'neck',n:'Red bandana',$:8,c:'#b3262b'},chain:{s:'neck',n:'Gold chain',$:75,c:'#d4af37'},
+ buckle:{s:'belt',n:'Leather belt + rodeo buckle',$:40,c:'#3a2616',c2:'#d9dcdf'},wbelt:{s:'belt',n:'Tool belt',$:30,c:'#6b4a2a',c2:'#8a8f94'},
+ pack:{s:'back',n:'Canvas backpack',$:45,c:'#6b5a3a'},gloves:{s:'hands',n:'Leather work gloves',$:15,c:'#c49a5c'},watch:{s:'wrist',n:'Field watch',$:55,c:'#1d1d1f'}};
+const FIT_SLOTS=['hat','top','outer','pants','shoes','eyes','neck','belt','back','hands','wrist'];
+const FIT_TABS=[['top','Shirts'],['outer','Jackets'],['pants','Pants'],['shoes','Boots & shoes'],['hat','Hats'],['acc','Accessories'],['mine','My closet']];
+let FIT={own:[],wear:{}};try{const v=JSON.parse(localStorage.gtaFit||'null');if(v&&Array.isArray(v.own))FIT={own:v.own.filter(i=>ITEMS[i]),wear:{}};if(v&&v.wear)for(const[s,i]of Object.entries(v.wear))if(ITEMS[i]&&ITEMS[i].s==s&&FIT.own.includes(i))FIT.wear[s]=i}catch(e){}
+const fitSave=()=>{try{localStorage.gtaFit=JSON.stringify(FIT)}catch(e){}};
+const fitStr=()=>FIT_SLOTS.map(s=>FIT.wear[s]).filter(Boolean).join(',');
+function fitParse(f,col){const o={col};if(typeof f=='string')for(const i of f.split(',').slice(0,12)){const it=ITEMS[i];if(it)o[it.s]=i}return o}
+const shade=(c,k)=>{const x=new T.Color(c);x.multiplyScalar(k);return'#'+x.getHexString()};
+function fitBody(F){const q=new G(),f=tf(0,0,0,0),it=s=>F[s]?ITEMS[F[s]]:null,skin='#e7bd9b',hair='#2b2320',B=(x,y,z,w,h,d,c)=>q.box(f,x,y,z,w,h,d,c);
+ const top=it('top'),out=it('outer'),pan=it('pants'),sho=it('shoes'),hat=it('hat'),tc=top?top.c:(F.col||'#2b6cb0'),pc=pan?pan.c:'#3b4658';
+ // legs and pants
+ for(const x of[-.11,.11]){if(pan&&pan.st=='shorts'){B(x,0,0,.17,.46,.19,skin);B(x,.46,0,.19,.36,.21,pc);B(x,.46,0,.195,.03,.215,shade(pc,1.25))}else B(x,0,0,.18,.82,.2,pc);
+  if(pan&&pan.st=='camo')for(const[y,z,c]of[[.15,.101,'#3a3f28'],[.42,-.101,'#7a7a52'],[.6,.101,'#2e331f']])B(x+(y>.4?.02:-.02),y,z,.1,.12,.01,c)}
+ // footwear
+ if(sho){const h=sho.h,c=sho.c;for(const x of[-.11,.11]){if(h>.15)B(x,0,0,.205,h,.215,c);B(x,0,.03,.2,.11,.28,c);
+  if(sho.st=='cowboy'){B(x,0,-.1,.12,.07,.07,'#2a1a10');B(x,.01,.17,.11,.07,.06,c);B(x,h-.06,0,.21,.03,.22,sho.c2);B(x,.1,.11,.06,.18,.01,sho.c2)}
+  else if(sho.st=='sneaker'){B(x,0,.03,.21,.035,.29,'#f4f4f2');if(sho.c2)B(x+(x<0?-.103:.103),.04,.03,.006,.05,.14,sho.c2)}
+  else if(sho.st=='work'){B(x,0,.03,.21,.04,.29,'#2a2420');B(x,.05,.16,.18,.07,.02,shade(c,.8));if(sho.c2)B(x,h-.04,0,.21,.04,.22,sho.c2)}
+  else if(sho.st=='rubber')B(x,0,.03,.21,.05,.29,'#6b4a2a')}}
+ // torso, arms and shirt details
+ const st=top?top.st:'tee',short=st=='tee'||st=='polo'||st=='tank';B(0,.8,0,.48,.62,.28,tc);
+ for(const s of[-1,1]){if(st=='tank'){B(s*.31,.82,0,.13,.58,.18,skin)}else if(short){B(s*.31,.82,0,.13,.3,.18,skin);B(s*.31,1.12,0,.135,.28,.185,tc)}else B(s*.31,.82,0,.13,.58,.18,tc)}
+ if(st=='tank'){for(const s of[-1,1])B(s*.17,1.3,0,.08,.12,.285,skin);B(0,1.3,.13,.2,.12,.02,skin)}
+ if(st=='plaid'){const d=top.c2;for(const z of[.141,-.141]){for(const x of[-.17,-.06,.06,.17])B(x,.8,z,.035,.62,.01,d);for(const y of[.93,1.13,1.32])B(0,y,z,.48,.035,.01,d)}for(const s of[-1,1])for(const y of[.96,1.2])B(s*.31,y,0,.14,.03,.19,d)}
+ if(st=='hood'){B(0,1.3,-.17,.34,.3,.1,top.c2);B(0,.86,.141,.28,.15,.01,top.c2);for(const x of[-.05,.05])B(x,1.18,.142,.012,.16,.008,'#ddd')}
+ if(st=='hivis'){for(const z of[.142,-.142])B(0,1.0,z,.49,.05,.01,top.c2);for(const x of[-.12,.12])for(const z of[.142,-.142])B(x,1.0,z,.05,.42,.011,top.c2)}
+ if(st=='pearl'){for(const z of[.142,-.142])B(0,1.25,z,.49,.17,.01,top.c2);for(const y of[.9,1.02,1.14,1.3])B(0,y,.147,.025,.025,.005,'#f7f7f2')}
+ if(st=='henley'||st=='polo'){for(const y of[1.24,1.32])B(0,y,.142,.022,.022,.006,top.c2);if(st=='polo')B(0,1.4,0,.3,.05,.3,top.c2)}
+ if(pan&&pan.st=='bib'){B(0,.8,.142,.3,.42,.012,pc);for(const x of[-.12,.12]){B(x,1.2,.143,.05,.22,.01,pc);B(x,.95,-.142,.05,.47,.01,pc)}for(const x of[-.12,.12])B(x,1.2,.15,.03,.03,.005,'#c9a24a')}
+ // jackets
+ if(out){const oc=out.c,c2=out.c2;if(out.st!='vest')for(const s of[-1,1])B(s*.315,.8,0,.155,.63,.205,oc);
+  for(const s of[-1,1])B(s*.153,.76,0,.19,.68,.32,oc);B(0,.76,-.02,.12,.68,.28,oc);
+  if(out.st=='coat'||out.st=='camo')B(0,1.38,-.02,.52,.08,.34,c2);if(out.st=='coat')for(const s of[-1,1])B(s*.15,.98,.161,.1,.1,.01,shade(oc,.8));
+  if(out.st=='camo')for(const[x,y,z]of[[-.15,.9,.161],[.14,1.2,.161],[-.1,1.1,-.161],[.15,.85,-.161]])B(x,y,z,.12,.12,.01,c2);
+  if(out.st=='puffer'){for(const y of[.9,1.05,1.2])for(const s of[-1,1])B(s*.153,y,0,.2,.03,.33,c2);B(0,1.38,-.02,.5,.1,.34,oc)}
+  if(out.st=='vest')B(0,1.38,-.02,.5,.06,.33,c2);if(oc=='#1c1c1e')B(-.06,.78,.161,.01,.6,.006,c2)}
+ // head, hair, hats
+ B(0,1.45,0,.26,.28,.26,skin);for(const e of[-.06,.06])B(e,1.6,.131,.035,.035,.01,'#222');
+ if(!hat||hat.st=='cap')B(0,1.5,-.13,.28,.2,.08,hair);if(!hat)B(0,1.67,-.04,.29,.1,.3,hair);
+ if(hat){const c=hat.c;if(hat.st=='cowboy'){B(0,1.69,0,.64,.025,.56,c);B(0,1.71,-.01,.3,.17,.3,c);B(0,1.715,-.01,.305,.035,.305,hat.c2);B(0,1.86,-.01,.2,.02,.26,shade(c,.85))}
+  else if(hat.st=='cap'){B(0,1.66,-.01,.3,.13,.3,c);B(0,1.67,.19,.27,.025,.16,hat.c2||c);if(hat.c2&&hat.st=='cap'&&c=='#f2f0ea')B(0,1.66,.152,.3,.13,.005,hat.c2)}
+  else if(hat.st=='beanie'){B(0,1.6,-.01,.3,.19,.3,c);B(0,1.6,-.01,.31,.06,.31,shade(c,.85))}
+  else if(hat.st=='hard'){B(0,1.66,0,.32,.15,.33,c);B(0,1.655,.01,.38,.02,.42,c);B(0,1.81,0,.06,.02,.3,shade(c,.85))}}
+ // accessories
+ const ey=it('eyes');if(ey){B(0,1.565,.136,.25,.065,.02,ey.c);if(ey.c2){B(0,1.63,.137,.25,.01,.012,ey.c2);for(const s of[-1,1])B(s*.13,1.58,0,.01,.012,.26,ey.c2)}}
+ const nk=it('neck');if(nk){if(F.neck=='chain'){B(0,1.29,.142,.17,.02,.01,nk.c);B(0,1.22,.143,.04,.06,.008,nk.c)}else{B(0,1.3,.142,.22,.1,.012,nk.c);B(0,1.22,.143,.1,.08,.01,nk.c);B(0,1.38,0,.28,.05,.29,nk.c)}}
+ const bl=it('belt');if(bl&&!(pan&&pan.st=='bib')){B(0,.77,0,.49,.06,.29,bl.c);if(F.belt=='buckle')B(0,.755,.146,.11,.09,.012,bl.c2);else for(const s of[-1,1]){B(s*.2,.62,.1,.09,.16,.08,bl.c);B(s*.2,.7,.15,.03,.14,.03,bl.c2)}}
+ const bk=it('back');if(bk){B(0,.82,-.21,.36,.46,.14,bk.c);B(0,.95,-.285,.26,.2,.03,shade(bk.c,.85));for(const x of[-.13,.13])B(x,.9,.143,.04,.5,.01,shade(bk.c,.7))}
+ const hd=it('hands');if(hd)for(const s of[-1,1])B(s*.31,.78,0,.145,.14,.195,hd.c);
+ const wr=it('wrist');if(wr)B(.31,.98,0,.14,.04,.19,wr.c);
+ return q.mesh(mat)}
+function fitMine(){return Object.assign({col:MP.col},FIT.wear)}
+// ---- the store building on Marion Pike
+function wadeSignTex(){const c=document.createElement('canvas');c.width=1024;c.height=300;const x=c.getContext('2d');x.fillStyle='#d1262b';x.fillRect(0,0,1024,300);x.strokeStyle='#8f1418';x.lineWidth=14;x.strokeRect(7,7,1010,286);
+ x.textAlign='center';x.textBaseline='middle';x.font='900 150px Georgia,"Times New Roman",serif';x.fillStyle='#3b3434';x.fillText("WADE'S",524,118);x.fillStyle='#f4ead2';x.fillText("WADE'S",512,108);
+ x.font='italic 700 64px "Brush Script MT","Segoe Script",cursive';x.fillStyle='#ffd23a';x.fillText('Boots & Apparel',512,235);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+function wadesBuild(){const{x:cx,z:cz,r,W,D,H}=WADE,F0=tf(cx,0,cz,r);let y0=1e9;for(const a of[-1,1])for(const b of[-1,1]){const p=F0(a*W/2,0,b*D/2);y0=Math.min(y0,tri(p[0],p[2]))}y0-=.2;WADE.y0=y0;
+ const q=new G(),F=tf(cx,y0,cz,r),B=(x,y,z,w,h,d,c,t)=>q.box(F,x,y,z,w,h,d,c,t),fx=W/2;
+ B(0,-2.5,0,W,H+2.5,D,'#a57d5c','#6c6c68');
+ for(const y of[.35,1.6,3.1])B(fx+.01,y,0,.02,.06,D,'#8e6748');
+ B(0,H-.95,0,W+.6,1.05,D+.6,'#ece8dc','#707070');B(fx+.31,H-.98,0,.04,.06,D+.6,'#c9c5b8');
+ // banks of windows with white blinds behind hedges
+ for(const[z0,z1]of[[-19.5,-12.5],[-9.5,-3],[3,9.5],[12.5,19.5]]){const L=z1-z0,zm=(z0+z1)/2;B(fx+.02,.75,zm,.05,2.15,L,'#9fb6c2');for(let z=z0+.12;z<z1;z+=L/Math.round(L/1.3))B(fx+.05,.75,z,.04,2.15,.07,'#d9d9d4');B(fx+.04,2.85,zm,.06,.07,L+.1,'#d9d9d4');
+  B(fx+.75,0,zm,.95,.95,L-.3,'#2f4a26');B(fx+.75,.95,zm,.8,.12,L-.5,'#3a5a2e')}
+ // glass double doors and transom
+ B(fx+.02,0,0,.06,2.5,2.9,'#3a3530');B(fx+.05,.08,-.66,.04,2.3,1.2,'#2c3a42');B(fx+.05,.08,.66,.04,2.3,1.2,'#2c3a42');B(fx+.06,1.0,-.12,.04,.08,.04,'#c9c9c4');B(fx+.06,1.0,.12,.04,.08,.04,'#c9c9c4');B(fx+.02,2.5,0,.06,.85,2.9,'#3a3530');B(fx+.05,2.55,0,.04,.7,2.7,'#2c3a42');
+ for(const z of[-1.8,1.8])B(fx+.25,1.6,z,.1,.3,.1,'#1e1e1e');
+ // landing, steps down to the walk, and a sidewalk along the front
+ for(let i=0;i<4;i++)B(fx+.6+i*.45+.9,-i*.15-.15,0,.45+(i?0:1.8),.15+.45,2.8,'#b9b6ae');B(fx+.3,-.6,0,1.6,.62,3.4,'#c3c0b8');
+ // the sign over the door
+ const sg=new T.Mesh(new T.PlaneGeometry(5.2,1.52),new T.MeshLambertMaterial({map:wadeSignTex(),emissive:0xffffff,emissiveIntensity:.2}));sg.material.emissiveMap=sg.material.map;const sp=F(fx+.42,H-.45,0);sg.position.set(sp[0],sp[1],sp[2]);sg.rotation.y=r+PI/2;world.add(sg);
+ {const bx=F(fx+.36,H-.45,0);B(fx+.35,H-1.22,0,.12,1.6,5.4,'#8f1418')}
+ // the giant red boot on a pole out front
+ {const px=fx+4.2,pz=-6.5,ph=6.4;B(px,-.6,pz,.18,ph+.6,.18,'#2a2a2a');B(px,ph-.5,pz,.08,.08,2.2,'#2a2a2a');B(px,ph-.5,pz,.08,.08,.08,'#2a2a2a');
+  const rd='#c8202a',dk='#8e1218';B(px,ph,pz,.75,.35,1.5,rd);B(px,ph,pz+.8,.5,.22,.35,rd);B(px,ph-.08,pz-.55,.55,.25,.35,'#3a1a10');B(px,ph+.3,pz-.15,.8,2.1,.8,rd);B(px,ph+2.38,pz-.15,.86,.14,.86,dk);for(const y of[.9,1.6])B(px,ph+y,pz-.15,.82,.05,.82,dk);
+  addOBB(...(p=>[p[0],p[2]])(F(px,0,pz)),r,.3,.3,y0-2,y0+ph)}
+ world.add(q.mesh(mat));addOBB(cx,cz,r,W/2,D/2,y0-3,y0+H+1);addOBB(...(p=>[p[0],p[2]])(F(fx+2,0,0)),r,1.4,1.6,y0-3,y0-.05);
+ const dp=F(fx+.6,0,0),op=F(fx+4.6,0,0),nx=Math.cos(r),nz=-Math.sin(r);WADE.door={x:dp[0],z:dp[2]};
+ ents.push({id:'wades',n:WADE.n,x:dp[0],z:dp[2],ox:op[0],oz:op[2],nx,nz,tx:dp[0],tz:dp[2]})}
+// ---- inside
+function wadeBoot(q,f,x,y,z,c,k,dir=1){const B=(a,b,cc,w,h,d,col)=>q.box(f,x+a*dir,y+b,z+cc,w,h,d,col);
+ if(k=='cowboy'){B(0,0,0,.26,.1,.09,c);B(.1,0,0,.08,.04,.08,c);B(-.1,0,0,.05,.06,.08,'#2a1a10');B(-.06,.08,0,.11,.3,.1,c);B(-.06,.32,0,.115,.03,.105,'#c9a26b')}
+ else if(k=='sneaker'){B(0,0,0,.27,.09,.1,c);B(0,0,0,.275,.025,.105,'#f4f4f2')}
+ else{B(0,0,0,.27,.1,.1,c);B(0,0,0,.275,.03,.105,'#2a2420');B(-.05,.08,0,.13,.17,.105,c)}}
+function wadesEnter(){S.place='wades';S.mode='in';room.clear();const w=18,d=26,H=3.6,q=new G(),f=tf(0,0,0,0),obs=[],ob=(x,z,hw,hd)=>obs.push([x,z,hw,hd]),B=(x,y,z,ww,h,dd,c)=>q.box(f,x,y,z,ww,h,dd,c),rr=(i)=>{const s=Math.sin(i*12.9898)*43758.5453;return s-Math.floor(s)};
+ // carpet with a wood-plank aisle to the door, drop ceiling with light panels
+ for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=-w/2+i,z=-d/2+j,aisle=Math.abs(x+.5)<2&&z>-6;q.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],aisle?((i+j)%2?'#8a6a48':'#7e6040'):((i+j)%2?'#6e665c':'#655e55'));q.quad([x,H,z],[x+1,H,z],[x+1,H,z+1],[x,H,z+1],(i%3==1&&j%3==1)?'#fffbea':'#eceae2')}
+ B(0,0,-d/2-.1,w,H,.2,'#e6dcc6');B(0,0,d/2+.1,w,H,.2,'#e6dcc6');for(const s of[-1,1]){B(s*(w/2+.1),0,0,.2,H,d,'#e6dcc6');B(s*(w/2-.02),0,0,.06,1,d,'#7a5634');B(s*(w/2-.03),1,0,.07,.05,d,'#5a3d22')}B(0,0,-d/2+.02,w,1,.06,'#7a5634');
+ for(const s of[-1,1]){B(s*5,0,d/2-.02,8,1,.06,'#7a5634')}B(0,0,d/2+.02,2.6,2.4,.08,'#2c3a42');B(0,2.4,d/2,2.8,.12,.1,'#3a3530');
+ // boot wall: five shelves of work boots, western boots and sneakers along the back
+ const KC={work:['#b5874d','#5a3a22','#6b5a46','#3a2a1e','#8a6a3a'],cowboy:['#6b3f1f','#1d1a18','#a8642f','#4a2a16','#8e5a32'],sneaker:['#efefec','#222326','#7d8085','#2f4f86']};
+ for(let sh=0;sh<5;sh++){const y=.35+sh*.62;B(0,y-.04,-d/2+.3,w-.6,.04,.55,'#6b4a2a');for(let i=0;i<30;i++){const x=-w/2+.75+i*.57,k=x<-2.5?'work':x<3.5?'cowboy':'sneaker',pal=KC[k];wadeBoot(q,f,x,y,-d/2+.32,pal[(i*3+sh*7)%pal.length],k,(i+sh)%2?1:-1)}}
+ for(const x of[-w/2+.3,-2.6,3.4,w/2-.3])B(x,0,-d/2+.3,.08,3.3,.6,'#5a3d22');ob(0,-d/2+.3,w/2,.5);
+ // try-on benches and stacks of boot boxes
+ for(const x of[-4.5,1,5.5]){B(x,0,-d/2+2.6,2.4,.45,.6,'#6b4a2a');ob(x,-d/2+2.6,1.2,.35)}
+ for(const[x,z,n]of[[-7.6,-9.2,6],[7.6,-9.2,5],[-1.8,-9.6,4]]){for(let i=0;i<n;i++){const o=i%2?'#e3711f':'#1e1e1e';B(x,i*.22,z,.62,.22,.4,o);B(x,i*.22+.08,z+.205,.4,.06,.01,i%2?'#1e1e1e':'#e3711f')}ob(x,z,.4,.3)}
+ // left wall: denim cubbies, then the hat wall near the front
+ for(let row=0;row<5;row++)for(let i=0;i<11;i++){const z=-8.4+i*.95,y=.15+row*.5,c=['#2e4a78','#6f8fb8','#1e1f23','#3f5f8f','#b39a6c'][(i+row*2)%5];B(-w/2+.35,y,z,.6,.46,.9,'#8a6a48');for(let k=0;k<3;k++)B(-w/2+.4,y+.03+k*.1,z,.5,.09,.75,shade(c,1-k*.06))}ob(-w/2+.35,-3.6,.4,5.4);
+ sign(room,'DENIM',-w/2+.06,2.85,-3.6,PI/2,3,.55,{bg:'#5a3d22',fg:'#f4ead2',em:.25});
+ for(let row=0;row<4;row++)for(let i=0;i<9;i++){const z=3.4+i*.85,y=1.05+row*.55,hs=['#d9c27e','#1f1e1d','#8a6a48','#b3262b','#5b6440','#f2f0ea','#e5641c'],c=hs[(i*2+row*3)%hs.length],cow=row<2;B(-w/2+.08,y,z,.12,.04,.04,'#3a2a1a');
+  if(cow){B(-w/2+.3,y-.1,z,.42,.02,.5,c);B(-w/2+.3,y-.08,z,.2,.16,.24,c);B(-w/2+.3,y-.06,z,.205,.03,.245,'#5a3a22')}else{B(-w/2+.27,y-.12,z,.24,.14,.26,c);B(-w/2+.45,y-.12,z,.14,.02,.22,c)}}
+ sign(room,'HATS',-w/2+.06,3.25,6.8,PI/2,2.2,.45,{bg:'#5a3d22',fg:'#f4ead2',em:.25});ob(-w/2+.3,6.8,.3,3.8);
+ // right wall: shirts and jackets on wall rails, fitting rooms and a mirror in back
+ for(const[y,z0,z1]of[[1.95,-3.5,4.5],[.95,-3.5,4.5]]){B(w/2-.3,y+.95,(z0+z1)/2,.04,.04,z1-z0,'#9aa0a6');for(let z=z0+.2,i=0;z<z1;z+=.22,i++){const pal=y>1.5?['#a82424','#2f4f86','#8fb2d4','#ecebe6','#2f5b38','#222326','#c9b99a']:['#8a5a2b','#4a6a96','#1c1c1e','#5b6440','#22325a','#5a3d22'],c=pal[Math.floor(i/3)%pal.length];B(w/2-.45,y,z,.5,.85,.05,c);B(w/2-.3,y+.85,z,.02,.1,.01,'#9aa0a6')}}
+ sign(room,'SHIRTS & OUTERWEAR',w/2-.06,3.25,.5,-PI/2,4.4,.45,{bg:'#5a3d22',fg:'#f4ead2',em:.25});ob(w/2-.45,.5,.5,4.2);
+ for(const z of[-10.6,-8.4]){B(w/2-1.1,0,z+1.1,2,2.4,.08,'#d8cfbb');B(w/2-.1,2.25,z,.04,.04,2,'#9aa0a6');B(w/2-1.05,.15,z,.04,2.1,2,'#7a2a2a')}B(w/2-1.1,0,-11.7,2,2.4,.08,'#d8cfbb');ob(w/2-1,-9.5,1.1,2.3);
+ sign(room,'FITTING ROOMS',w/2-1.2,2.7,-7.25,0,1.9,.32,{bg:'#5a3d22',fg:'#f4ead2',em:.25});
+ B(w/2-.05,.2,-5.2,.05,2.3,1.2,'#5a3d22');B(w/2-.09,.3,-5.2,.04,2.1,1.0,'#cfdbe2');B(w/2-.1,.3,-5.45,.035,2.1,.2,'#f2f6f8');
+ // round clothing racks and folded-tee tables on the floor
+ for(const[x,z,set]of[[-4,-4,0],[4.2,-4.5,1],[-4.4,1.5,2],[4.2,1.2,3]]){B(x,0,z,.5,.08,.5,'#555');B(x,0,z,.06,1.45,.06,'#9aa0a6');const pal=[['#a82424','#2f4f86','#2f5b38'],['#8a5a2b','#22325a','#5b6440'],['#ecebe6','#222326','#8d9093'],['#4a6a96','#c9b99a','#b3262b']][set];
+  for(let i=0;i<20;i++){const a=i/20*PI*2,fr=tf(x,0,z,a);q.box(fr,0,.55,.62,.48,.85,.04,pal[Math.floor(i/4)%3])}const rg=tf(x,0,z,0);for(let i=0;i<16;i++){const a=i/16*PI*2;q.box(rg,Math.sin(a)*.66,1.42,Math.cos(a)*.66,.12,.03,.12,'#9aa0a6')}ob(x,z,.85,.85)}
+ for(const[x,z]of[[-4.5,7.2]]){B(x,0,z,2.4,.8,1.3,'#6b4a2a');B(x,.8,z,2.5,.04,1.4,'#5a3d22');for(let i=0;i<4;i++)for(let k=0;k<3;k++)B(x-.9+i*.6,.84+k*.06,z+(k%2?.15:-.15)*0,.48,.055,.9,['#ecebe6','#222326','#b3262b','#8d9093'][(i+k)%4]);ob(x,z,1.3,.75)}
+ // checkout: counter, register, accessory case, clerk
+ const cx=6.2,cz=9.2;B(cx,0,cz,.9,1.02,3.4,'#6b4a2a');B(cx,1.02,cz,1,.06,3.5,'#3a2a1a');B(cx,1.08,cz+.9,.4,.3,.5,'#2b2f33');B(cx,1.08,cz-.5,.26,.03,.32,'#e8e8e4');ob(cx,cz,.55,1.75);
+ B(cx,0,cz-3.6,.75,.95,3,'#5a3d22');B(cx,.95,cz-3.6,.8,.05,3.05,'#bcd3dc');for(let i=0;i<9;i++){const z=cz-4.9+i*.32,c=['#111214','#d4af37','#b3262b','#3a2616','#1d1d1f'][i%5];B(cx,.7,z,.12,.05,.18,c)}ob(cx,cz-3.6,.45,1.55);
+ const ck=person('#5a3d22','#5a4630');ck.position.set(cx+1.25,0,cz);ck.rotation.y=-PI/2;room.add(ck);
+ sign(room,'CHECKOUT',w/2-.06,2.75,cz,-PI/2,2,.4,{bg:'#d1262b',fg:'#f4ead2',em:.3});
+ sign(room,['BOOTS & SHOES','WORK  ·  WESTERN  ·  CASUAL'],0,3.33,-d/2+.12,0,6,.5,{bg:'#d1262b',fg:'#f4ead2',em:.3});
+ room.add(q.mesh(mat,0,0));room.add(new T.HemisphereLight(0xfff6e6,0x5a4a3a,1.5));for(const[x,z]of[[-4,-6],[4,-6],[-4,4],[4,4],[0,-10],[0,9]]){const L=new T.PointLight(0xfff1d6,9,13,1.6);L.position.set(x,3.2,z);room.add(L)}
+ RM={w,d,obs,seats:[],clerk:ck,cx:99,cz:99,wcx:cx,wcz:cz};world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
+ toast(`${WADE.n}. ${P.wades.hi}`)}
+function wadesAction(){const x=S.ix,z=S.iz,e=RM;if(!e||e.wcx==null)return null;
+ if(Math.abs(z-e.wcz)<2.2&&Math.abs(x-e.wcx)<2.3)return['Shop everything',()=>fitUI('top')];
+ if(Math.abs(z-(e.wcz-3.6))<1.9&&Math.abs(x-e.wcx)<2)return['Shop accessories',()=>fitUI('acc')];
+ if(x>e.w/2-2.4&&Math.abs(z+5.2)<1.4)return['Change outfit',()=>fitUI('mine')];
+ if(z<-e.d/2+3.6)return['Shop boots & shoes',()=>fitUI('shoes')];
+ if(x<-e.w/2+2.2&&z>2.5)return['Shop hats',()=>fitUI('hat')];
+ if(x<-e.w/2+2.2)return['Shop pants',()=>fitUI('pants')];
+ if(x>e.w/2-2.2&&z>-4)return['Shop shirts & jackets',()=>fitUI('top')];
+ for(const[rx,rz,t]of[[-4,-4,'top'],[4.2,-4.5,'outer'],[-4.4,1.5,'top'],[4.2,1.2,'outer'],[-4.5,7.2,'top']])if(Math.hypot(x-rx,z-rz)<2.1)return[t=='outer'?'Shop jackets':'Shop shirts',()=>fitUI(t)];
+ return null}
+// ---- the shop menu with a try-on preview
+const WPV={};
+function wpRender(F){const cv=$('wpcv');if(!cv)return;if(!WPV.r){WPV.r=new T.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true});WPV.r.setPixelRatio(Math.min(2,devicePixelRatio||1));WPV.sc=new T.Scene();WPV.sc.add(new T.HemisphereLight(0xffffff,0x6a5a48,2.2));const dl=new T.DirectionalLight(0xffffff,1.6);dl.position.set(2,3,4);WPV.sc.add(dl);WPV.cam=new T.PerspectiveCamera(30,180/250,.1,20);WPV.cam.position.set(0,1.05,4.1);WPV.cam.lookAt(0,.95,0)}
+ WPV.r.setSize(180,250,false);if(WPV.m)WPV.sc.remove(WPV.m);WPV.m=fitBody(F);WPV.sc.add(WPV.m);WPV.F=F;cancelAnimationFrame(WPV.raf);const t0=performance.now();
+ const loop=()=>{const c=$('wpcv');if(!c||$('menu').style.display!='flex')return;WPV.m.rotation.y=Math.sin((performance.now()-t0)/1400)*.9;WPV.r.render(WPV.sc,WPV.cam);const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(WPV.r.domElement,0,0,c.width,c.height);WPV.raf=requestAnimationFrame(loop)};loop()}
+function fitUI(tab){let cur=tab,trial=null;const draw=()=>{const list=Object.entries(ITEMS).filter(([id,it])=>cur=='mine'?FIT.own.includes(id):cur=='acc'?['eyes','neck','belt','back','hands','wrist'].includes(it.s):it.s==cur);
+  const F=fitMine();if(trial)F[ITEMS[trial].s]=trial;
+  $('menub').innerHTML=`<h2>${WADE.n}</h2><p>${cur=='mine'?'Your closet. Tap anything to put it on or take it off.':P.wades.hi+' Tap an item to try it on.'} You have ${money(S.money)}.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">${FIT_TABS.map(([k,n])=>`<button class="wt" data-t="${k}" style="padding:7px 11px;border-radius:999px;font-weight:800;${k==cur?'background:#d1262b;color:#fff':'background:#ece6d4'}">${n}</button>`).join('')}</div>
+  <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><canvas id="wpcv" width="360" height="500" style="width:150px;height:208px;border-radius:12px;background:linear-gradient(#f6f1e4,#e2d7bd);flex:none" aria-label="Preview of your outfit"></canvas>
+  <div style="flex:1 1 220px;max-height:330px;overflow:auto">${list.length?list.map(([id,it])=>{const own=FIT.own.includes(id),on=FIT.wear[it.s]==id;return`<div class="row wi" data-i="${id}" style="cursor:pointer;${trial==id?'background:#fff4d6;border-radius:8px':''}"><span style="width:18px;height:18px;border-radius:5px;background:${it.c};box-shadow:inset 0 0 0 1px #0003;flex:none"></span><b style="flex:1">${it.n}</b><span>${own?(on?'Wearing':'Owned'):money(it.$)}</span><button class="wb" data-i="${id}" style="min-width:74px;${!own?'background:#00693e;color:#fff':''}">${own?(on?'Take off':'Wear'):'Buy'}</button></div>`}).join(''):'<p>Nothing here yet. Buy something and it lands in your closet.</p>'}</div></div>
+  <div class="act"><button id="wx" class="p">Done</button></div>`;
+  $('menub').querySelectorAll('.wt').forEach(b=>b.onclick=()=>{cur=b.dataset.t;trial=null;draw()});
+  $('menub').querySelectorAll('.wi').forEach(r=>r.onclick=e=>{if(e.target.classList.contains('wb'))return;const id=r.dataset.i;trial=trial==id?null:id;const st=r.parentNode.scrollTop;draw();const L=$('menub').querySelector('.wi')?.parentNode;if(L)L.scrollTop=st});
+  $('menub').querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const id=b.dataset.i,it=ITEMS[id],own=FIT.own.includes(id),L=b.closest('.wi').parentNode,st=L.scrollTop;
+   if(!own){if(it.$>S.money+.001){toast(`${it.n} is ${money(it.$)}. You have ${money(S.money)}.`,2600);return}S.money-=it.$;FIT.own.push(id);FIT.wear[it.s]=id;save();hud();snd(880,.12);toast(`Bought ${it.n.toLowerCase()} for ${money(it.$)}. You're wearing it.`,2400)}
+   else if(FIT.wear[it.s]==id)delete FIT.wear[it.s];else FIT.wear[it.s]=id;
+   if(it.s=='pants'&&ITEMS[id].st=='bib'&&FIT.wear.belt)0;trial=null;fitSave();draw();const L2=$('menub').querySelector('.wi')?.parentNode;if(L2)L2.scrollTop=st});
+  $('wx').onclick=()=>dlg('menu',false);wpRender(F)};dlg('menu',true);draw()}
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={
@@ -1919,7 +2091,7 @@ async function start(){try{D=await(await fetch('town.json')).json();await new Pr
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

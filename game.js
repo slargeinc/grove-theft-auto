@@ -2469,7 +2469,7 @@ function ratBuild(sv){ratClear(true);RAT.ty=ratMesh();world.add(RAT.ty);RAT.path
  // the deputy's cruiser (solid, in the car collision list) and the deputy standing at it
  const m=copMesh();world.add(m);const c={k:'sedan',m,x:RAT_C.x,z:RAT_C.z,h:Math.atan2(RAT_M.x-RAT_C.x,RAT_M.z-RAT_C.z)+Math.PI/2,y:ground(RAT_C.x,RAT_C.z),v:0,hp:100,rat:1};place(c);RAT.car=c;RAT.cars.push(c);
  const dep=person('#6b5a3a','#2a2018');{const s=Math.sin(c.h),co=Math.cos(c.h);dep.position.set(c.x-co*1.3+s*.4,ground(c.x,c.z),c.z+s*1.3+co*.4)}world.add(dep);RAT.dep=dep;dep.rotation.y=Math.atan2(RAT_M.x-dep.position.x,RAT_M.z-dep.position.z);
- const ring=new T.Mesh(new T.RingGeometry(13.4,14,56),new T.MeshBasicMaterial({color:0xffc61a,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(RAT_M.x,ground(RAT_M.x,RAT_M.z)+.12,RAT_M.z);ring.visible=false;world.add(ring);RAT.ring=ring;
+ const ring=new T.Mesh(new T.RingGeometry(14.8,15.4,60),new T.MeshBasicMaterial({color:0xffc61a,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(RAT_M.x,ground(RAT_M.x,RAT_M.z)+.12,RAT_M.z);ring.visible=false;world.add(ring);RAT.ring=ring;
  RAT.st='corner';RAT.meter=0;RAT.lost=0;RAT.watch=0;RAT.nextLook=14;RAT.out='';RAT.resume='walk';
  if(sv){if(sv.st=='walk'||sv.st=='corner'){RAT.pi=Math.max(1,Math.min(RAT.path.length-1,sv.pi|0));[RAT.x,RAT.z]=RAT.path[RAT.pi-1]}
   else if(sv.st=='meet'){RAT.pi=RAT.path.length;RAT.x=RAT_M.x;RAT.z=RAT_M.z;RAT.resume='meet'}
@@ -2537,7 +2537,7 @@ function ratTick(dt){ratGhosts(dt);if(S.slowT>0)S.slowT-=dt;ratProjTick(dt);if(R
  if(RAT.st=='meet'){if(!heat)RAT.meetT+=dt;RAT.nextLook-=dt;const toCar=RAT.car?Math.atan2(RAT.car.x-RAT.x,RAT.car.z-RAT.z):RAT.h;
   if(RAT.look>0){RAT.look-=dt;if(RAT.look<=0)RAT.th=toCar}else if(RAT.nextLook<=0){RAT.look=2.2;RAT.nextLook=9+Math.random()*8;RAT.th=RAT.h+Math.PI}else RAT.th=toCar;
   // you have to actually see him: inside the circle and nothing in the way
-  if(Math.hypot(S.x-RAT_M.x,S.z-RAT_M.z)<14&&RAT.los)RAT.watch+=dt;
+  if(Math.hypot(S.x-RAT_M.x,S.z-RAT_M.z)<15.4&&RAT.los)RAT.watch+=dt;
   if(RAT.watch>=5){RAT.st='saw';RAT.ring.visible=false;ratStore();toast('Ty hands the deputy an envelope and points down the street, toward Memorial. He’s a rat.',4200);snd(330,.25);setTimeout(()=>{if(RAT.st=='saw'){ratDepLeave(false);ratChoice()}},3200)}
   else if(RAT.meetT>45)return ratFail('The deputy drove off before you saw anything. Ty’s back on his corner. Try again.');
   ratTurn(dt,5);ratAnim(RAT.ty,0,dt);ratPlace();ratBar();return}

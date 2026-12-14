@@ -2317,6 +2317,7 @@ function rvTick(dt){if(REAL.m!=3||S.rchain){if(RV.on&&(RV.st=='done'||REAL.m!=3)
  if(RV.st=='boss'){if(Math.hypot(S.x-RV.c.x,S.z-RV.c.z)>500){toast('The boss slipped away. Head back down to the river.',3600);rvClear()}}}
 function realTick(dt){rvTick(dt);
  if(REAL.m==2&&!REAL.told&&realReady()&&S.mode!='title'&&performance.now()>15000){REAL.told=1;realSave();toast('The Realist has work for you. Swing by his place on Memorial Street.',5200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}
+ {const ab=$('admb');if(ab)ab.style.display=isAdmin()?'':'none'}
  const b=$('doobb');if(b){const v=S.doob>0;b.style.display=v?'':'none';if(v)b.textContent=`Smoke a doobie (${S.doob})`}}
 (()=>{const m=$('mutes');if(!m)return;const b=document.createElement('button');b.id='doobb';b.type='button';b.style.cssText='display:none;margin:10px 0 0;width:100%;min-height:44px;border-radius:9px;font-weight:800;background:#5b7a2e;color:#fff';
  b.onclick=()=>{if(!(S.doob>0))return;S.doob--;realSave();dlg('say',0);bongHit(60,'You spark up the doobie from The Realist. Smooth.')};m.insertAdjacentElement('beforebegin',b)})();
@@ -2349,6 +2350,47 @@ function realUI(){const first=!realMet(),B=(t,id,p)=>`<button id="${id}"${p?' cl
   <p>“Here’s ${money(1000)}. And take this doobie for the road. You earned it.”</p>
   <p style="font-weight:800;color:#00693e">+${money(1000)} and a doobie. Smoke it from the Menu.</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false);return}
  bye(['“Keep hitting them cribs. My safe houses will buy whatever you bring.”','“Hollow Boys, Pike Kings, Holmes Crew. Doesn’t matter. Their product spends the same at my spots.”','“Stay out of trouble. Or don’t. Just don’t get caught.”','“You wearing that shiesty when you hit them cribs? No mask, somebody calls the cops. Simple as that.”'][Math.random()*4|0])}
+// ---- admin tools for testing: only for the signed-in owner account. Rewinding story progress goes through the server, which checks the account itself.
+const ADM={email:'slarge718@gmail.com',tp:0};
+const isAdmin=()=>{try{return !!(CLOUD.user&&CLOUD.user.email&&CLOUD.user.email.toLowerCase()==ADM.email)}catch(e){return false}};
+function admTeleport(x,z,label){try{if(S.mode=='in'){try{leave()}catch(e){S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true}}
+ if(S.mode=='train'||S.mode=='ride'){S.mode='walk';S.ride=null}
+ let X=x,Z=z;for(let i=0;i<12;i++){const q=hit(X,Z,.6,ground(X,Z));if(!q[2])break;[X,Z]=q}
+ if(S.mode=='drive'&&S.car){const o=S.car;o.x=X;o.z=Z;o.v=0;o.sl=0;o.w=0;o.y=ground(X,Z);place(o)}
+ S.x=X;S.z=Z;S.y=ground(X,Z);dlg('menu',false);toast(`Teleported${label?' to '+label:''}.`,1800);snd(880,.08)}catch(e){console.warn('teleport',e);toast('Couldn’t teleport there.',1800)}}
+function admPlaces(){const o=[];const add=(n,x,z)=>{if(x!=null&&isFinite(x))o.push([n,x,z])};
+ add('The Realist (Memorial St)',REAL.x+2,REAL.z+2);{const h=realH();if(h)add('Hollow Boys house (Carey Dr)',h.px+10,h.pz)}add('River lot / boss deal',RV0.x-8,RV0.z+4);
+ {const v=ents.find(e=>e.id=='vhall');if(v)add('Village Hall',v.ox,v.oz)}{const d=homeDoor&&homeDoor();if(d)add('Your house',d.ox,d.oz)}
+ add('Dan Harmon (Family Dollar)',DAN.sx+2,DAN.sz+2);add("Wade's",WADE.x+Math.sin(WADE.r)*-26,WADE.z+Math.cos(WADE.r)*-26);
+ for(const s of spots.slice().sort((a,b)=>a.n.localeCompare(b.n)))add(s.n,s.x,s.z);return o}
+async function admStory(real,rm,label){REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=rm==2?1:0;try{rvClear()}catch(e){}
+ if(real){S.realist=1;try{localStorage.gtaRealist='1'}catch(e){}if(!FIT.own.includes('shiesty')){FIT.own.push('shiesty');fitSave()}}
+ else{S.realist=0;try{localStorage.removeItem('gtaRealist')}catch(e){}FIT.own=FIT.own.filter(i=>i!='shiesty');if(FIT.wear.face=='shiesty')delete FIT.wear.face;fitSave()}
+ {const h=realH();if(h&&rm<=1){for(const f of h.members)if(FOES.includes(f))foeRemove(f);h.members=[];h.up=false;h.clearedAt=0}}
+ for(let i=LOOT.length-1;i>=0;i--)if(LOOT[i].rd){world.remove(LOOT[i].m);LOOT.splice(i,1)}
+ realSave();hud();let msg=`Story set: ${label}.`;
+ try{const sb=getSB();if(sb&&CLOUD.user){const{error}=await sb.rpc('gta_admin_story',{p_real:real,p_rm:rm});if(error)msg+=' (server said no: '+error.message+')';else{CLOUD.last='';msg+=' Saved to your account.'}}}catch(e){msg+=' (couldn’t reach the server)'}
+ toast(msg,3200)}
+function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the owner.',2200);return}
+ const pl=admPlaces(),B=(id,t,c)=>`<button id="${id}" style="margin:3px;padding:8px 10px;border-radius:8px;font-weight:800;${c||'background:#ece6d4'}">${t}</button>`;
+ const stages=[[0,0,'Never met The Realist'],[1,0,'Met, mask given, job 1 not taken'],[1,1,'Job 1 active (Carey Drive)'],[1,2,'Job 1 done, job 2 ready now'],[1,3,'Job 2 active (river deal)'],[1,4,'Job 2 done']];
+ $('menub').innerHTML=`<h2>Admin tools</h2><p style="opacity:.75;margin-top:-6px">Only you see this. Story changes save to your account.</p>
+ <h3 style="margin:10px 0 4px">The Realist story</h3><div>${stages.map(([r,m,t],i)=>B('as'+i,t,REAL.m==m&&!!realMet()==!!r?'background:#00693e;color:#fff':'')).join('')}</div>
+ <h3 style="margin:10px 0 4px">Teleport</h3><select id="atp" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:9px;border:2px solid #c9c2aa">${pl.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')}</select>
+ <div>${B('ago','Go there','background:#2a5aa5;color:#fff')}${B('amap','Tap the map to teleport')}</div>
+ <h3 style="margin:10px 0 4px">Player</h3><div>${B('aclr','Clear stars')}${B('aw1','1 star')}${B('aw3','3 stars')}${B('aheal','Full health + energy')}${B('adoob','+1 doobie')}</div>
+ <h3 style="margin:10px 0 4px">World</h3><div>${B('at7','7 AM')}${B('at13','1 PM')}${B('at22','10 PM')}${['clear','rain','storm','snow'].map(w=>B('awx_'+w,w[0].toUpperCase()+w.slice(1))).join('')}${B('awx_auto','Weather: auto')}</div>
+ <div class="act"><button id="ax" class="p">Done</button></div>`;
+ stages.forEach(([r,m,t],i)=>$('as'+i).onclick=async()=>{await admStory(r,m,t);admUI()});
+ $('ago').onclick=()=>{const p=pl[+$('atp').value];if(p)admTeleport(p[1],p[2],p[0])};
+ $('amap').onclick=()=>{ADM.tp=1;dlg('menu',false);mapOpen();toast('Tap anywhere on the map to teleport there.',2600)};
+ $('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
+ $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
+ for(const t of[7,13,22])$('at'+t).onclick=()=>{S.t=t;hud();toast('Time set.',1200)};
+ for(const w of['clear','rain','storm','snow','auto'])$('awx_'+w).onclick=()=>{window.__wx=w=='auto'?undefined:w;toast(w=='auto'?'Weather back to normal.':'Weather: '+w+'.',1400)};
+ $('ax').onclick=()=>dlg('menu',false);dlg('menu',true)}
+(()=>{const c=$('mapc');if(c)c.addEventListener('click',e=>{if(!ADM.tp||!isAdmin())return;e.stopImmediatePropagation();ADM.tp=0;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW.w+VW.x,z=(e.clientY-r.top)/r.height*VW.h+VW.z;dlg('map',false);admTeleport(x,z,'')},true);
+ const m=$('mutes');if(!m)return;const b=document.createElement('button');b.id='admb';b.type='button';b.textContent='Admin tools';b.style.cssText='display:none;margin:10px 0 0;width:100%;min-height:44px;border-radius:9px;font-weight:800;background:#14201a;color:#ffc61a';b.onclick=()=>{dlg('say',0);admUI()};m.insertAdjacentElement('beforebegin',b)})();
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={
@@ -2427,7 +2469,7 @@ async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),ADM,admUI,admTeleport,admStory,isAdmin,get CLOUD(){return CLOUD},clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

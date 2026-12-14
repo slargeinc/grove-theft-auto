@@ -1699,11 +1699,12 @@ function wzTick(dt){if(!WZ.box)return;if(WZ.drill)WZ.drill.visible=!!(H.job&&!H.
 function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.box.z)>2.6)return null;
  return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
 // ---- Mission music: looping tracks from Pixabay Music (free for use in games).
+// The Realist's Ty job: "Secret Spy Operation Background Music for Stealth Missions" by DesiFreeMusic while tailing, then "Hip Hop - Stealth" by AntipodeanWriter from the meet on.
 // Setups: "Night Investigation (True Crime)" by leberch. The break-in: "Grey Colors (Tension Crime)" by leberch, from 10 PM once the preps are done until the payout.
 // The Realist's river job: "Gangster Hip-Hop Beat" by Tunetank, from the fight through the chase and the boss.
 // HMG evens out how loud each file is mastered (measured in LUFS) so they sit at the same level as the old tracks; the boss track sits a bit lower.
 const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.105};
-const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3'},HMG={setup:2.79,heist:1.72,boss:.58};
+const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3',rat1:'music/rat1.mp3',rat2:'music/rat2.mp3'},HMG={setup:2.79,heist:1.72,boss:.58,rat1:1.09,rat2:1.08};
 function hmLoad(k){if(HM.buf[k]||HM.loading[k])return;HM.loading[k]=1;fetch(HMF[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{HM.buf[k]=d;HM.loading[k]=0;if(HM.cur==k&&!HM.src)hmPlay(k)}).catch(()=>{HM.loading[k]=0})}
 function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.currentTime;if(!HM.out){HM.out=A.createGain();HM.out.gain.value=1;HM.out.connect(A.destination)}
  const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol*(HMG[k]||1),now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}
@@ -1711,6 +1712,7 @@ function hmStopCur(fade=1.5){if(!HM.src)return;const A=AC,now=A.currentTime,s=HM
 function hmSet(k){if(k==HM.cur)return;if(!AC){if(!k)return;audio();if(!AC)return}try{AC.resume()}catch(e){}hmStopCur();HM.cur=k;if(k)hmPlay(k)}
 function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;
  if(REAL.m==3&&RV.on&&!S.rchain&&(RV.st=='fight'||RV.st=='flee'||RV.st=='boss'))return'boss';
+ if(REAL.m==5&&RAT.ty){if(RAT.met&&['meet','saw','choice','run','bolt'].includes(RAT.st))return'rat2';if(!RAT.met&&(RAT.st=='walk'||RAT.st=='run'))return'rat1'}
  if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job)return null;
  if(prepsDone()&&!H.dhot)return night()?'heist':null;
  const n=heistNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;
@@ -2452,7 +2454,7 @@ function ratMesh(){const g=new T.Group();g.add(fitBody({top:'hood_k',shoes:'snk_
  g.userData.legs=legs;const t=label('Ty','#7a3d00');t.scale.multiplyScalar(.45);t.position.y=2.15;g.add(t);return g}
 function ratAnim(g,spd,dt){const L=g.userData.legs;g.userData.ph=(g.userData.ph||0)+dt*spd*3.2;const a=Math.min(.75,spd*.22)*Math.sin(g.userData.ph);if(L){L[0].rotation.x=a;L[1].rotation.x=-a}}
 function ratClear(keep){if(RAT.ty)world.remove(RAT.ty);for(const c of RAT.cars)world.remove(c.m);if(RAT.dep)world.remove(RAT.dep);if(RAT.ring)world.remove(RAT.ring);
- Object.assign(RAT,{st:'',ty:null,cars:[],car:null,dep:null,ring:null,meter:0,lost:0,watch:0,look:0,path:null,pi:0,run:null,trip:0,runT:0,wait:0,walkOff:null});if(!keep)ratStore(true);ratBar()}
+ Object.assign(RAT,{met:false,st:'',ty:null,cars:[],car:null,dep:null,ring:null,meter:0,lost:0,watch:0,look:0,path:null,pi:0,run:null,trip:0,runT:0,wait:0,walkOff:null});if(!keep)ratStore(true);ratBar()}
 function ratStore(wipe){try{if(wipe||REAL.m!=5){localStorage.removeItem('gtaRat');return}localStorage.gtaRat=JSON.stringify({st:RAT.st,pi:RAT.pi|0,out:RAT.out||'',x:+(RAT.x||0).toFixed(1),z:+(RAT.z||0).toFixed(1)})}catch(e){}}
 function ratLoad(){try{return JSON.parse(localStorage.gtaRat||'null')}catch(e){return null}}
 function ratBar(){let b=$('ratbar');if(!b){b=document.createElement('div');b.id='ratbar';b.style.cssText='position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;width:min(320px,46vw);min-width:220px;background:#fffdf5ee;border-radius:12px;padding:7px 12px 9px;box-shadow:0 3px 12px #0005;font:800 13px Overpass,Arial,sans-serif;color:#14201a;display:none;text-align:center;pointer-events:none';
@@ -2471,7 +2473,7 @@ function ratBuild(sv){ratClear(true);RAT.ty=ratMesh();world.add(RAT.ty);RAT.path
  RAT.st='corner';RAT.meter=0;RAT.lost=0;RAT.watch=0;RAT.nextLook=14;RAT.out='';RAT.resume='walk';
  if(sv){if(sv.st=='walk'||sv.st=='corner'){RAT.pi=Math.max(1,Math.min(RAT.path.length-1,sv.pi|0));[RAT.x,RAT.z]=RAT.path[RAT.pi-1]}
   else if(sv.st=='meet'){RAT.pi=RAT.path.length;RAT.x=RAT_M.x;RAT.z=RAT_M.z;RAT.resume='meet'}
-  else if(sv.st=='choice'||sv.st=='run'||sv.st=='saw'||sv.st=='bolt'){RAT.x=sv.x||RAT_M.x;RAT.z=sv.z||RAT_M.z;RAT.st=sv.st=='bolt'?'bolt':'choice';RAT.wait=sv.st=='bolt'?1:0;ratDepLeave(true)}
+  else if(sv.st=='choice'||sv.st=='run'||sv.st=='saw'||sv.st=='bolt'){RAT.x=sv.x||RAT_M.x;RAT.z=sv.z||RAT_M.z;RAT.st=sv.st=='bolt'?'bolt':'choice';RAT.met=true;RAT.wait=sv.st=='bolt'?1:0;ratDepLeave(true)}
   else if(sv.st=='carry'){RAT.st='carry';RAT.x=S.x+1.5;RAT.z=S.z;ratDepLeave(true)}}
  ratPlace();ratStore()}
 function ratPlace(){const y=ground(RAT.x,RAT.z);RAT.ty.position.set(RAT.x,y-(RAT.trip>0?.35:0),RAT.z);RAT.ty.rotation.y=RAT.h;RAT.ty.rotation.x=RAT.trip>0?.5:0}
@@ -2508,7 +2510,7 @@ function ratTick(dt){ratGhosts(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();re
  RAT.saveT-=dt;if(RAT.saveT<=0){RAT.saveT=2;ratStore()}ratCarTick(dt);
  const d=Math.hypot(S.x-RAT.x,S.z-RAT.z),heat=S.wanted>0;
  if(RAT.st=='corner'){RAT.th=Math.atan2((RAT.path[RAT.pi]||[RAT.x,RAT.z+1])[0]-RAT.x,(RAT.path[RAT.pi]||[RAT.x,RAT.z+1])[1]-RAT.z);ratTurn(dt);ratAnim(RAT.ty,0,dt);ratPlace();
-  if(d<70&&!heat){RAT.st=RAT.resume||'walk';if(RAT.st=='meet'){RAT.meetT=0;RAT.ring.visible=true}toast(RAT.st=='meet'?'Ty’s meeting the deputy behind the Family Dollar. Get where you can see them.':'That’s Ty, in the black hoodie with the dreads. Follow him, but keep your distance.',4200);ratStore()}
+  if(d<70&&!heat){RAT.st=RAT.resume||'walk';if(RAT.st=='meet'){RAT.met=true;RAT.meetT=0;RAT.ring.visible=true}toast(RAT.st=='meet'?'Ty’s meeting the deputy behind the Family Dollar. Get where you can see them.':'That’s Ty, in the black hoodie with the dreads. Follow him, but keep your distance.',4200);ratStore()}
   else if(d>420)ratClear(true);ratBar();return}
  const watching=RAT.st=='walk'||RAT.st=='meet';
  if(watching){RAT.losT-=dt;if(RAT.losT<=0){RAT.losT=.25;RAT.los=!losBlocked(RAT.x,RAT.z,S.x,S.z,ground(RAT.x,RAT.z))}
@@ -2520,7 +2522,7 @@ function ratTick(dt){ratGhosts(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();re
   if(!heat){RAT.lost=d>70?RAT.lost+dt:Math.max(0,RAT.lost-dt*2);if(RAT.lost>15)return ratFail('You lost Ty. He’s back on his corner. Try again.')}}
  if(RAT.st=='walk'){if(heat){RAT.look=0;ratTurn(dt);ratAnim(RAT.ty,0,dt);ratPlace();ratBar();return}
   RAT.nextLook-=dt;if(RAT.look>0){RAT.look-=dt;if(RAT.look<=0)RAT.th=RAT.h+Math.PI}else if(RAT.nextLook<=0){RAT.look=2.2;RAT.nextLook=15+Math.random()*12;RAT.th=RAT.h+Math.PI}
-  let moving=false;if(RAT.look<=0){const w=RAT.path[RAT.pi];if(!w){RAT.st='meet';RAT.meetT=0;RAT.ring.visible=true;RAT.th=Math.atan2(RAT.car?RAT.car.x-RAT.x:1,RAT.car?RAT.car.z-RAT.z:0);toast('Ty stops behind the Family Dollar. A deputy is waiting by his cruiser. Get where you can see them.',4600);ratStore()}
+  let moving=false;if(RAT.look<=0){const w=RAT.path[RAT.pi];if(!w){RAT.st='meet';RAT.met=true;RAT.meetT=0;RAT.ring.visible=true;RAT.th=Math.atan2(RAT.car?RAT.car.x-RAT.x:1,RAT.car?RAT.car.z-RAT.z:0);toast('Ty stops behind the Family Dollar. A deputy is waiting by his cruiser. Get where you can see them.',4600);ratStore()}
    else{if(ratStep(w[0],w[1],3.3,dt)<1.2)RAT.pi++;moving=true}}
   ratTurn(dt,RAT.look>0?5:9);ratAnim(RAT.ty,moving?3.3:0,dt);ratPlace();ratBar();return}
  if(RAT.st=='meet'){if(!heat)RAT.meetT+=dt;RAT.nextLook-=dt;const toCar=RAT.car?Math.atan2(RAT.car.x-RAT.x,RAT.car.z-RAT.z):RAT.h;

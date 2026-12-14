@@ -2519,10 +2519,10 @@ function ratTick(dt){ratGhosts(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();re
   RAT.meter=up?Math.min(100,RAT.meter+up*dt):Math.max(0,RAT.meter-14*dt);if(RAT.meter>=100){ratSpotted();ratBar();return}
   if(!heat){RAT.lost=d>70?RAT.lost+dt:Math.max(0,RAT.lost-dt*2);if(RAT.lost>15)return ratFail('You lost Ty. He’s back on his corner. Try again.')}}
  if(RAT.st=='walk'){if(heat){RAT.look=0;ratTurn(dt);ratAnim(RAT.ty,0,dt);ratPlace();ratBar();return}
-  RAT.nextLook-=dt;if(RAT.look>0){RAT.look-=dt;if(RAT.look<=0)RAT.th=RAT.h+Math.PI}else if(RAT.nextLook<=0){RAT.look=2.6;RAT.nextLook=12+Math.random()*12;RAT.th=RAT.h+Math.PI}
+  RAT.nextLook-=dt;if(RAT.look>0){RAT.look-=dt;if(RAT.look<=0)RAT.th=RAT.h+Math.PI}else if(RAT.nextLook<=0){RAT.look=2.2;RAT.nextLook=15+Math.random()*12;RAT.th=RAT.h+Math.PI}
   let moving=false;if(RAT.look<=0){const w=RAT.path[RAT.pi];if(!w){RAT.st='meet';RAT.meetT=0;RAT.ring.visible=true;RAT.th=Math.atan2(RAT.car?RAT.car.x-RAT.x:1,RAT.car?RAT.car.z-RAT.z:0);toast('Ty stops behind the Family Dollar. A deputy is waiting by his cruiser. Get where you can see them.',4600);ratStore()}
-   else{if(ratStep(w[0],w[1],1.8,dt)<1.2)RAT.pi++;moving=true}}
-  ratTurn(dt,RAT.look>0?5:9);ratAnim(RAT.ty,moving?1.8:0,dt);ratPlace();ratBar();return}
+   else{if(ratStep(w[0],w[1],3.3,dt)<1.2)RAT.pi++;moving=true}}
+  ratTurn(dt,RAT.look>0?5:9);ratAnim(RAT.ty,moving?3.3:0,dt);ratPlace();ratBar();return}
  if(RAT.st=='meet'){if(!heat)RAT.meetT+=dt;RAT.nextLook-=dt;const toCar=RAT.car?Math.atan2(RAT.car.x-RAT.x,RAT.car.z-RAT.z):RAT.h;
   if(RAT.look>0){RAT.look-=dt;if(RAT.look<=0)RAT.th=toCar}else if(RAT.nextLook<=0){RAT.look=2.2;RAT.nextLook=9+Math.random()*8;RAT.th=RAT.h+Math.PI}else RAT.th=toCar;
   // you have to actually see him: inside the circle and nothing in the way

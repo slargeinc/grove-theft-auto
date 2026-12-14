@@ -1382,7 +1382,7 @@ function liteEnter(k){S.place='h_'+k;S.mode='in';room.clear();const big=k=='mid'
 // ---- cash stash: money kept at the safe houses (and your house, once you own one), shared between all of them.
 // Up to $2,500, or $5,000 once you own a house. The sheriff can't fine it and getting knocked out can't take it.
 (()=>{try{S.vault=Math.max(0,+(localStorage.gtaVault||0)||0)}catch(e){S.vault=0}})();
-const vaultCap=()=>(typeof OWN!='undefined'&&OWN)?5000:2500;
+const vaultCap=()=>({small:5000,mid:7000,big:10000})[typeof OWN!='undefined'&&OWN]||2500;
 function vaultSave(){try{localStorage.gtaVault=String(+(S.vault||0).toFixed(2))}catch(e){}try{save()}catch(e){}try{cloudSoon()}catch(e){}}
 function vaultMove(amt){amt=Math.round(amt*100)/100;if(!amt)return;
  if(amt>0){amt=Math.min(amt,S.money,vaultCap()-S.vault);if(amt<=0)return toast(S.money<=0?'You don’t have any cash on you.':'Your stash is full.',2000);S.money-=amt;S.vault+=amt}
@@ -1390,7 +1390,7 @@ function vaultMove(amt){amt=Math.round(amt*100)/100;if(!amt)return;
  S.money=Math.round(S.money*100)/100;S.vault=Math.round(S.vault*100)/100;vaultSave();hud();snd(amt>0?520:640,.08)}
 function vaultHTML(){const cap=vaultCap(),room=Math.max(0,cap-S.vault),B=(id,t,on)=>`<button id="${id}" style="margin:3px;padding:8px 10px;border-radius:8px;font-weight:800;background:#ece6d4"${on?'':' disabled'}>${t}</button>`;
  return `<h3 style="margin:12px 0 4px">Cash stash</h3><div class="row"><b>Stashed</b><span>${money(S.vault)} of ${money(cap)}</span></div>
- <p style="font-size:14px;opacity:.8;margin:4px 0">${typeof OWN!='undefined'&&OWN?'Shared between your house and every safe house.':'Shared between every safe house. Buy a house to stash up to '+money(5000)+'.'} The sheriff can’t fine stashed cash.</p>
+ <p style="font-size:14px;opacity:.8;margin:4px 0">${typeof OWN!='undefined'&&OWN?'Shared between your house and every safe house.'+(OWN!='big'?' A bigger house holds more: '+money(7000)+' for the Riverside house, '+money(10000)+' for the big house.':''):'Shared between every safe house. Buy a house to stash more: '+money(5000)+' for the small house, '+money(7000)+' for the Riverside house, '+money(10000)+' for the big house.'} The sheriff can’t fine stashed cash.</p>
  <div>${B('vd1','Stash $100',S.money>=1&&room>0)}${B('vd5','Stash $500',S.money>=1&&room>0)}${B('vda','Stash max',S.money>=1&&room>0)}</div>
  <div>${B('vw1','Take $100',S.vault>0)}${B('vw5','Take $500',S.vault>0)}${B('vwa','Take all',S.vault>0)}</div>`}
 function vaultBind(redraw){const on=(id,f)=>{const b=$(id);if(b)b.onclick=()=>{f();redraw()}};

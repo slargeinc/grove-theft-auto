@@ -2337,7 +2337,7 @@ function rvBuild(){rvClear();const n=nearRoad(RV0.x,RV0.z);if(!n)return;const[ax
  const[cx,cz]=rlP(-2.8,10.9),[bx2,bz2]=rlP(3.4,16);RV.c=rvCar('muscle','#1c1c22',cx,cz,Math.atan2(-RLOT.nx,-RLOT.nz));RV.b=rvCar('suv','#6e7176',bx2,bz2,Math.atan2(RLOT.ux,RLOT.uz));RV.b.buy=1;
  const grp={gang:GANGS[0],yelled:1,mission:1};RV.grp=grp;
 {const[x,z]=rlP(.6,14.4),f=addFoe(x,z,{x,z},grp,false);f.st='patrol';f.h=Math.atan2(bx2-x,bz2-z);f.loot=0;giveKnife(bossDress(f));foePlace(f);RV.boss0=f;RV.foes.push(f)}
- for(const[a,sv]of[[-1.6,15.6],[1.4,12.4]]){const[x,z]=rlP(a,sv),f=addFoe(x,z,{x,z},grp,false);f.h=hd+Math.PI/2;givePipe(f);foePlace(f);RV.foes.push(f);(RV.thugs=RV.thugs||[]).push(f)}
+ for(const[a,sv]of[[-1.6,15.6],[1.4,12.4]]){const[x,z]=rlP(a,sv),f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.h=hd+Math.PI/2;givePipe(f);foePlace(f);RV.foes.push(f);(RV.thugs=RV.thugs||[]).push(f)}
  RV.thugs=RV.foes.slice(1);RV.on=1;RV.st='wait';RV.far=0}
 function rvPath(c,minL,maxL){if(!NAV)navBuild();const s=navNear(c.x,c.z);if(s<0)return 0;for(let t=0;t<50;t++){const a=Math.random()*PI*2,r=minL+Math.random()*(maxL-minL),x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r,nr=nearRoad(x,z);if(!nr||nr[1]>2)continue;
   const g=navNear(x,z);if(g<0||g==s)continue;const p=navPath(s,g);if(!p||p.length<3)continue;c.path=p;c.pi=1;return 1}return 0}
@@ -2454,7 +2454,7 @@ function ratMesh(){const g=new T.Group();g.add(fitBody({top:'hood_k',shoes:'snk_
  g.userData.legs=legs;const t=label('Ty','#7a3d00');t.scale.multiplyScalar(.45);t.position.y=2.15;g.add(t);return g}
 function ratAnim(g,spd,dt){const L=g.userData.legs;g.userData.ph=(g.userData.ph||0)+dt*spd*3.2;const a=Math.min(.75,spd*.22)*Math.sin(g.userData.ph);if(L){L[0].rotation.x=a;L[1].rotation.x=-a}}
 function ratClear(keep){if(RAT.ty)world.remove(RAT.ty);for(const c of RAT.cars)world.remove(c.m);if(RAT.dep)world.remove(RAT.dep);if(RAT.ring)world.remove(RAT.ring);
- Object.assign(RAT,{met:false,st:'',ty:null,cars:[],car:null,dep:null,ring:null,meter:0,lost:0,watch:0,look:0,path:null,pi:0,run:null,trip:0,runT:0,wait:0,walkOff:null});if(!keep)ratStore(true);ratBar()}
+ if(RAT.proj){world.remove(RAT.proj.m);RAT.proj=null}try{dodgeUI(false)}catch(e){}Object.assign(RAT,{met:false,thT:2.5,st:'',ty:null,cars:[],car:null,dep:null,ring:null,meter:0,lost:0,watch:0,look:0,path:null,pi:0,run:null,trip:0,runT:0,wait:0,walkOff:null});if(!keep)ratStore(true);ratBar()}
 function ratStore(wipe){try{if(wipe||REAL.m!=5){localStorage.removeItem('gtaRat');return}localStorage.gtaRat=JSON.stringify({st:RAT.st,pi:RAT.pi|0,out:RAT.out||'',x:+(RAT.x||0).toFixed(1),z:+(RAT.z||0).toFixed(1)})}catch(e){}}
 function ratLoad(){try{return JSON.parse(localStorage.gtaRat||'null')}catch(e){return null}}
 function ratBar(){let b=$('ratbar');if(!b){b=document.createElement('div');b.id='ratbar';b.style.cssText='position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;width:min(320px,46vw);min-width:220px;background:#fffdf5ee;border-radius:12px;padding:7px 12px 9px;box-shadow:0 3px 12px #0005;font:800 13px Overpass,Arial,sans-serif;color:#14201a;display:none;text-align:center;pointer-events:none';
@@ -2482,7 +2482,16 @@ function ratTurn(dt,k){RAT.h+=angD(RAT.th,RAT.h)*Math.min(1,dt*(k||7))}
 function ratStep(tx,tz,spd,dt){const dx=tx-RAT.x,dz=tz-RAT.z,d=Math.hypot(dx,dz);if(d<.05)return d;const s=Math.min(d,spd*dt);let nx=RAT.x+dx/d*s,nz=RAT.z+dz/d*s;const q=hit(nx,nz,.35,ground(nx,nz));RAT.x=q[0];RAT.z=q[1];RAT.th=Math.atan2(dx,dz);return d}
 function ratFail(msg){toast(msg,4200);snd(200,.3,'sawtooth',.06);ratClear()}
 function ratSpotted(msg){RAT.st='run';RAT.run=null;RAT.runT=0;RAT.trip=0;RAT.ring.visible=false;toast(msg||'Ty spotted you! He’s running. Catch him!',3200);snd(660,.15);setTimeout(()=>snd(880,.2),160);ratStore()}
-function ratRunStep(dt){RAT.runT+=dt;if(RAT.trip>0){RAT.trip-=dt;return}const spd=RAT.runT<10?5.1:RAT.runT<20?4.1:3.2,away=Math.atan2(RAT.x-S.x,RAT.z-S.z),y0=ground(RAT.x,RAT.z);
+// Ty throws bottles while he runs: dodge (Space / tap) or step aside, or get slowed down for a bit
+function ratThrow(){const tx=S.x,tz=S.z,sx=RAT.x,sz=RAT.z,sy=ground(sx,sz)+1.4,ty=ground(tx,tz)+1.2;const q=new G(),f=tf(0,0,0,0);q.box(f,0,-.12,0,.08,.24,.08,'#3f6b2a');q.box(f,0,.12,0,.04,.08,.04,'#2f4f1f');const m=q.mesh(mat);m.position.set(sx,sy,sz);world.add(m);
+ RAT.proj={m,sx,sz,sy,tx,tz,ty,t:0,T:.95,dodged:false};RAT.th=Math.atan2(tx-sx,tz-sz);snd(300,.08,'square',.05);dodgeUI(true)}
+function dodgeUI(on){let b=$('dodgeb');if(!b){b=document.createElement('button');b.id='dodgeb';b.type='button';b.textContent='Dodge!';b.style.cssText='display:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30%);transform:translateX(-50%);z-index:7;padding:14px 26px;border-radius:999px;font:900 22px Overpass,Arial,sans-serif;background:#ffc61a;color:#14201a;box-shadow:inset 0 0 0 3px #14201a,0 4px 14px #0007';
+  const go=e=>{e.preventDefault();e.stopPropagation();ratDodge()};b.addEventListener('pointerdown',go);document.body.appendChild(b);addEventListener('keydown',e=>{if(e.code=='Space'&&RAT.proj&&!RAT.proj.dodged&&S.mode=='walk'){e.preventDefault();ratDodge()}})}
+ b.textContent=matchMedia('(pointer:coarse)').matches?'Dodge!':'Dodge! (Space)';b.style.display=on?'block':'none'}
+function ratDodge(){const p=RAT.proj;if(!p||p.dodged)return;p.dodged=true;dodgeUI(false);snd(700,.06);const a=Math.atan2(p.tx-p.sx,p.tz-p.sz)+Math.PI/2,s=Math.random()<.5?1:-1;const q=hit(S.x+Math.sin(a)*s*1.4,S.z+Math.cos(a)*s*1.4,.4,S.y);S.x=q[0];S.z=q[1]}
+function ratProjTick(dt){const p=RAT.proj;if(!p)return;p.t+=dt;const k=Math.min(1,p.t/p.T);p.m.position.set(lerp(p.sx,p.tx,k),lerp(p.sy,p.ty,k)+Math.sin(k*Math.PI)*1.6,lerp(p.sz,p.tz,k));p.m.rotation.x+=dt*14;
+ if(k>=1){world.remove(p.m);RAT.proj=null;dodgeUI(false);if(!p.dodged&&S.mode=='walk'&&Math.hypot(S.x-p.tx,S.z-p.tz)<1.6){S.slowT=2.6;snd(150,.2,'square',.12);S.shake=Math.min(.5,(S.shake||0)+.25);toast('The bottle smacks you. You’re slowed down!',1600)}else snd(900,.05)}}
+function ratRunStep(dt){RAT.runT+=dt;if(RAT.trip>0){RAT.trip-=dt;return}const spd=RAT.runT<10?7:RAT.runT<20?5.6:4.4,away=Math.atan2(RAT.x-S.x,RAT.z-S.z),y0=ground(RAT.x,RAT.z);
  if(!RAT.run||Math.hypot(RAT.run[0]-RAT.x,RAT.run[1]-RAT.z)<4){let best=null;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2]){const a=away+da,x=RAT.x+Math.sin(a)*28,z=RAT.z+Math.cos(a)*28;if(ground(x,z)<.5)continue;if(!losBlocked(RAT.x,RAT.z,x,z,y0)){best=[x,z];break}}RAT.run=best||[RAT.x+Math.sin(away)*20,RAT.z+Math.cos(away)*20]}
  const ox=RAT.x,oz=RAT.z;ratStep(RAT.run[0],RAT.run[1],spd,dt);RAT.h=RAT.th;if(ground(RAT.x,RAT.z)<.3){RAT.x=ox;RAT.z=oz;RAT.run=null}
  RAT.rsT=(RAT.rsT||0)+dt;if(RAT.rsT>1){if(Math.hypot(RAT.x-(RAT.rsx??RAT.x+9),RAT.z-(RAT.rsz??RAT.z+9))<1.4){RAT.trip=3;RAT.run=null;toast('Ty trips and goes down. Grab him!',2200)}RAT.rsT=0;RAT.rsx=RAT.x;RAT.rsz=RAT.z}}
@@ -2503,7 +2512,7 @@ function ratCarTick(dt){const c=RAT.car;if(!c||c.leaveT==null)return;c.leaveT+=d
  if(c.pre){const dx=c.pre[0]-c.x,dz=c.pre[1]-c.z,d=Math.hypot(dx,dz);if(d<2)c.pre=null;else{c.x+=dx/d*c.v*dt;c.z+=dz/d*c.v*dt;c.h+=angD(Math.atan2(dx,dz),c.h)*Math.min(1,dt*4)}}
  else if(c.path&&!c.gone){c.v=Math.min(16,c.v+dt*4);rvDrive(c,dt)}c.y=ground(c.x,c.z);place(c);
  if(c.gone||c.leaveT>45||(c.leaveT>8&&Math.hypot(c.x-S.x,c.z-S.z)>220)){world.remove(c.m);RAT.cars.splice(RAT.cars.indexOf(c),1);RAT.car=null}}
-function ratTick(dt){ratGhosts(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();return}
+function ratTick(dt){ratGhosts(dt);if(S.slowT>0)S.slowT-=dt;ratProjTick(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();return}
  if(!RAT.st&&!RAT.ty&&RAT.out!='scare'){const sv=ratLoad();if(sv&&sv.out=='scare'){RAT.out='scare';return}const d0=Math.hypot(S.x-RAT_S.x,S.z-RAT_S.z),near=sv&&sv.st&&sv.st!='corner'?Math.hypot(S.x-(sv.x||RAT_M.x),S.z-(sv.z||RAT_M.z))<300||sv.st=='carry':false;
   if(S.mode!='title'&&(d0<300||near)){ratBuild(sv&&sv.st?sv:null)}ratBar();return}
  if(!RAT.ty){ratBar();return}
@@ -2533,7 +2542,7 @@ function ratTick(dt){ratGhosts(dt);if(REAL.m!=5){if(RAT.st||RAT.ty)ratClear();re
   else if(RAT.meetT>45)return ratFail('The deputy drove off before you saw anything. Ty’s back on his corner. Try again.');
   ratTurn(dt,5);ratAnim(RAT.ty,0,dt);ratPlace();ratBar();return}
  if(RAT.st=='saw'||RAT.st=='choice'){if(RAT.st=='choice')RAT.th=Math.atan2(S.x-RAT.x,S.z-RAT.z);ratTurn(dt);ratAnim(RAT.ty,0,dt);ratPlace();ratBar();return}
- if(RAT.st=='run'||RAT.st=='bolt'){if(RAT.wait){if(d<25)RAT.wait=0;else{ratAnim(RAT.ty,0,dt);ratPlace();return}}ratRunStep(dt);ratAnim(RAT.ty,RAT.trip>0?0:5,dt);ratPlace();
+ if(RAT.st=='run'||RAT.st=='bolt'){if(RAT.wait){if(d<25)RAT.wait=0;else{ratAnim(RAT.ty,0,dt);ratPlace();return}}ratRunStep(dt);RAT.thT=(RAT.thT??2.5)-dt;if(RAT.thT<=0&&!RAT.proj&&RAT.trip<=0&&S.mode=='walk'&&d>4&&d<24){RAT.thT=3+Math.random()*2.5;ratThrow()}ratAnim(RAT.ty,RAT.trip>0?0:5,dt);ratPlace();
   RAT.lost=d>90?RAT.lost+dt:0;if(RAT.lost>6)return ratFail('Ty got away. He’ll be back on his corner. Try again.');ratBar();return}
  if(RAT.st=='scared'){let moving=false;const w=RAT.walkOff&&RAT.walkOff[RAT.pi];if(w){if(ratStep(w[0],w[1],1.9,dt)<1.2)RAT.pi++;moving=true}ratTurn(dt);ratAnim(RAT.ty,moving?1.9:0,dt);ratPlace();
   if(!w||d>140){world.remove(RAT.ty);RAT.ty=null;RAT.st='';ratStore()}ratBar();return}
@@ -2612,7 +2621,7 @@ function step(dt){
  const fx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,fy=(keys.KeyW?1:0)-(keys.KeyS?1:0)+joy.y,ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);if(ax||ay){S.yaw-=ax*2.2*dt;S.pitch=clamp(S.pitch+ay*1.4*dt,-1.3,1.3);S.lk=2}
  if(S.mode=='train'){cam.position.set(S.x,S.y+1.6,S.z);cam.rotation.set(S.pitch,S.yaw,0)}
  else if(S.mode=='ride')rideStep(dt);
- else if(S.mode=='walk'||S.mode=='in'){const run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)&&S.energy>2,ins=S.mode=='in',sp=ins?3:isBlock()?1.7:run?7.5:3.6,l=Math.hypot(fx,fy),m=l>1?1/l:1,s=Math.sin(S.yaw),c=Math.cos(S.yaw),vx=(c*fx-s*fy)*m*sp*dt,vz=(-s*fx-c*fy)*m*sp*dt;
+ else if(S.mode=='walk'||S.mode=='in'){const run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)&&S.energy>2,ins=S.mode=='in',sp=(ins?3:isBlock()?1.7:run?7.5:3.6)*(S.slowT>0?.55:1),l=Math.hypot(fx,fy),m=l>1?1/l:1,s=Math.sin(S.yaw),c=Math.cos(S.yaw),vx=(c*fx-s*fy)*m*sp*dt,vz=(-s*fx-c*fy)*m*sp*dt;
   if(l>.05&&run&&!ins)S.energy=Math.max(0,S.energy-dt*.55);
   if(ins){S.ix=clamp(S.ix+vx,-RM.w/2+.4,RM.w/2-.4);S.iz=clamp(S.iz+vz,-RM.d/2+1.2,RM.d/2-.4);for(const[x,z,w,d]of RM.obs){const a=S.ix-x,b=S.iz-z,ex=w-Math.abs(a),ez=d-Math.abs(b);if(ex>0&&ez>0){if(ex<ez)S.ix=x+Math.sign(a||1)*w;else S.iz=z+Math.sign(b||1)*d}}RM.clerk.rotation.y=Math.atan2(S.ix-RM.clerk.position.x,S.iz-RM.clerk.position.z);cam.position.set(S.ix,1.62,S.iz);if(S.place=='monitor')monTick(dt);if(S.place=='vhall')vhTick(dt)}
   else{let X=clamp(S.x+vx,g.x0+25,g.x0+(g.nx-1)*g.dx-25),Z=clamp(S.z+vz,g.z0+25,g.z0+(g.nz-1)*g.dx-25);[X,Z]=hit(X,Z,.35,S.y);for(const o of(TRK?cars.concat([TRK]):cars)){const dx=X-o.x,dz=Z-o.z,s1=Math.sin(o.h),c1=Math.cos(o.h),lx=dx*c1-dz*s1,lz=dx*s1+dz*c1,K=KINDS[o.k],ex=K.w/2+.35-Math.abs(lx),ez=K.l/2+.35-Math.abs(lz);if(ex>0&&ez>0){let nx=lx,nz=lz;ex<ez?nx+=Math.sign(lx||1)*ex:nz+=Math.sign(lz||1)*ez;X=o.x+nx*c1+nz*s1;Z=o.z-nx*s1+nz*c1}}

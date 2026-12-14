@@ -769,7 +769,7 @@ function foeKO(f,byCar){if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=
  if(byCar&&f.loot>0&&!f.room&&!S.carTip){S.carTip=1;toast('Run them over and the drugs get crushed. Fight them on foot to get the goods.',3600)}if(f.loot>0&&!f.room&&!byCar){const m=pkgMesh();const L={x:f.x+.4,z:f.z+.3,y:ground(f.x+.4,f.z+.3,f.y+1),n:f.loot,m,rd:!!(REAL.m==1&&f.g&&f.g===realH()),gang:!!(f.g&&f.g.gang&&!f.g.mission&&!f.guard)};m.position.set(L.x,L.y+.02,L.z);LOOT.push(L);if(!S.lootTip){S.lootTip=1;toast('They dropped something. Walk over and pick it up.',3200)}}
  }
 // picking up a street gang's drugs draws one star, unless your face is covered by the shiesty mask from The Realist
-function gangHeat(L){if(!L||!L.gang||S.wanted)return;if(FIT.wear&&FIT.wear.face=='shiesty')return;setWanted(1,'Somebody saw you grab their product. Wear a shiesty mask and they can’t pin it on you.')}
+function gangHeat(L){if(!L||!L.gang||S.wanted)return;if(FIT.wear&&FIT.wear.face&&ITEMS[FIT.wear.face]&&ITEMS[FIT.wear.face].mask)return;setWanted(1,'Somebody saw you grab their product. Cover your face with a shiesty or a gaiter and they can’t pin it on you.')}
 function pkgMesh(){const q=new G(),f=tf(0,0,0,0);q.box(f,0,0,0,.42,.26,.3,'#8b6a43');q.box(f,0,.255,0,.43,.02,.08,'#e9e3cf');q.box(f,0,0,0,.08,.27,.31,'#e9e3cf');const m=q.mesh(mat);world.add(m);return m}
 // Weapons: everything about a swing lives here, so melee weapons can be added later as new entries
 // (dmg: hit damage, counter: extra damage on a stunned or interrupted enemy, range in metres, cd: seconds between swings, cone: how centred the target must be, sound: hit pitch)
@@ -1874,7 +1874,7 @@ const ITEMS={
  shades:{s:'eyes',n:'Sunglasses',$:20,c:'#111214'},aviator:{s:'eyes',n:'Aviator sunglasses',$:35,c:'#2a2a24',c2:'#d4af37'},
  bandana:{s:'neck',n:'Red bandana',$:8,c:'#b3262b'},chain:{s:'neck',n:'Gold chain',$:75,c:'#d4af37'},
  buckle:{s:'belt',n:'Leather belt + rodeo buckle',$:40,c:'#3a2616',c2:'#d9dcdf'},wbelt:{s:'belt',n:'Tool belt',$:30,c:'#6b4a2a',c2:'#8a8f94'},
- pack:{s:'back',n:'Canvas backpack',$:45,c:'#6b5a3a'},gloves:{s:'hands',n:'Leather work gloves',$:15,c:'#c49a5c'},watch:{s:'wrist',n:'Field watch',$:55,c:'#1d1d1f'},shiesty:{s:'face',n:'Shiesty mask',$:0,c:'#151517',gift:1,d:'From The Realist. Wear it when you take a gang’s drugs and the cops can’t pin it on you.'}};
+ pack:{s:'back',n:'Canvas backpack',$:45,c:'#6b5a3a'},gloves:{s:'hands',n:'Leather work gloves',$:15,c:'#c49a5c'},watch:{s:'wrist',n:'Field watch',$:55,c:'#1d1d1f'},shiesty:{s:'face',n:'Shiesty mask',$:0,c:'#151517',gift:1,mask:1,d:'From The Realist. Wear it when you take a gang’s drugs and the cops can’t pin it on you.'},gaiter:{s:'face',n:'Camo gaiter',$:45,c:'#5d6b3c',mask:1,gtr:1,d:'Covers your neck and lower face. Wear it when you take a gang’s drugs and the cops can’t pin it on you.'}};
 const FIT_SLOTS=['hat','top','outer','pants','shoes','face','eyes','neck','belt','back','hands','wrist'];
 const FIT_TABS=[['top','Shirts'],['outer','Jackets'],['pants','Pants'],['shoes','Boots & shoes'],['hat','Hats'],['acc','Accessories'],['mine','My closet']];
 let FIT={own:[],wear:{}};try{const v=JSON.parse(localStorage.gtaFit||'null');if(v&&Array.isArray(v.own))FIT={own:v.own.filter(i=>ITEMS[i]),wear:{}};if(v&&v.wear)for(const[s,i]of Object.entries(v.wear))if(ITEMS[i]&&ITEMS[i].s==s&&FIT.own.includes(i))FIT.wear[s]=i}catch(e){}
@@ -1918,7 +1918,7 @@ function fitBody(F){const q=new G(),f=tf(0,0,0,0),it=s=>F[s]?ITEMS[F[s]]:null,sk
   else if(hat.st=='beanie'){B(0,1.6,-.01,.3,.19,.3,c);B(0,1.6,-.01,.31,.06,.31,shade(c,.85))}
   else if(hat.st=='hard'){B(0,1.66,0,.32,.15,.33,c);B(0,1.655,.01,.38,.02,.42,c);B(0,1.81,0,.06,.02,.3,shade(c,.85))}}
  // accessories
- const fc=it('face');if(fc){B(0,1.43,0,.29,.36,.29,fc.c);B(0,1.565,.144,.2,.065,.004,skin);for(const e of[-.06,.06])B(e,1.6,.147,.035,.035,.004,'#222');B(0,1.49,.146,.1,.025,.004,shade(fc.c,1.8))}
+ const fc=it('face');if(fc&&fc.gtr){B(0,1.3,0,.21,.16,.21,fc.c);B(0,1.42,0,.29,.17,.29,fc.c);for(const[x,y,z,w,h,dd,c]of[[-.08,1.47,.146,.09,.06,.005,'#3b4526'],[.07,1.53,.146,.08,.04,.005,'#8a7a52'],[.05,1.44,.146,.07,.05,.005,'#2f3620'],[-.03,1.33,.106,.1,.05,.005,'#8a7a52'],[.146,1.5,.02,.005,.07,.09,'#3b4526'],[-.146,1.45,-.04,.005,.06,.08,'#8a7a52'],[0,1.55,-.146,.12,.04,.005,'#3b4526']])B(x,y,z,w,h,dd,c)}else if(fc){B(0,1.43,0,.29,.36,.29,fc.c);B(0,1.565,.144,.2,.065,.004,skin);for(const e of[-.06,.06])B(e,1.6,.147,.035,.035,.004,'#222');B(0,1.49,.146,.1,.025,.004,shade(fc.c,1.8))}
  const ey=it('eyes');if(ey){B(0,1.565,.136,.25,.065,.02,ey.c);if(ey.c2){B(0,1.63,.137,.25,.01,.012,ey.c2);for(const s of[-1,1])B(s*.13,1.58,0,.01,.012,.26,ey.c2)}}
  const nk=it('neck');if(nk){if(F.neck=='chain'){B(0,1.29,.142,.17,.02,.01,nk.c);B(0,1.22,.143,.04,.06,.008,nk.c)}else{B(0,1.3,.142,.22,.1,.012,nk.c);B(0,1.22,.143,.1,.08,.01,nk.c);B(0,1.38,0,.28,.05,.29,nk.c)}}
  const bl=it('belt');if(bl&&!(pan&&pan.st=='bib')){B(0,.77,0,.49,.06,.29,bl.c);if(F.belt=='buckle')B(0,.755,.146,.11,.09,.012,bl.c2);else for(const s of[-1,1]){B(s*.2,.62,.1,.09,.16,.08,bl.c);B(s*.2,.7,.15,.03,.14,.03,bl.c2)}}

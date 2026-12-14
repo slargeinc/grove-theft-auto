@@ -723,12 +723,12 @@ function scratchUI(id){if(S.money<TICKET.price-.001){toast(`Tickets are ${money(
 // ===== Crime update: car wash repairs, fist fights, gang houses, stash house, armored truck =====
 KINDS.armored={w:2.4,l:6.4,v:28,n:'armored truck'};
 S.hp=100;S.hpT=99;S.punchT=0;S.blockM=0;S.blockT=0;
-const DRUG_PRICE=140;
+const DRUG_PRICE=100;
 (()=>{try{const d=JSON.parse(localStorage.gtaDrugs||'{}');S.drugs=Math.max(0,d.c|0);S.stash=Math.max(0,d.s|0)}catch(e){S.drugs=0;S.stash=0}})();
 function drugSave(){try{dkFix();localStorage.gtaDK=JSON.stringify(DK)}catch(e){}try{localStorage.gtaDrugs=JSON.stringify({c:S.drugs,s:S.stash})}catch(e){}try{cloudSoon()}catch(e){}}
 // three kinds of product, all counted in S.drugs (on you) and S.stash (at the safe houses); DK splits those counts by kind.
-// Weed sells for the old flat price, cocaine for 20% more, meth for 50% more. Street gang drops roll 80% weed, 15% cocaine, 5% meth.
-const DRUGS={w:{n:'Weed',p:DRUG_PRICE,c:'#4f7a2a'},c:{n:'Cocaine',p:Math.round(DRUG_PRICE*1.2),c:'#efefea'},m:{n:'Meth',p:Math.round(DRUG_PRICE*1.5),c:'#8fcfe4'}},DK_T=['w','c','m'];
+// Weed sells for $100 a package, cocaine for $140, meth for $200. Street gang drops roll 80% weed, 15% cocaine, 5% meth.
+const DRUGS={w:{n:'Weed',p:DRUG_PRICE,c:'#4f7a2a'},c:{n:'Cocaine',p:140,c:'#efefea'},m:{n:'Meth',p:200,c:'#8fcfe4'}},DK_T=['w','c','m'];
 const DK={on:{w:0,c:0,m:0},st:{w:0,c:0,m:0}};
 function dkFix(){for(const[b,T]of[['on',S.drugs|0],['st',S.stash|0]]){const o=DK[b];let s=o.w+o.c+o.m;if(s<T)o.w+=T-s;else for(const t of DK_T){if(s<=T)break;const k=Math.min(o[t],s-T);o[t]-=k;s-=k}}}
 function dkSet(v){if(!v||typeof v!='object')return;for(const b of['on','st'])for(const t of DK_T)DK[b][t]=Math.max(0,((v[b]||{})[t])|0);dkFix()}

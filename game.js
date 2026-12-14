@@ -1658,16 +1658,19 @@ function wzTick(dt){if(!WZ.box)return;if(WZ.drill)WZ.drill.visible=!!(H.job&&!H.
  WZ.t+=dt;for(const f of WZ.crew){if(f.st=='patrol'){f.h=f.h0+Math.sin(WZ.t*.5+f.h0)*.5;foePlace(f);if(f.hp<f.max)wzAngry('The road crew comes at you with hammers!')}}}
 function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.box.z)>2.6)return null;
  return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
-// ---- Heist music: two looping tracks from Pixabay Music (free for use in games).
-// Setups: "Dark Trap" by The_Mountain. The break-in: "Heist Crime Robbery" by YevhenAstafiev, from 10 PM once the preps are done until the payout.
+// ---- Mission music: looping tracks from Pixabay Music (free for use in games).
+// Setups: "Night Investigation (True Crime)" by leberch. The break-in: "Grey Colors (Tension Crime)" by leberch, from 10 PM once the preps are done until the payout.
+// The Realist's river job: "Gangster Hip-Hop Beat" by Tunetank, from the fight through the chase and the boss.
+// HMG evens out how loud each file is mastered (measured in LUFS) so they sit at the same level as the old tracks; the boss track sits a bit lower.
 const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.105};
-const HMF={setup:'music/setup.mp3',heist:'music/heist.mp3'};
+const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3'},HMG={setup:2.79,heist:1.72,boss:.58};
 function hmLoad(k){if(HM.buf[k]||HM.loading[k])return;HM.loading[k]=1;fetch(HMF[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{HM.buf[k]=d;HM.loading[k]=0;if(HM.cur==k&&!HM.src)hmPlay(k)}).catch(()=>{HM.loading[k]=0})}
 function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.currentTime;if(!HM.out){HM.out=A.createGain();HM.out.gain.value=1;HM.out.connect(A.destination)}
- const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol,now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}
+ const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol*(HMG[k]||1),now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}
 function hmStopCur(fade=1.5){if(!HM.src)return;const A=AC,now=A.currentTime,s=HM.src,g=HM.g;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+fade);try{s.stop(now+fade+.05)}catch(e){}HM.src=null;HM.g=null}
 function hmSet(k){if(k==HM.cur)return;if(!AC){if(!k)return;audio();if(!AC)return}try{AC.resume()}catch(e){}hmStopCur();HM.cur=k;if(k)hmPlay(k)}
 function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;
+ if(REAL.m==3&&RV.on&&!S.rchain&&(RV.st=='fight'||RV.st=='flee'||RV.st=='boss'))return'boss';
  if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job)return null;
  if(prepsDone()&&!H.dhot)return night()?'heist':null;
  const n=heistNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;

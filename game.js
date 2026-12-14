@@ -1702,9 +1702,9 @@ function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.b
 // The Realist's Ty job: "Secret Spy Operation Background Music for Stealth Missions" by DesiFreeMusic while tailing, then "Hip Hop - Stealth" by AntipodeanWriter from the meet on.
 // Setups: "Night Investigation (True Crime)" by leberch. The break-in: "Grey Colors (Tension Crime)" by leberch, from 10 PM once the preps are done until the payout.
 // The Realist's river job: "Gangster Hip-Hop Beat" by Tunetank, from the fight through the chase and the boss.
-// HMG evens out how loud each file is mastered (measured in LUFS) so they sit at the same level as the old tracks; the boss track sits a bit lower.
+// HMG evens out how loud each file is mastered (measured in LUFS) so every mission track plays at the same level (about -14 LUFS before the music volume).
 const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.105};
-const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3',rat1:'music/rat1.mp3',rat2:'music/rat2.mp3'},HMG={setup:2.79,heist:1.72,boss:.58,rat1:1.09,rat2:1.08};
+const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3',rat1:'music/rat1.mp3',rat2:'music/rat2.mp3'},HMG={setup:1.88,heist:1.03,boss:.58,rat1:1.09,rat2:1.08};
 function hmLoad(k){if(HM.buf[k]||HM.loading[k])return;HM.loading[k]=1;fetch(HMF[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{HM.buf[k]=d;HM.loading[k]=0;if(HM.cur==k&&!HM.src)hmPlay(k)}).catch(()=>{HM.loading[k]=0})}
 function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.currentTime;if(!HM.out){HM.out=A.createGain();HM.out.gain.value=1;HM.out.connect(A.destination)}
  const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol*(HMG[k]||1),now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}

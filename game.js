@@ -380,9 +380,9 @@ function spawnCop(){let best=null;for(let t=0;t<40;t++){const a=Math.random()*PI
 function roadblock(){const c=S.car;if(!c||Math.abs(c.v)<8)return;const s1=Math.sin(c.h),c1=Math.cos(c.h),X=c.x+s1*140,Z=c.z+c1*140,n=nearRoad(X,Z);if(!n||n[1]>3)return;const[ax,az,bx,bz,w]=n[0],[,u]=segD(X,Z,ax,az,bx,bz),px=lerp(ax,bx,u),pz=lerp(az,bz,u),rh=Math.atan2(bx-ax,bz-az)+PI/2,nx=Math.sin(rh),nz=Math.cos(rh);
  for(const o of[-1.6,1.6]){const m=copMesh();world.add(m);const r={k:'sedan',m,x:px+nx*o*1.4,z:pz+nz*o*1.4,y:0,h:rh+(o>0?.25:-.25),v:0,cop:1,block:1,life:40};r.y=ground(r.x,r.z);cops.push(r);place(r)}toast('Roadblock ahead!',2200)}
 function clearCops(){S.search=0;S.lsT=0;S.spotted=0;S.respT=0;S.seen=false;S.seeT=0;for(const c of cops)world.remove(c.m);cops.length=0;S.wanted=0;S.evade=0;hud()}
-function arrest(){try{if(S.evid){S.evid=0;S.evc=0;realSave();setTimeout(()=>toast('The sheriff took McGuire’s bag. It’s going back in the evidence locker.',4000),2600)}cornFail('You got busted.')}catch(e){}const onJob=S.hLoot>0&&H.job,hw=!!S.hw||onJob,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
+function arrest(){try{if(S.evid){S.evid=0;S.evc=0;realSave();setTimeout(()=>toast('The sheriff took McGuire’s bag. It’s going back in the evidence locker.',4000),2600)}cornFail('You got busted.')}catch(e){}const onJob=S.hLoot>0&&H.job,hw=(!!S.hw||onJob)&&!S.crimeOther,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
  S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;for(let i=0;i<3;i++)setTimeout(()=>snd(600,.2,'square',.05),i*260);
- $('heistb').innerHTML=`<h2>Busted</h2><p>${onJob?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. The money from the job is gone. Your setups are still done, so you only have to pull the break-in again: the van is back at your place and Jeremy slipped you another drill.':hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine. Anything you were carrying from the job is gone. Pick it back up from your planning board or talk to Jeremy.':`The Lawrence County Sheriff caught you and fined you ${money(fine)}.`}${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
+ $('heistb').innerHTML=`<h2>Busted</h2><p>${onJob&&hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. The money from the job is gone. Your setups are still done, so you only have to pull the break-in again: the van is back at your place and Jeremy slipped you another drill.':hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. Anything you were carrying from the job is gone.'+(H.job?' Pick it back up from your planning board or talk to Jeremy.':''):`The Lawrence County Sheriff caught you and fined you ${money(fine)}.`}${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
 let siren=null,sg=null;function sirenOn(v){if(!AC)return;if(!siren){try{siren=AC.createOscillator();siren.type='square';const lp=AC.createBiquadFilter();lp.frequency.value=1800;sg=AC.createGain();sg.gain.value=0;siren.connect(lp).connect(sg).connect(AC.destination);siren.start()}catch(e){return}}sg.gain.value=v;siren.frequency.value=650+Math.sin(performance.now()*.006)*170}
 
 // road graph so deputies follow real streets
@@ -395,7 +395,7 @@ function navPath(a,b){const{P,A}=NAV,N=A.length,gS=new Float64Array(N).fill(1e18
  const push=e=>{h.push(e);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const L=2*i+1,R=L+1;let m=i;if(L<h.length&&h[L][0]<h[m][0])m=L;if(R<h.length&&h[R][0]<h[m][0])m=R;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
  h.length=0;push([0,a]);while(h.length&&it++<40000){const[,u]=pop();if(u==b)break;const e=A[u];for(let j=0;j<e.length;j+=2){const v=e[j],nd=gS[u]+e[j+1];if(nd<gS[v]){gS[v]=nd;pr[v]=u;push([nd+Math.hypot(P[2*v]-bx,P[2*v+1]-bz),v])}}}
  if(pr[b]<0&&a!=b)return null;const out=[];for(let v=b;v>=0&&v!=a;v=pr[v])out.push(v);return out.reverse()}
-function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted){S.hw=0;try{if(H.dhot){H.dhot=0;heistSave();toast('You got away with the drill.',2600)}}catch(e){}}S.ramCD=Math.max(0,(S.ramCD||0)-dt);
+function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted){S.hw=0;S.crimeOther=0;try{if(H.dhot){H.dhot=0;heistSave();toast('You got away with the drill.',2600)}}catch(e){}}S.ramCD=Math.max(0,(S.ramCD||0)-dt);
  if(S.wanted>0){const want=S.wanted+(S.wanted>=3?1:0);copSpawnT-=dt;if(cops.filter(c=>!c.block).length<want&&copSpawnT<=0){spawnCop();copSpawnT=4}
   if(!S.search&&S.wanted>=2&&S.mode=='drive'){rbT-=dt;if(rbT<=0){roadblock();rbT=S.wanted>=3?18:30}}
   S.seeT=(S.seeT||0)-dt;if(S.seeT<=0){S.seeT=.25;S.seen=cops.some(copSees)}
@@ -1554,7 +1554,7 @@ function drillUI(){const v=VS;if(!H.drill){toast('You don’t have a drill.',200
    $('dmsg').style.color='#2e8b3e';$('dmsg').textContent=`The door swings open: ${money(cash)}. Get out and drive it to ${DROP.n}.`;b.textContent='Close';b.onpointerdown=null;b.onclick=()=>dlg('heist',false);$('dstop').style.display='none';return}
   requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function vhExit(){const v=VS;if(!v.g)return;VS.g=null;if(Math.hypot(S.x-VH.op[0],S.z-VH.op[1])>4)return;
- if(v.alarm){S.hw=1;setWanted(3,'The Village Hall alarm is ringing.')}
+ if(v.alarm){S.hw=1;S.hwMark=1;setWanted(3,'The Village Hall alarm is ringing.')}
  else if(S.hLoot&&!S.wanted)invStart(VH.op[0],VH.op[1]);
  if(S.hLoot)setTimeout(()=>toast(`Drive the bag to ${DROP.n}. Follow the yellow light.`,4000),v.alarm?2600:5600)}
 function heistPay(){const loot=S.hLoot;S.hLoot=0;const crew=crewOn()?crewPeers():heistCrew(),total=Math.round(loot*(crew.length?1.3:1)),share=Math.floor(total/(1+crew.length));
@@ -1597,8 +1597,8 @@ function givePipe(f){f.wpn='pipe';f.dmg=16;const q=new G(),ff=tf(0,0,0,0);q.box(
 // truck guards and the Village Hall guard carry a black baton
 function giveBaton(f){f.wpn='baton';f.dmg=18;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.36,.07,.07,.62,'#1a1a1a');q.box(ff,0,-.73,.04,.09,.09,.16,'#4a4a4a');q.box(ff,0,-.72,.67,.08,.08,.04,'#2c2c2c');f.m.arm.add(q.mesh(mat))}
 // hot cash pays out once the sheriff gives up; stars are remembered for 10 minutes so closing the tab doesn't wipe them
-let wpT=0,wpDone=false;function hotTick(dt){if(!wpDone){wpDone=true;try{const w=JSON.parse(localStorage.gtaWanted||'null');if(w&&w.w>0&&Date.now()-w.t<600e3){setTimeout(()=>{setWanted(w.w,'You’re still wanted.');if(w.hw)S.hw=1},1200)}}catch(e){}}
- wpT+=dt;if(wpT>1){wpT=0;try{localStorage.gtaWanted=JSON.stringify({w:S.wanted|0,t:Date.now(),hw:S.hw?1:0})}catch(e){}}
+let wpT=0,wpDone=false;function hotTick(dt){if(!wpDone){wpDone=true;try{const w=JSON.parse(localStorage.gtaWanted||'null');if(w&&w.w>0&&Date.now()-w.t<600e3){setTimeout(()=>{if(w.hw){S.hw=1;S.hwMark=1}if(w.co)S.crimeOther=1;setWanted(w.w,'You’re still wanted.')},1200)}}catch(e){}}
+ wpT+=dt;if(wpT>1){wpT=0;try{localStorage.gtaWanted=JSON.stringify({w:S.wanted|0,t:Date.now(),hw:S.hw?1:0,co:S.crimeOther?1:0})}catch(e){}}
  if(S.hot>0&&!S.wanted&&!S.pendingWanted&&!S.pendHold&&!S.trainHold&&S.mode!='in'&&!(TRK&&TRK.alarmT>0))S.hotC=(S.hotC||0)+dt;else S.hotC=0;if(S.hotC>2.5){S.hotC=0;const c=S.hot;S.hot=0;S.money+=c;save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast(`You lost the sheriff. The ${money(c)} is yours.`,3600)}}
 function stamTick(dt){S.stT+=dt;if(S.stT>2.5&&S.st<100)S.st=Math.min(100,S.st+22*dt);if(S.gb&&S.st>=30){S.gb=0}
  let b=document.getElementById('stam');if(!b){b=document.createElement('div');b.id='stam';b.style.cssText='position:fixed;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 150px);transform:translateX(-50%);width:180px;z-index:6;pointer-events:none;text-align:center;font:800 13px Overpass,Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000a;transition:opacity .4s';b.innerHTML='<div id="stl">Stamina</div><div style="height:10px;border-radius:5px;background:#0006;overflow:hidden;box-shadow:0 0 0 2px #fff8"><div id="stf" style="height:100%;width:100%;background:#4fc3f7"></div></div>';document.body.append(b)}
@@ -1654,7 +1654,7 @@ function vtW(p){const g=VT.gar;return vtF(g.lx+p[0],g.lz+p[1])}
 function vtClear(){for(const f of VTS.w)if(FOES.includes(f))foeRemove(f);VTS.w=[];VTS.on=0}
 function vtTick(dt){if(!VT.gar)return;const d=Math.hypot(S.x-VT.gar.x,S.z-VT.gar.z),need=H.job&&!H.van&&VAN.o&&(S.car!==VAN.o||d<40);
  if(!VTS.on){if(need&&d<220)vtSpawn();return}
- if(VTS.al&&!VTS.called&&(S.car===VAN.o||d>70)){VTS.called=1;const up=VTS.w.filter(f=>f.st!='ko').length;if(up){toast(`${up>1?'The workers you left standing are':'The worker you left standing is'} calling the sheriff!`,3000);setTimeout(()=>{if(VTS.w.some(f=>f.st!='ko')||!VTS.on){S.hw=1;setWanted(Math.max(1,S.wanted),'Vertiv reported the stolen van. The sheriff is looking for you.')}},4000)}}
+ if(VTS.al&&!VTS.called&&(S.car===VAN.o||d>70)){VTS.called=1;const up=VTS.w.filter(f=>f.st!='ko').length;if(up){toast(`${up>1?'The workers you left standing are':'The worker you left standing is'} calling the sheriff!`,3000);setTimeout(()=>{if(VTS.w.some(f=>f.st!='ko')||!VTS.on){S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'Vertiv reported the stolen van. The sheriff is looking for you.')}},4000)}}
  if(!need){if(d>140)vtClear();return}if(d>420){vtClear();return}
  VTS.t+=dt;let seen=0;
  for(const f of VTS.w){if(f.st=='ko')continue;
@@ -1718,7 +1718,7 @@ function wzTick(dt){if(!WZ.box)return;if(WZ.drill)WZ.drill.visible=!!(H.job&&!H.
  const d=Math.hypot(S.x-WZ.box.x,S.z-WZ.box.z);if(!WZ.on){if(d<230)wzSpawn();return}if(d>320){wzClear();return}
  WZ.t+=dt;for(const f of WZ.crew){if(f.st=='patrol'){f.h=f.h0+Math.sin(WZ.t*.5+f.h0)*.5;foePlace(f);if(f.hp<f.max)wzAngry('The road crew comes at you with hammers!')}}}
 function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.box.z)>2.6)return null;
- return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
+ return['Steal the drill',()=>{H.drill=1;H.dhot=1;heistSave();snd(520,.12);S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'“Hey! That’s our drill!” The road crew called it in.');wzAngry();setTimeout(()=>toast('Lose the sheriff to keep the drill. Get busted and it’s gone.',3600),2400);hud()}]}
 // ---- Mission music: looping tracks from Pixabay Music (free for use in games).
 // The Realist's Ty job: "Secret Spy Operation Background Music for Stealth Missions" by DesiFreeMusic while tailing, then "Hip Hop - Stealth" by AntipodeanWriter from the meet on.
 // Setups: "Night Investigation (True Crime)" by leberch. The break-in: "Grey Colors (Tension Crime)" by leberch, from 10 PM once the preps are done until the payout.
@@ -2156,7 +2156,7 @@ function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performa
  else if(e.k=='vt'){if(VAN.o&&S.car!==VAN.o)crewVanDrop();CR.away=1;toast(`${nm} has the work van. Cover them!`,2600)}
  else if(e.k=='done'){CR.vh={};if(lead){H.job=0;H.van=0;H.cs=[0,0,0];H.last=Date.now();heistSave();crewVanDrop()}}
  else if(e.k=='vtal'){if(VTS.on&&!VTS.al){CR.echo=1;try{vtAlarm(`${nm} got spotted at Vertiv!`)}catch(x){}CR.echo=0}}
- else if(e.k=='heat'){const n=Math.max(1,Math.min(3,e.a|0));if(n>S.wanted&&S.mode!='title'){CR.echo=1;S.hw=1;setWanted(n,`${nm} has the sheriff on the crew.`);CR.echo=0}}
+ else if(e.k=='heat'){const n=Math.max(1,Math.min(3,e.a|0));if(n>S.wanted&&S.mode!='title'){CR.echo=1;S.hw=1;S.hwMark=1;setWanted(n,`${nm} has the sheriff on the crew.`);CR.echo=0}}
  else if(e.k=='vh'&&['cut','gko','safe','alarm'].includes(e.a)){const was=CR.vh[e.a];CR.vh[e.a]=1;if(S.place=='vhall'&&!was){crewVhSync();if(e.a=='gko')toast(`${nm} took out the guard.`,2200);else if(e.a=='cut')toast(`${nm} cut the camera feed.`,2200);else if(e.a=='safe')toast(`${nm} cracked the safe. Get out!`,2600)}}
  else if(e.k=='start'&&!lead&&(CR.vh={}))toast(`${nm} started the Village Hall job. Follow the yellow light.`,4000);
  MP.lastSent=''}
@@ -2291,7 +2291,7 @@ function invTick(dt){const v=S.inv;try{respTick(dt)}catch(e){}if(!v||S.mode=='ti
  if(!RESP.length&&!v.sent&&v.end-Date.now()>3000){v.sent=1;try{respSpawn(v)}catch(e){console.warn('responders',e)}}
  if(S.wanted){invEnd();respToCops();return}
  if(Date.now()<v.end)return;const d=Math.hypot(S.x-v.x,S.z-v.z);invEnd();
- if(d<INV_R){S.hw=1;setWanted(3,'Deputies spotted you near the Village Hall!');respToCops()}
+ if(d<INV_R){S.hw=1;S.hwMark=1;setWanted(3,'Deputies spotted you near the Village Hall!');respToCops()}
  else{for(const c of RESP){c.parkT=60;c.dest={x:v.x,z:v.z}}snd(660,.15);toast('Deputies pulled up to the Village Hall. You got away clean.',3200)}}
 function invHud(){const v=S.inv;if(!v||S.wanted)return'';return`<b class="wblink" style="color:#2f7cf6">★★★</b> <i style="font-weight:600">Police investigating · leave the area</i>`}
 // ---- Dan Harmon, Special Weapons Dealer: sits behind his white SUV in the Family Dollar lot and sells the taser
@@ -2733,7 +2733,7 @@ function pdAction(){const x=S.ix,z=S.iz,v=PDV;
 const d2PD=()=>7;
 function pdLeave(){for(const f of FOES.filter(f=>f.room))foeRemove(f);PDV.g=[];S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;
  S.x=PD_BD.x;S.z=PD_BD.z-.8;S.y=ground(S.x,S.z);S.yaw=0;S.pitch=0;{const b=$('pdb');if(b)b.style.display='none'}
- if(PDV.alarm){setWanted(Math.max(3,S.wanted),'The station called in a break-in.');S.evc=0}
+ if(PDV.alarm){S.hw=1;S.hwMark=1;setWanted(Math.max(3,S.wanted),'The station called in a break-in.');S.evc=0}
  if(S.evid)toast(PDV.alarm?'You’re out with the bag. Lose the sheriff, then get it to McGuire on Memorial Street.':'Clean. Nobody saw a thing. Get the bag to McGuire on Memorial Street.',4200);realSave()}
 
 // lockpicking minigame: four pins bounce in turn; set each one while it's in the gold shear-line band. A miss drops the last pin you set; six misses snap the pick.
@@ -2750,6 +2750,7 @@ function lockpickUI(onOpen){if(S.lpT&&performance.now()<S.lpT){toast('Your pick 
  const kd=e=>{if(e.code=='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)press()}};addEventListener('keydown',kd,true);
  $('lpgo').addEventListener('pointerdown',e=>{e.preventDefault();press()});$('lpc').addEventListener('pointerdown',e=>{e.preventDefault();press()});$('lpx').onclick=()=>{end();dlg('heist',false)};requestAnimationFrame(tick)}
 
+{const sw0=setWanted;setWanted=function(n,why){const b=S.wanted;if(n>0&&!S.hwMark&&S.mode!='title')S.crimeOther=1;S.hwMark=0;return sw0(n,why)}}
 // ---- Hold the Corner: Lane & Memorial, three waves of Hollow Boys
 const CSPOT={x:228.5,z:633.5},CSP=[[173.3,623.4],[217.8,679.8],[223.4,579.6]];
 const CORN={st:'',foes:[],wave:0,t:0,wt:0,ctl:0,car:null,ring:null,away:0};

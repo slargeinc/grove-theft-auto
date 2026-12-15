@@ -2755,11 +2755,15 @@ function pdBuild(){const{cx,cz,w,d}=PD;let y0=-1e9;for(const[a,b]of[[-1,-1],[1,-
  addOBB(cx,cz,0,w/2,d/2,y0-3,y0+9.5);for(const x of[-4.2,-1.45,1.45,4.2])addOBB(cx+x,cz+8.9,0,.3,.3,y0-1,y0+6);addOBB(cx+12.5,cz-d/2-1.6,0,1.1,.65,y0-1,y0+1.4);addOBB(cx-8,cz+d/2+5,0,.1,.1,y0-1,y0+9);
  // a cruiser parked on the west side
  try{const m=copMesh(),x=cx-w/2-4.5,z=cz+2,y=ground(x,z);m.position.set(x,y+.06,z);m.rotation.y=PI;world.add(m);addOBB(x,z,PI,1,2.4,y-2,y+2)}catch(e){}}
+// no house to sleep in yet? let the player lie low behind the station until the night shift
+function pdWaitUI(){if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2600);return}
+ $('menub').innerHTML=`<h2>Back door</h2><p>It’s ${clock()}. The station’s full of officers right now. They thin out after 10 PM.</p><div class="act"><button id="pw1" class="p">Wait until 10 PM</button><button id="pw2">Never mind</button></div>`;
+ $('pw1').onclick=()=>{if(S.wanted){dlg('menu',false);return}S.t=22;dlg('menu',false);snd(330,.3);hud();toast('You lie low behind the station until the night shift. It’s 10 PM. Pick the lock.',3600)};$('pw2').onclick=()=>dlg('menu',false);dlg('menu',true)}
 function pdOffer(){if(S.mode!='walk')return null;
  if(Math.hypot(S.x-PD_FD.x,S.z-PD_FD.z)<2.6)return['Try the front door',()=>toast(night()?'Locked. A sign says the front desk closes at 10 PM.':'“Coal Grove Police. Can I help you?” You keep walking.',2600)];
  if(Math.hypot(S.x-PD_BD.x,S.z-PD_BD.z)>2.4)return null;
  if(REAL.m!=7||S.evid)return['Try the back door',()=>toast('Staff only. It’s locked.',2000)];
- return['Pick the back door lock',()=>{if(!night()){toast('The station’s full of officers right now. Come back after 10 PM. Sleep at home to skip ahead.',3600);return}if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2600);return}
+ return['Pick the back door lock',()=>{if(!night()){pdWaitUI();return}if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2600);return}
   lockpickUI(pdEnter)}]}
 // inside: rear hallway (back door), sergeant's office, squad room with the holding cell, front lobby, evidence room behind a cage
 const PDW=[[-9,3,-6.8,3],[-5.2,3,4.2,3],[5.8,3,9,3],[-3,3,-3,-.2],[-3,-1.8,-3,-3],[-9,-3,-.8,-3],[.8,-3,9,-3],[-2,-3,-2,-4.2],[-2,-5.8,-2,-7]];

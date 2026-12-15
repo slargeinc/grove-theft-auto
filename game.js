@@ -1415,14 +1415,15 @@ function clock(){const h=Math.floor(S.t),m=Math.floor((S.t-h)*60);return`${(h+11
 const H={job:0,van:0,cs:[0,0,0],drill:0,hv:0,last:0,crew:null};
 try{Object.assign(H,JSON.parse(localStorage.gtaHeist||'{}'));H.cs=Array.isArray(H.cs)?H.cs.slice(0,3).map(v=>v?1:0):[0,0,0];while(H.cs.length<3)H.cs.push(0)}catch(e){}
 function heistSave(){try{MP.lastSent=''}catch(e){}try{const q=crewMember()&&CR.saved?CR.saved:H;localStorage.gtaHeist=JSON.stringify({job:q.job,van:q.van,cs:q.cs,drill:q.drill,dhot:H.dhot?1:0,hv:H.hv,last:H.last})}catch(e){}try{cloudSoon()}catch(e){}}
-const DRILL=250,VH={door:[-252.6,-141.4],op:[-253.5,-138.9],n:[-.348,.939]},DROP={x:1491,z:178,n:'the Zoar Baptist Church lot'};
+const DRILL=250,VH={door:[-253.51,-141.74],op:[-254.41,-139.24],n:[-.348,.939]},DROP={x:1491,z:178,n:'the Zoar Baptist Church lot'};
 const VAN_SPOT={x:-1185.8,z:-647.7,h:-.23};
 const CASE=[[-236.5,-142.5,'the camera over the side door'],[-273,-161.5,'the night guard through the office window'],[-257,-175,'the back door and its alarm box']];
 const COOL=15*60e3;let WP=null;const VAN={o:null};
 P.vhall={n:'Coal Grove Village Hall',k:'vhall',hi:''};
 const night=()=>S.t>=22||S.t<5,dusk=()=>S.t>=20||S.t<5;
 const prepsDone=()=>H.van&&H.cs.every(Boolean)&&H.drill;
-function heistInit(){homesInit();ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
+function vhDoor(){const wx=-253.38,wz=-142.08,nx=-.348,nz=.938,r=Math.atan2(nx,nz),y=ground(wx+nx*1.2,wz+nz*1.2),f=tf(wx+nx*.07,y,wz+nz*.07,r),q=new G();q.box(f,0,-.7,.5,3.3,.82,1.1,'#a19e97');q.box(f,0,-.05,0,2.95,3.35,.14,'#ece8de');q.box(f,0,3.3,.02,3.2,.18,.2,'#d9d4c6');for(const sx of[-1,1]){q.box(f,sx*.54,.04,.06,1.02,2.55,.1,'#5b3a24');q.box(f,sx*.54,1.3,.12,.62,1.0,.02,'#a9cbe0');q.box(f,sx*.54,.35,.12,.62,.6,.02,'#4a2f1d');q.box(f,sx*.1,1.05,.14,.05,.32,.05,'#d4bd72')}q.box(f,0,2.62,.08,2.2,.12,.12,'#4a2f1d');q.box(f,0,2.74,.08,2.1,.5,.06,'#a9cbe0');q.box(f,1.25,2.3,.14,.24,.32,.2,'#f5e7a3');q.box(f,-1.25,2.3,.14,.24,.32,.2,'#f5e7a3');world.add(q.mesh(mat));const sp=f(0,3.95,.14);sign(world,'VILLAGE HALL',sp[0],sp[1],sp[2],r,3.4,.55,{bg:'#1e2a4a',fg:'#f4f1e8'})}
+function heistInit(){homesInit();try{vhDoor()}catch(e){console.warn('vh door',e)}ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
  const bm=new T.Mesh(new T.CylinderGeometry(1.4,1.4,70,16,1,true),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false}));bm.visible=false;world.add(bm);VAN.beam=bm;
  if(H.job)vanSpawn()}
 function vanSpawn(at){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;if(at){[x,z,h]=at}else{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}

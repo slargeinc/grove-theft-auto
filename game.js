@@ -1442,7 +1442,7 @@ P.vhall={n:'Coal Grove Village Hall',k:'vhall',hi:''};P.pd={n:'Coal Grove Police
 const night=()=>S.t>=22||S.t<5,dusk=()=>S.t>=20||S.t<5;
 const prepsDone=()=>H.van&&H.cs.every(Boolean)&&H.drill;
 function vhDoor(){const wx=-253.38,wz=-142.08,nx=-.348,nz=.938,r=Math.atan2(nx,nz),y=ground(wx+nx*1.2,wz+nz*1.2),f=tf(wx+nx*.07,y,wz+nz*.07,r),q=new G();q.box(f,0,-.7,.5,3.3,.82,1.1,'#a19e97');q.box(f,0,-.05,0,2.95,3.35,.14,'#ece8de');q.box(f,0,3.3,.02,3.2,.18,.2,'#d9d4c6');for(const sx of[-1,1]){q.box(f,sx*.54,.04,.06,1.02,2.55,.1,'#5b3a24');q.box(f,sx*.54,1.3,.12,.62,1.0,.02,'#a9cbe0');q.box(f,sx*.54,.35,.12,.62,.6,.02,'#4a2f1d');q.box(f,sx*.1,1.05,.14,.05,.32,.05,'#d4bd72')}q.box(f,0,2.62,.08,2.2,.12,.12,'#4a2f1d');q.box(f,0,2.74,.08,2.1,.5,.06,'#a9cbe0');q.box(f,1.25,2.3,.14,.24,.32,.2,'#f5e7a3');q.box(f,-1.25,2.3,.14,.24,.32,.2,'#f5e7a3');world.add(q.mesh(mat));const sp=f(0,3.95,.14);sign(world,'VILLAGE HALL',sp[0],sp[1],sp[2],r,3.4,.55,{bg:'#1e2a4a',fg:'#f4f1e8'})}
-function heistInit(){homesInit();try{vhDoor()}catch(e){console.warn('vh door',e)}try{pdBuild()}catch(e){console.warn('pd',e)}try{lkBuild()}catch(e){console.warn('lockup',e)}try{cornBuild()}catch(e){console.warn('corner',e)}ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
+function heistInit(){homesInit();try{vhDoor()}catch(e){console.warn('vh door',e)}try{pdBuild()}catch(e){console.warn('pd',e)}try{lkBuild()}catch(e){console.warn('lockup',e)}try{hoopsBuild()}catch(e){console.warn('hoops',e)}try{cornBuild()}catch(e){console.warn('corner',e)}ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
  const bm=new T.Mesh(new T.CylinderGeometry(1.4,1.4,70,16,1,true),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false}));bm.visible=false;world.add(bm);VAN.beam=bm;
  if(H.job)vanSpawn()}
 function vanSpawn(at){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;if(at){[x,z,h]=at}else{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}
@@ -2620,6 +2620,17 @@ function ratRealist(show,B,bye){const done=(pay,html)=>{S.money+=pay;REAL.m=6;RE
  if(RAT.st=='carry')return done(1500,`<h2>The Realist</h2><p>He looks at Ty for a long time. Ty won’t look back at him.</p><p>“Ty. After everything.” He shakes his head. “Leave him with me. You did good. Real good.”</p><p>“Here’s ${money(1500)}. Loyalty pays around here.”</p>`);
  if(RAT.out=='scare')return done(800,`<h2>The Realist</h2><p>“You let him walk?” He laughs, but not like it’s funny. “That’s soft. Real soft.”</p><p>“He’s gone, though, so I’ll take it. Here’s ${money(800)}. Next time, you bring ’em to me.”</p>`);
  bye('“Ty. Stay on him and don’t let him see you. I need to know who he’s talking to.”')}
+// basketball hoops on the courts by the high school: rim over each circle, pole behind the baseline, facing the court
+const HOOPS=[[184.4,.6,183.7,-15.3],[195.3,1.2,195.1,-15.6]];
+function hoopsBuild(){const rimM=new T.MeshLambertMaterial({color:0xe2571f}),netM=new T.LineBasicMaterial({color:0xf2f2f2});
+ for(const[ax,az,bx,bz]of HOOPS)for(const[hx,hz,ox,oz]of[[ax,az,bx,bz],[bx,bz,ax,az]]){const dx=ox-hx,dz=oz-hz,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,r=Math.atan2(ux,uz),y=ground(hx,hz);
+  const q=new G(),f=tf(hx,y,hz,r);q.box(f,0,0,-1.55,.16,3.2,.16,'#5b6066');q.box(f,0,3.05,-1.1,.12,.12,.95,'#5b6066');q.box(f,0,-.3,-1.55,.5,.3,.5,'#9a9a96');
+  q.box(f,0,2.9,-.62,1.8,1.05,.05,'#f4f4f2');for(const[x,yy,w,h]of[[0,3.12,.6,.04],[0,3.56,.6,.04],[-.29,3.12,.04,.48],[.29,3.12,.04,.48]])q.box(f,x,yy,-.59,w,h,.02,'#c8202a');for(const[x,yy,w,h]of[[0,2.9,1.8,.05],[0,3.9,1.8,.05],[-.88,2.9,.05,1.05],[.88,2.9,.05,1.05]])q.box(f,x,yy,-.585,w,h,.02,'#2a2a2a');
+  q.box(f,0,3.02,-.46,.18,.04,.3,'#e2571f');world.add(q.mesh(mat));
+  const rim=new T.Mesh(new T.TorusGeometry(.23,.018,6,20),rimM);rim.rotation.x=-PI/2;const rp=f(0,3.05,-.08);rim.position.set(rp[0],rp[1],rp[2]);world.add(rim);
+  const pts=[];for(let k=0;k<10;k++){const a=k/10*PI*2,a2=a+PI/10;const top=f(Math.sin(a)*.23,3.05,-.08+Math.cos(a)*.23),bot=f(Math.sin(a2)*.15,2.62,-.08+Math.cos(a2)*.15);pts.push(new T.Vector3(...top),new T.Vector3(...bot))}
+  world.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),netM));
+  const pp=f(0,0,-1.55);addOBB(pp[0],pp[2],r,.12,.12,y-1,y+3.3)}}
 // ---- McGuire jobs 4 and 5: "Evidence Locker" (the police station on Hamilton Street) and "Hold the Corner" (Lane & Memorial)
 // REAL.m 6 = job 3 done (cooldown), 7 = evidence locker active, 8 = done (cooldown), 9 = hold the corner active, 10 = done
 // S.evid = carrying McGuire's bag from the evidence locker (S.evc = nobody saw you), S.cornWon = held the corner, waiting on pay

@@ -1806,15 +1806,14 @@ function bnwMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new T.G
  const fz=y=>NZ+.006+(y-SILL)/(BL-SILL)*(NT-NZ);// z on the nose face at height y
  // wide black horizontal grille band with slats, quad round headlights set into it
  {const y0=.47,y1=.69;q.quad([hw-.07,y0,fz(y0)+.004],[-hw+.07,y0,fz(y0)+.004],[-hw+.07,y1,fz(y1)+.004],[hw-.07,y1,fz(y1)+.004],dark);
-  for(let k=0;k<4;k++){const y=y0+.035+k*.05;q.box(f,0,y,fz(y)+.012,.62,.012,.02,'#2e3135')}
-  q.box(f,0,y1-.004,fz(y1)+.01,w-.16,.012,.02,chrome);q.box(f,0,y0-.006,fz(y0)+.01,w-.16,.012,.02,'#2e3135')}
- const lampG=new T.CylinderGeometry(.085,.085,.04,20),lampM=new T.MeshBasicMaterial({color:0xf6f9ff}),ringG=new T.TorusGeometry(.092,.014,6,20),ringM=new T.MeshLambertMaterial({color:0xcfd3d7});
- for(const s of[-1,1])for(const xo of[.62,.43]){const y=.58,x=s*xo*hw/.88*.88,z=fz(y)+.02;const L=new T.Mesh(lampG,lampM);L.rotation.x=PI/2-.12;L.position.set(x,y,z);o.add(L);const Rg=new T.Mesh(ringG,ringM);Rg.rotation.x=-.12;Rg.position.set(x,y,z+.02);o.add(Rg)}
+    }
+ const lampG=new T.CylinderGeometry(.085,.085,.04,8),lampM=new T.MeshBasicMaterial({color:0xf6f9ff}),ringG=new T.TorusGeometry(.092,.014,6,20),ringM=new T.MeshLambertMaterial({color:0xcfd3d7});
+ for(const s of[-1,1])for(const xo of[.62,.43]){const y=.58,x=s*xo*hw/.88*.88,z=fz(y)+.02;const L=new T.Mesh(lampG,lampM);L.rotation.x=PI/2-.12;L.position.set(x,y,z);o.add(L);}
  // front bumper: chunky black with a thin bright insert, amber indicators, chin spoiler
- q.box(f,0,.3,Z1+.02,w-.04,.15,.16,rub);q.box(f,0,.37,Z1+.1,w-.12,.022,.012,chrome);for(const s of[-1,1]){q.box(f,s*(hw-.04),.3,Z1-.12,.06,.15,.36,rub);Hl.box(f,s*(hw-.26),.32,Z1+.105,.2,.06,.012,'#ff9a1f')}
- q.box(f,0,.2,Z1+.03,w-.2,.08,.12,dark);q.box(f,0,.24,Z1+.08,.5,.05,.03,'#2a2c30');
+ q.box(f,0,.3,Z1+.02,w-.04,.15,.16,rub);for(const s of[-1,1]){q.box(f,s*(hw-.04),.3,Z1-.12,.06,.15,.36,rub);Hl.box(f,s*(hw-.26),.32,Z1+.105,.2,.06,.012,'#ff9a1f')}
+ q.box(f,0,.2,Z1+.03,w-.2,.08,.12,dark);
  // hood: power-dome creases and a cowl strip ahead of the windshield
- for(const s of[-1,1])q.box(f,s*.36,BL-.01,1.2,.012,.014,1.5,crease);q.box(f,0,BL-.005,.93,w-.26,.02,.06,dark);
+ 
  // greenhouse: upright windshield, flat roof, short rear window over a long flat trunk
  const WB=[.92,BL],WT=[.36,1.3],RT=[-.62,1.3],RB=[-1.12,BL+.02],xb=hw-.1,xt=hw-.2;
  const P=(s,zz,yy,x)=>[s*x,yy,zz];
@@ -1824,32 +1823,26 @@ function bnwMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new T.G
  for(const s of[-1,1]){const a=P(s,WB[0],WB[1],xb),b=P(s,WT[0],WT[1],xt),cc=P(s,RT[0],RT[1],xt),d=P(s,RB[0],RB[1],xb),m1=P(s,-.12,BL,xb),m2=P(s,-.12,1.3,xt);
   const side=s>0?[a,b,m2,m1]:[m1,m2,b,a],side2=s>0?[m1,m2,cc,d]:[d,cc,m2,m1];W.quad(...side,glass);W.quad(...side2,glass);
   // black window surround (shadow-line trim), slim pillars, B-pillar, rain gutter
-  q.box(f,s*(xb+.005),BL-.005,-.1,.02,.03,2.06,dark);q.box(f,s*(xt+.01),1.285,-.13,.03,.025,1,dark);
+  q.box(f,s*(xb+.005),BL-.005,-.1,.02,.03,2.06,dark);
   {const g=new G(),A=a,B=b;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,mz=(A[2]+B[2])/2,len=Math.hypot(B[1]-A[1],B[2]-A[2]),ang=Math.atan2(B[2]-A[2],B[1]-A[1]);g.box(tf(0,0,0,0),0,-len/2,0,.06,len,.06,dark);const m=g.mesh(mat);m.position.set(mx,my,mz);m.rotation.x=ang;o.add(m)}
   {const g=new G(),A=d,B=cc;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,mz=(A[2]+B[2])/2,len=Math.hypot(B[1]-A[1],B[2]-A[2]),ang=Math.atan2(B[2]-A[2],B[1]-A[1]);g.box(tf(0,0,0,0),0,-len/2,0,.09,len,.07,c);const m=g.mesh(mat);m.position.set(mx,my,mz);m.rotation.x=ang;o.add(m)}
   q.box(f,s*(xb-.035),BL,-.12,.06,.54,.07,dark);
   // body-side detailing: beltline crease highlight, door shut lines, rubbing strip, handle, lock, mirror, side marker
-  q.box(f,s*(hw+.004),BL-.065,0,.012,.012,l-.5,lit);q.box(f,s*(hw+.006),.47,0,.012,.01,l-.5,crease);
-  q.box(f,s*(hw+.012),.52,.05,.02,.05,l-.75,rub);q.box(f,s*(hw+.02),.535,.05,.006,.01,l-.8,'#6b6f74');
-  for(const z of[.86,-.36])q.box(f,s*(hw+.004),.3,z,.012,.44,.012,dark);q.box(f,s*(hw+.004),.3,-1.25,.012,.42,.012,dark);
-  q.box(f,s*(hw+.012),.65,-.24,.02,.03,.16,dark);q.box(f,s*(hw+.014),.655,-.38,.016,.016,.016,chrome);
-  q.box(f,s*(hw+.075),.82,.74,.11,.09,.15,dark);q.box(f,s*(hw+.02),.8,.76,.07,.03,.05,dark);q.box(f,s*(hw+.13),.835,.67,.006,.065,.11,'#9fb0bc');
-  Hl.box(f,s*(hw+.008),.6,Z1-.38,.012,.035,.09,'#ff9a1f');
-  // fuel door on the right rear quarter
-  if(s>0)q.box(f,s*(hw+.004),.6,-1.55,.008,.13,.13,crease)}
+    q.box(f,s*(hw+.012),.52,.05,.02,.05,l-.75,rub);
+      q.box(f,s*(hw+.075),.82,.74,.11,.09,.15,dark);q.box(f,s*(hw+.02),.8,.76,.07,.03,.05,dark);
+    // fuel door on the right rear quarter
+}
  // flat trunk lid with shut line and a small lip spoiler on the trailing edge
- q.box(f,0,BL+.002,-1.18,w-.2,.012,.012,dark);for(const s of[-1,1])q.box(f,s*(hw-.1),BL+.002,-1.66,.012,.012,.96,dark);
- q.box(f,0,BL+.01,Z0+.07,w-.2,.05,.14,c);q.box(f,0,BL+.055,Z0+.03,w-.22,.025,.12,c);
+  q.box(f,0,BL+.01,Z0+.07,w-.2,.05,.14,c);q.box(f,0,BL+.055,Z0+.03,w-.22,.025,.12,c);
  // rear: full-width ribbed tail-lamp bands (red / amber / reverse), black centre panel, plate recess, bumper, twin exhaust
  {const y0=.5,y1=.7,zz=Z0-.01;q.box(f,0,y0,zz,w-.12,y1-y0,.02,dark);
-  for(const s of[-1,1]){Hl.box(f,s*(hw-.24),y0+.11,zz-.012,.34,.09,.012,'#d01818');Hl.box(f,s*(hw-.24),y0+.03,zz-.012,.34,.06,.012,'#ff8a14');Hl.box(f,s*(hw-.5),y0+.03,zz-.012,.12,.06,.012,'#f2f2ee');
-   for(let k=0;k<3;k++)q.box(f,s*(hw-.24),y0+.06+k*.045,zz-.02,.34,.006,.006,'#2a1010')}
-  q.box(f,0,y0+.02,zz-.012,.42,.15,.012,'#1e2024');q.box(f,0,y0+.04,zz-.02,.32,.1,.008,'#e9e7df');q.box(f,0,y0+.135,zz-.024,.3,.008,.004,chrome)}
- q.box(f,0,.29,Z0-.03,w-.04,.15,.16,rub);q.box(f,0,.36,Z0-.112,w-.12,.022,.012,chrome);for(const s of[-1,1])q.box(f,s*(hw-.04),.29,Z0+.14,.06,.15,.36,rub);
+  for(const s of[-1,1]){Hl.box(f,s*(hw-.24),y0+.11,zz-.012,.34,.09,.012,'#d01818');Hl.box(f,s*(hw-.24),y0+.03,zz-.012,.34,.06,.012,'#ff8a14');Hl.box(f,s*(hw-.5),y0+.03,zz-.012,.12,.06,.012,'#f2f2ee');}
+  q.box(f,0,y0+.02,zz-.012,.42,.15,.012,'#1e2024');q.box(f,0,y0+.04,zz-.02,.32,.1,.008,'#e9e7df');}
+ q.box(f,0,.29,Z0-.03,w-.04,.15,.16,rub);for(const s of[-1,1])q.box(f,s*(hw-.04),.29,Z0+.14,.06,.15,.36,rub);
  for(const x of[-.5,-.37]){const g=new G();g.box(tf(0,0,0,0),0,-.035,0,.075,.075,.22,'#9a9fa4');g.box(tf(0,0,0,0),0,-.022,-.11,.05,.05,.01,'#0c0c0c');const m=g.mesh(mat);m.position.set(x,.215,Z0+.02);o.add(m)}
  q.box(f,0,.16,0,w-.16,.08,l-.4,dark);
  // flared wheel arches: dark wheel opening painted onto the side, with a raised flare lip standing proud of the body around it
- const WB2=1.3,R0=.385,WY=.33;for(const s of[-1,1])for(const z of[-WB2,WB2]){const xw=s*(hw+.004),N=12;
+ const WB2=1.3,R0=.385,WY=.33;for(const s of[-1,1])for(const z of[-WB2,WB2]){const xw=s*(hw+.004),N=6;
   for(let k=0;k<N;k++){const a0=PI*k/N,a1=PI*(k+1)/N;q.tri([xw,WY,z],[xw,WY+Math.sin(a0)*R0,z+Math.cos(a0)*R0],[xw,WY+Math.sin(a1)*R0,z+Math.cos(a1)*R0],'#0b0b0c')}
   q.quad([xw,SILL-.02,z-R0],[xw,SILL-.02,z+R0],[xw,WY,z+R0],[xw,WY,z-R0],'#0b0b0c');
   const xi=s*(hw-.01),xo=s*(hw+.038),r1=R0,r2=R0+.06;
@@ -1859,18 +1852,9 @@ function bnwMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new T.G
    q.quad(pt(xi,r1,c0,s0),pt(xo,r1,c0,s0),pt(xo,r1,c1,s1),pt(xi,r1,c1,s1),'#0b0b0c')}// inner lip
   // flare skirts down to the sill at both ends
   for(const e of[-1,1])q.box(f,s*(hw+.014),SILL-.02,z+e*(R0+.03),.05,WY-SILL+.02,.06,c)}
- // mesh-style alloys: polished lip, silver cross-lattice face, centre cap, brake disc behind; tyres with sidewall
- const tyG=new T.CylinderGeometry(.33,.33,.22,22),tyM=new T.MeshLambertMaterial({color:0x151515}),swG=new T.TorusGeometry(.27,.035,6,22),lipG=new T.TorusGeometry(.215,.022,6,22),lipM=new T.MeshLambertMaterial({color:0xe2e5e8}),
-  faceG=new T.CylinderGeometry(.205,.205,.02,22),faceM=new T.MeshLambertMaterial({color:0x50555b}),capG=new T.CylinderGeometry(.045,.05,.03,12),diskG=new T.CylinderGeometry(.16,.16,.02,16),diskM=new T.MeshLambertMaterial({color:0x7a7d80});
- const lat=new G();{const r=.2,n=5;for(let i=-n;i<=n;i++){const u=i/n*r*.92,h=2*Math.sqrt(Math.max(0,r*r-u*u))*.94;if(h<.03)continue;lat.box(tf(0,0,0,0),0,u-.007,-h/2+h/2,.012,.014,h,'#c9ced3');lat.box(tf(0,0,0,0),0,-h/2,u,.012,h,.014,'#c9ced3')}}
- const latGeo=lat.mesh(mat).geometry;
- for(const s of[-1,1])for(const z of[-WB2,WB2]){const wg=new T.Group();wg.position.set(s*(hw-.09),.33,z);
-  const ty=new T.Mesh(tyG,tyM);ty.rotation.z=PI/2;ty.castShadow=true;wg.add(ty);const sw=new T.Mesh(swG,tyM);sw.rotation.y=PI/2;sw.position.x=s*.105;wg.add(sw);
-  const dk=new T.Mesh(diskG,diskM);dk.rotation.z=PI/2;dk.position.x=s*.07;wg.add(dk);
-  const fc=new T.Mesh(faceG,faceM);fc.rotation.z=PI/2;fc.position.x=s*.1;wg.add(fc);
-  const lt=new T.Mesh(latGeo,mat);lt.position.x=s*.112;lt.rotation.x=PI/4;wg.add(lt);
-  const lp=new T.Mesh(lipG,lipM);lp.rotation.y=PI/2;lp.position.x=s*.118;wg.add(lp);
-  const cp=new T.Mesh(capG,lipM);cp.rotation.z=PI/2;cp.position.x=s*.125;wg.add(cp);o.add(wg)}
+ // wheels in the game's blocky style: stacked-box tyres, square silver face with a simple cross-hatch, centre cap
+ for(const x of[-1,1])for(const z of[-WB2,WB2]){const cx=x*(hw-.09);q.box(f,cx,.01,z,.24,.64,.5,'#141414');q.box(f,cx,.08,z,.24,.5,.64,'#141414');
+  const rx=cx+x*.125;q.box(f,rx,.17,z,.02,.32,.32,'#c9ced3');for(const d of[-.07,.07]){q.box(f,rx+x*.012,.17,z+d,.012,.32,.03,'#7c8288');q.box(f,rx+x*.012,.33+d-.015,z,.012,.03,.32,'#7c8288')}q.box(f,rx+x*.02,.29,z,.014,.08,.08,'#e2e5e8')}
  o.flamePos=[[-.5,.215,Z0-.1],[-.37,.215,Z0-.1]];o.add(q.mesh(mat),W.mesh(mat,0),Hl.mesh(new T.MeshBasicMaterial({vertexColors:true}),0));return o}
 //BNW_END
 // ---- Gorche 611: an original Grove supercar with a smooth, rounded bubble roof. Built from lofted curves rather than boxes.

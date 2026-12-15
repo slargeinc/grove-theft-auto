@@ -2855,7 +2855,7 @@ function pdEnter(){S.place='pd';S.mode='in';room.clear();const w=18,d=14,Hh=3.1,
  q.box(f,-6.2,0,-6.55,1.4,2,.7,'#4c545c');q.box(f,-6.2,.1,-6.18,1.25,1.8,.04,'#5d6770');q.box(f,-5.7,1,-6.15,.06,.3,.06,'#c9c9c9');ob(-6.2,-6.55,.72,.38);
  // hallway lockers
  for(let i=0;i<6;i++){q.box(f,-8.3+i*.62,0,6.62,.58,1.9,.5,'#3f5b7a');ob(-8.3+i*.62,6.62,.31,.27)}
- room.add(q.mesh(mat,0,0));{const p=f(-6.2,1.85,-6.17);sign(room,'EVIDENCE',p[0],p[1],p[2],0,1.1,.22,{bg:'#f2c400',fg:'#111'})}
+ room.add(q.mesh(mat,0,0));{const p=f(-6.2,1.74,-6.1);sign(room,'EVIDENCE',p[0],p[1],p[2],0,1.1,.22,{bg:'#f2c400',fg:'#111'})}
  room.add(new T.HemisphereLight(0x8090b0,0x303038,.95));for(const[x,z]of[[0,5],[-6,5],[6,5],[-6,0],[2,0],[3,-5],[-6,-5]]){const p=new T.PointLight(0xd8e4ff,6,9,1.4);p.position.set(x,Hh-.3,z);room.add(p)}
  // camera in the lobby corner, sweeping the front hall
  const cone=new T.Mesh(new T.ConeGeometry(2.4,7.5,20,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));cone.geometry.translate(0,-3.75,0);cone.geometry.rotateX(-PI/2);const camG=new T.Group();camG.position.set(8.7,2.7,-6.7);camG.add(cone);room.add(camG);

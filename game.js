@@ -116,7 +116,7 @@ function build(){
 }
 const WALL=['#e9e6dd','#dcd6c4','#cfd6d8','#b9c4b4','#a54f3d','#8f4637','#e7dcb8','#9fb0bd','#f0eeea','#c7b79c','#7c8b78','#b0604a'],ROOF=['#4a4744','#5b4a41','#3d4247','#6b5a4c','#74423a','#505a52'];
 let targets=[];
-function houses(){const W=[];chunked(get=>{for(const[x,z,r,w,d,s,ym,name]of D.houses){const q=get(x,z),y=tri(x,z)+.35,f=tf(x,y,z,r),wc=WALL[s%12],rc=ROOF[s%6],two=s%10<3,h=two?5.4:2.9,br=wc=='#a54f3d'||wc=='#8f4637';
+function houses(){const W=[],HR=new Map();chunked(get=>{for(const[x,z,r,w,d,s,ym,name]of D.houses){const q=get(x,z),y=tri(x,z)+.35,f=tf(x,y,z,r),wc=WALL[s%12],rc=ROOF[s%6],two=s%10<3,h=two?5.4:2.9,br=wc=='#a54f3d'||wc=='#8f4637';
   q.box(f,0,-3.5,0,w+.1,3.55,d+.1,'#8d8a83');q.box(f,0,0,0,w,h,d,wc);
   const rh=d*(.26+(s%7)*.03),e=.45;if(s%3){ // ridge parallel to street
    q.quad(f(-w/2-e,h-.1,d/2+e),f(w/2+e,h-.1,d/2+e),f(w/2+e,h+rh,0),f(-w/2-e,h+rh,0),rc);q.quad(f(w/2+e,h-.1,-d/2-e),f(-w/2-e,h-.1,-d/2-e),f(-w/2-e,h+rh,0),f(w/2+e,h+rh,0),rc);for(const i of[-1,1])q.tri(f(i*w/2,h,d/2),f(i*w/2,h,-d/2),f(i*w/2,h+rh*.95,0),wc)
@@ -129,9 +129,11 @@ function houses(){const W=[];chunked(get=>{for(const[x,z,r,w,d,s,ym,name]of D.ho
   if(s%3==1)q.box(f,w/2+1.8,-.3,d/2+1,2.8,.33,8,'#a8a49a');
   for(const fl of two?[0,2.6]:[0])for(const i of[-.32,.32]){const X=i*w;if(Math.abs(X-dx)>1.1||fl){W.push([x,z,f,X,fl+.95,d/2+.04,1.1,1.25,.06]);q.box(f,X,fl+.85,d/2+.01,1.35,1.5,.05,tw)}W.push([x,z,f,X,fl+.95,-d/2-.04,1.1,1.25,.06])}
   for(const i of[-1,1])W.push([x,z,f,i*(w/2+.04),.95,0,.06,1.25,1.2]);
-  addOBB(x,z,r,w/2,d/2,ym-4,ym+12);
+  addOBB(x,z,r,w/2,d/2,ym-4,y+h-.25);{const o={x,z,c:Math.cos(r),s:Math.sin(r),hw:w/2+e,hd:d/2+e,y0:y+h-.1,ridge:!!(s%3),rise:(s%3?rh:w*.34)+.1};const R0=Math.hypot(w,d)/2+1;for(let i=Math.floor((x-R0)/24);i<=Math.floor((x+R0)/24);i++)for(let j=Math.floor((z-R0)/24);j<=Math.floor((z+R0)/24);j++){const k=i*4096+j;HR.has(k)?HR.get(k).push(o):HR.set(k,[o])}}
   const[tx,,tz]=f(dx,0,d/2+3);if(name&&x>-950&&x<950&&z>-700&&z<1300&&Math.hypot(x,z)>60)targets.push([tx,tz,name])}},mat,1);
- chunked(get=>{let i=0;for(const[x,z,f,...b]of W)get(x,z).box(f,...b,(i++*7)%10<6?'#5c6f7c':'#3a4650')},winMat,0)}
+ chunked(get=>{let i=0;for(const[x,z,f,...b]of W)get(x,z).box(f,...b,(i++*7)%10<6?'#5c6f7c':'#3a4650')},winMat,0);
+ // roof surfaces: sloped like the roof, so a car that clears the walls lands on it and can drive off the edge
+ (window.WALKS=window.WALKS||[]).push((px,pz)=>{const l=HR.get(Math.floor(px/24)*4096+Math.floor(pz/24));if(!l)return -1e9;let best=-1e9;for(const o of l){const dx=px-o.x,dz=pz-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;if(Math.abs(lx)>o.hw||Math.abs(lz)>o.hd)continue;const t=o.ridge?1-Math.abs(lz)/o.hd:1-Math.abs(lx)/o.hw,hgt=o.y0+o.rise*t;if(hgt>best)best=hgt}return best})}
 function buildings(){const WG=new G(),Q=new G();
  const style={school:'#9a5040',retail:'#c9bfae',apartments:'#b79d82',stadium:'#b9b3a6',grandstand:'#9aa0a3'};
  for(const b of D.b){if(b.n=='Monitor Elementary School'){MONB=b;continue}const p=b.p,n=p.length/2,y0=b.y-1.2,yt=(b.k=='roof'?b.y:b.y2)+b.h;b.fy=b.y2+.12;

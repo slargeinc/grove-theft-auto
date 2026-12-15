@@ -3033,7 +3033,8 @@ function lkOffer(){if(!S.lockup||S.mode!='walk')return null;const s=lkSpot(S.loc
  if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return['Go into your lockup',lkEnter]}
 // ---- production and raids
 function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&!(typeof H!='undefined'&&H.job)&&!S.hLoot&&S.place!='vhall'&&(lkRun().length>0||(S.lkCash||0)>=150)}catch(e){return false}}
-function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}let d=LK.lt==null?0:S.t-LK.lt;if(d<0)d+=24;if(d>14)d=0;LK.lt=S.t;
+function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// production runs on time actually played (1 game hour per real minute, the clock's normal speed), so sleeping or waiting to skip the clock doesn't speed up batches
+ let d=Math.min(Math.max(0,dt),.5)/60;LK.lt=S.t;
  if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;
   for(const b of S.lkB){if(!(b.l>0))continue;const use=Math.min(d,b.l);S.lkCash=(S.lkCash||0)+use*b.r;b.l-=use;if(b.l<=0){b.l=0;lkShow();toast(`Your ${LKT[b.t].n.toLowerCase()} batch at ${lkSpot(S.lockup).n} is finished. Collect the money and restock.`,4500);snd(660,.15)}}}
  if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.5)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}

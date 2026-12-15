@@ -315,10 +315,10 @@ const LINES=['“Hey! Haven’t seen you around.”','“You try the Freez-Ett y
 let action=null;
 function findAction(){if(S.mode=='ride')return['Get out',()=>rideOut()];if(S.mode=='train'){const a=[];if(trainLoot!=trainPass&&!S.heistCash)return['Break into the boxcar',crackBoxcar];return['Jump off',hopOff]}
  if(S.mode=='drive'&&!open){const w=washOffer();if(w)return w}if(S.mode=='drive'&&!open){const i=nearBoxcar(S.x,S.z,9);if(i!=null&&Math.abs(Math.abs(S.car.v)-TRAIN_V)<6)return['Jump onto the train',()=>hopOn(i)]}
- if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='home2')return home2Action();if(S.place=='wades'){const wa=wadesAction();if(wa)return wa}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
+ if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='home2')return home2Action();if(S.place=='wades'){const wa=wadesAction();if(wa)return wa}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place=='pd'){const pa=pdAction();if(pa)return pa}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
  if(S.mode=='drive'){if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<14&&Math.abs(S.car.v)<3)return['Get out to deliver',exitCar];if(Math.abs(S.car.v)<2.5){for(const p of pumps)if(Math.hypot(S.x-p.x,S.z-p.z)<15&&S.x>-1000)return['Pump gas',fill];for(const e of ents)if(['wendys','freez','lj'].includes(e.id)&&Math.hypot(S.x-e.tx,S.z-e.tz)<(e.id=='freez'?6.5:11))return['Drive-thru',()=>orderUI(e.id)];}return null}
  if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<4.5)return['Deliver pizza',()=>{const tip=S.job.left>0?3+S.job.left*.06:0,pay=6+S.job.d*.006+tip;S.money+=pay;S.done++;S.job=null;beacon.visible=false;save();snd(990,.2);toast(S.done%3?`Delivered! You made ${money(pay)}${tip?'':', but it was cold. No tip.'}`:`Delivery number ${S.done}. You made ${money(pay)}.`);hud()}];
- {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
+ {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const po=pdOffer();if(po)return po}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
  for(const c of traffic)if(c.m.visible&&Math.hypot(c.x-S.x,c.z-S.z)<4.4)return[`Take this ${KINDS[c.k].n}`,()=>steal(c)];
  for(const c of cars)if(c.forSale&&Math.hypot(c.x-S.x,c.z-S.z)<3.6)return[`Buy ${KINDS[c.k].n} ($${c.price.toLocaleString()})`,()=>buyUI(c)];
  let b=null,bd=3.6;for(const c of cars){if(c.forSale)continue;const d=Math.hypot(c.x-S.x,c.z-S.z)-(c.k=='bus'?2.5:0);if(d<bd){bd=d;b=c}}if(b&&b.wreck)return[`Wrecked ${KINDS[b.k].n}`,()=>toast(b.mine?'It\u2019s wrecked. Open My cars to get a fresh one.':'It\u2019s wrecked. Find another ride.',2800)];if(b)return[`Drive ${KINDS[b.k].n}`,()=>{S.mode='drive';S.car=b;S.yaw=0;S.pitch=0;b.v=0;hud()}];
@@ -380,7 +380,7 @@ function spawnCop(){let best=null;for(let t=0;t<40;t++){const a=Math.random()*PI
 function roadblock(){const c=S.car;if(!c||Math.abs(c.v)<8)return;const s1=Math.sin(c.h),c1=Math.cos(c.h),X=c.x+s1*140,Z=c.z+c1*140,n=nearRoad(X,Z);if(!n||n[1]>3)return;const[ax,az,bx,bz,w]=n[0],[,u]=segD(X,Z,ax,az,bx,bz),px=lerp(ax,bx,u),pz=lerp(az,bz,u),rh=Math.atan2(bx-ax,bz-az)+PI/2,nx=Math.sin(rh),nz=Math.cos(rh);
  for(const o of[-1.6,1.6]){const m=copMesh();world.add(m);const r={k:'sedan',m,x:px+nx*o*1.4,z:pz+nz*o*1.4,y:0,h:rh+(o>0?.25:-.25),v:0,cop:1,block:1,life:40};r.y=ground(r.x,r.z);cops.push(r);place(r)}toast('Roadblock ahead!',2200)}
 function clearCops(){S.search=0;S.lsT=0;S.spotted=0;S.respT=0;S.seen=false;S.seeT=0;for(const c of cops)world.remove(c.m);cops.length=0;S.wanted=0;S.evade=0;hud()}
-function arrest(){const onJob=S.hLoot>0&&H.job,hw=!!S.hw||onJob,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
+function arrest(){try{if(S.evid){S.evid=0;S.evc=0;realSave();setTimeout(()=>toast('The sheriff took McGuire’s bag. It’s going back in the evidence locker.',4000),2600)}cornFail('You got busted.')}catch(e){}const onJob=S.hLoot>0&&H.job,hw=!!S.hw||onJob,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
  S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;for(let i=0;i<3;i++)setTimeout(()=>snd(600,.2,'square',.05),i*260);
  $('heistb').innerHTML=`<h2>Busted</h2><p>${onJob?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. The money from the job is gone. Your setups are still done, so you only have to pull the break-in again: the van is back at your place and Jeremy slipped you another drill.':hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine. Anything you were carrying from the job is gone. Pick it back up from your planning board or talk to Jeremy.':`The Lawrence County Sheriff caught you and fined you ${money(fine)}.`}${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
 let siren=null,sg=null;function sirenOn(v){if(!AC)return;if(!siren){try{siren=AC.createOscillator();siren.type='square';const lp=AC.createBiquadFilter();lp.frequency.value=1800;sg=AC.createGain();sg.gain.value=0;siren.connect(lp).connect(sg).connect(AC.destination);siren.start()}catch(e){return}}sg.gain.value=v;siren.frequency.value=650+Math.sin(performance.now()*.006)*170}
@@ -800,7 +800,7 @@ function foeRemove(f){world.remove(f.m.o);room.remove(f.m.o);f.m.bt.dispose();co
 // fights hurt about 18% more, the same as having about 15% less health against gang members, the sheriff and other players
 const FIGHT_HURT=1.18;
 function playerHurt(n){S.stT=0;if(S.armor>0){const a=Math.min(S.armor,n);S.armor-=a;n-=a;gearSave();if(S.armor<=0)toast('Your body armor is shot.',1800)}S.hp=Math.max(0,S.hp-n);S.hpT=0;S.shake=Math.min(.35,(S.shake||0)+.22);HURT.style.transition='none';HURT.style.opacity=.75;requestAnimationFrame(()=>{HURT.style.transition='opacity .45s';HURT.style.opacity=0});snd(95,.22,'square',.16);snd(60,.3,'sine',.25);hud();if(S.hp<=0)knockedOut()}
-function knockedOut(){if(S.mode=='in'){for(const f of FOES.filter(f=>f.room))foeRemove(f);S.pendingWanted=0;S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.mode='walk'}const pk=pvpKOdrop(),lost=S.drugs,take=pk?0:Math.min(S.money,20+Math.floor(Math.random()*31));S.money-=take;S.hLoot=0;S.hot=0;try{if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;S.drugs=0;drugSave();save();S.hp=60;S.hpT=99;S.blockM=S.blockT=0;
+function knockedOut(){try{cornFail('You got knocked out.')}catch(e){}if(S.mode=='in'){for(const f of FOES.filter(f=>f.room))foeRemove(f);S.pendingWanted=0;S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.mode='walk'}const pk=pvpKOdrop(),lost=S.drugs,take=pk?0:Math.min(S.money,20+Math.floor(Math.random()*31));S.money-=take;S.hLoot=0;S.hot=0;try{if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;S.drugs=0;drugSave();save();S.hp=60;S.hpT=99;S.blockM=S.blockT=0;
  for(const f of FOES)if(f.st!='ko')f.st='home';S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;hud();
  $('heistb').innerHTML=`<h2>Knocked out</h2>${pk?`<p>${pk.by} knocked you out${lost?` and you dropped ${lost} package${lost>1?'s':''} where you fell`:''}. You came to on the bench outside the Village Hall.</p>`:`<p>You came to on the bench outside the Village Hall. Somebody went through your pockets: ${money(take)}${lost?` and ${lost} package${lost>1?'s':''}`:''} gone.</p>`}<div class="act"><button id="hgo" class="p">Get up</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false)}
 function foeKO(f,byCar){if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=0;f.m.bang.visible=false;f.m.bar.visible=false;f.m.arm.rotation.x=0;f.m.o.rotation.set(-PI/2,f.h,0);f.m.o.position.y=f.y+.15;snd(70,.35,'sine',.3);
@@ -831,7 +831,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
    else if(d<25)f.h+=Math.atan2(Math.sin(Math.atan2(dx,dz)-f.h),Math.cos(Math.atan2(dx,dz)-f.h))*Math.min(1,dt*2)}
   else if(f.st!='home'&&!R&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
   let mv=0,mx=0,mz=0;
-  if(f.st=='home'){const hx=f.post.x-f.x,hz=f.post.z-f.z,hd=Math.hypot(hx,hz);if(hd<.7){f.st='idle';f.hp=f.max;foeBar(f)}else{mv=2.6;mx=hx/hd;mz=hz/hd;f.h=Math.atan2(hx,hz)}}
+  if(f.st=='home'){const hx=f.post.x-f.x,hz=f.post.z-f.z,hd=Math.hypot(hx,hz);if(hd<.7){f.st='idle';f.hp=f.max;foeBar(f)}else{mv=f.rush?4.3:2.6;mx=hx/hd;mz=hz/hd;f.h=Math.atan2(hx,hz)}}
   else if(f.st!='idle'){fight=true;f.h=Math.atan2(dx,dz)}
   if(f.st=='chase'){if(d>1.55){mv=f.spd;mx=dx/d;mz=dz/d}else{f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}}
   else if(f.st=='wind'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(d>1.9){mv=f.spd*.6;mx=dx/d;mz=dz/d}
@@ -1013,7 +1013,7 @@ let rbDone=false;function rbTick(){if(!rbDone&&D&&D.roads&&typeof roadMat!='unde
 
 let US52=null;function us52Path(){if(US52)return US52;const ws=D.roads.filter(r=>r.t=='motorway');let cur=[470,1531];const out=[],used=new Set();for(let k=0;k<30;k++){const w=ws.find(r=>!used.has(r)&&Math.hypot(r.p[0]-cur[0],r.p[1]-cur[1])<3);if(!w)break;used.add(w);for(let i=out.length?2:0;i<w.p.length;i++)out.push(w.p[i]);cur=[w.p[w.p.length-2],w.p[w.p.length-1]]}US52=out;return out}
 
-const RMH=[[-384.8,58.2],[-727.5,334.4],[-689.9,311.7],[-263.2,-7.9],[-279.6,1.1],[-296.0,9.9],[-315.2,20.8],[-331.4,26.2],[30.1,409.6],[28.3,428.4],[33.5,448.9],[31.1,468.1],[29.3,486.7],[-612.9,184.8],[-631.1,198.6],[-646.3,210.9],[-640.6,245.8],[-659.6,224.6],[-652.0,260.8],[-674.4,235.9],[-703.7,263.0],[-718.4,272.0],[-711.4,313.2],[-733.1,288.4],[-539.8,140.9],[-314.9,65.3],[-299.5,54.9],[-280.6,47.6],[-468.7,102.9],[-483.8,110.6],[-367.7,95.4],[-349.6,82.9],[-195.4,-33.5],[-216.8,-29.0],[-233.8,-24.5],[-172.4,-35.8]]; // generated houses removed (marked on the sketch map)
+const RMH=[[316.7,-53.6],[335.3,-59.7],[-384.8,58.2],[-727.5,334.4],[-689.9,311.7],[-263.2,-7.9],[-279.6,1.1],[-296.0,9.9],[-315.2,20.8],[-331.4,26.2],[30.1,409.6],[28.3,428.4],[33.5,448.9],[31.1,468.1],[29.3,486.7],[-612.9,184.8],[-631.1,198.6],[-646.3,210.9],[-640.6,245.8],[-659.6,224.6],[-652.0,260.8],[-674.4,235.9],[-703.7,263.0],[-718.4,272.0],[-711.4,313.2],[-733.1,288.4],[-539.8,140.9],[-314.9,65.3],[-299.5,54.9],[-280.6,47.6],[-468.7,102.9],[-483.8,110.6],[-367.7,95.4],[-349.6,82.9],[-195.4,-33.5],[-216.8,-29.0],[-233.8,-24.5],[-172.4,-35.8]]; // generated houses removed (marked on the sketch map)
 // ---- The big house on High Street (replaces a generated house) ----
 const HOME={x:27.9,z:508.6,W:15,D:11,street:'High Street'};
 P.home={n:'The big house on High Street',k:'home',hi:''};
@@ -1438,11 +1438,11 @@ const DRILL=250,VH={door:[-253.51,-141.74],op:[-254.41,-139.24],n:[-.348,.939]},
 const VAN_SPOT={x:-1185.8,z:-647.7,h:-.23};
 const CASE=[[-236.5,-142.5,'the camera over the side door'],[-273,-161.5,'the night guard through the office window'],[-257,-175,'the back door and its alarm box']];
 const COOL=15*60e3;let WP=null;const VAN={o:null};
-P.vhall={n:'Coal Grove Village Hall',k:'vhall',hi:''};
+P.vhall={n:'Coal Grove Village Hall',k:'vhall',hi:''};P.pd={n:'Coal Grove Police',k:'pd',hi:''};
 const night=()=>S.t>=22||S.t<5,dusk=()=>S.t>=20||S.t<5;
 const prepsDone=()=>H.van&&H.cs.every(Boolean)&&H.drill;
 function vhDoor(){const wx=-253.38,wz=-142.08,nx=-.348,nz=.938,r=Math.atan2(nx,nz),y=ground(wx+nx*1.2,wz+nz*1.2),f=tf(wx+nx*.07,y,wz+nz*.07,r),q=new G();q.box(f,0,-.7,.5,3.3,.82,1.1,'#a19e97');q.box(f,0,-.05,0,2.95,3.35,.14,'#ece8de');q.box(f,0,3.3,.02,3.2,.18,.2,'#d9d4c6');for(const sx of[-1,1]){q.box(f,sx*.54,.04,.06,1.02,2.55,.1,'#5b3a24');q.box(f,sx*.54,1.3,.12,.62,1.0,.02,'#a9cbe0');q.box(f,sx*.54,.35,.12,.62,.6,.02,'#4a2f1d');q.box(f,sx*.1,1.05,.14,.05,.32,.05,'#d4bd72')}q.box(f,0,2.62,.08,2.2,.12,.12,'#4a2f1d');q.box(f,0,2.74,.08,2.1,.5,.06,'#a9cbe0');q.box(f,1.25,2.3,.14,.24,.32,.2,'#f5e7a3');q.box(f,-1.25,2.3,.14,.24,.32,.2,'#f5e7a3');world.add(q.mesh(mat));const sp=f(0,3.95,.14);sign(world,'VILLAGE HALL',sp[0],sp[1],sp[2],r,3.4,.55,{bg:'#1e2a4a',fg:'#f4f1e8'})}
-function heistInit(){homesInit();try{vhDoor()}catch(e){console.warn('vh door',e)}ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
+function heistInit(){homesInit();try{vhDoor()}catch(e){console.warn('vh door',e)}try{pdBuild()}catch(e){console.warn('pd',e)}try{cornBuild()}catch(e){console.warn('corner',e)}ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
  const bm=new T.Mesh(new T.CylinderGeometry(1.4,1.4,70,16,1,true),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false}));bm.visible=false;world.add(bm);VAN.beam=bm;
  if(H.job)vanSpawn()}
 function vanSpawn(at){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;if(at){[x,z,h]=at}else{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}
@@ -1731,7 +1731,7 @@ function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.cur
  const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol*(HMG[k]||1),now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}
 function hmStopCur(fade=1.5){if(!HM.src)return;const A=AC,now=A.currentTime,s=HM.src,g=HM.g;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(0,now+fade);try{s.stop(now+fade+.05)}catch(e){}HM.src=null;HM.g=null}
 function hmSet(k){if(k==HM.cur)return;if(!AC){if(!k)return;audio();if(!AC)return}try{AC.resume()}catch(e){}hmStopCur();HM.cur=k;if(k)hmPlay(k)}
-function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;
+function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;if(S.place=='pd'&&S.mode=='in')return PDV.alarm?'boss':'rat1';if(REAL.m==9&&CORN.st=='hold')return'boss';
  if(REAL.m==3&&RV.on&&!S.rchain&&(RV.st=='fight'||RV.st=='flee'||RV.st=='boss'))return'boss';
  if(REAL.m==5&&RAT.ty){if(RAT.met&&['meet','saw','choice','run','bolt'].includes(RAT.st))return'rat2';if(!RAT.met&&(RAT.st=='walk'||RAT.st=='run'))return'rat1'}
  if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job)return null;
@@ -2328,23 +2328,23 @@ const realMet=()=>{try{return !!(S.realist||localStorage.gtaRealist)}catch(e){re
 function realOffer(){if(REAL.x==null||S.mode!='walk'||Math.hypot(S.x-REAL.x,S.z-REAL.z)>2.8)return null;return['Talk to The Realist',realUI]}
 // mission state: REAL.m 0 = not offered, 1 = Carey Drive job, 2 = done (2-minute cooldown, then the river job), 3 = river deal job, 4 = done
 // S.rdrugs = McGuire's stolen supply on you, S.rchain = the Hollow Boys boss's chain, S.doob = doobies
-(()=>{try{const v=JSON.parse(localStorage.gtaReal2||'{}');REAL.m=v.m|0;S.rdrugs=Math.max(0,v.rd|0);REAL.rt=+v.rt||0;REAL.told=v.told|0;S.rchain=v.ch|0;S.doob=Math.max(0,v.db|0)}catch(e){REAL.m=0;S.rdrugs=0;S.rchain=0;S.doob=0}})();
+(()=>{try{const v=JSON.parse(localStorage.gtaReal2||'{}');REAL.m=v.m|0;S.rdrugs=Math.max(0,v.rd|0);REAL.rt=+v.rt||0;REAL.told=v.told|0;S.rchain=v.ch|0;S.doob=Math.max(0,v.db|0);S.evid=v.ev|0;S.evc=v.ec|0;S.cornWon=v.cw|0}catch(e){REAL.m=0;S.rdrugs=0;S.rchain=0;S.doob=0}})();
 const REAL_CD=120000;
-const realRd=()=>REAL.m==3?(S.rchain?1:0):REAL.m==5?ratRd():S.rdrugs|0;
+const realRd=()=>REAL.m==3?(S.rchain?1:0):REAL.m==5?ratRd():REAL.m==7?(S.evid?(S.evc?2:1):0):REAL.m==9?(S.cornWon?1:0):S.rdrugs|0;
 function realCloud(st,load){if(!st||typeof st!='object')return;let ch=0;
  if(st.real&&!realMet()){S.realist=1;try{localStorage.gtaRealist='1'}catch(e){}if(!FIT.own.includes('shiesty')){FIT.own.push('shiesty');fitSave()}ch=1}
- const m=st.rm|0;if(m>REAL.m){REAL.m=m;if(m>=2)S.rdrugs=0;if(m>=4)S.rchain=0;if(m==2||m==4){REAL.rt=0;REAL.told=0}if(RV.on&&m!=3)rvClear();ch=1}
+ const m=st.rm|0;if(m>REAL.m){REAL.m=m;if(m>=2)S.rdrugs=0;if(m>=4)S.rchain=0;if(m>=8){S.evid=0;S.evc=0}if(m>=10)S.cornWon=0;if(m==2||m==4||m==6||m==8){REAL.rt=0;REAL.told=0}if(RV.on&&m!=3)rvClear();ch=1}
  if(load&&m==REAL.m&&REAL.m==1&&(st.rd|0)>(S.rdrugs|0)){S.rdrugs=st.rd|0;ch=1}
  if(load&&m==REAL.m&&REAL.m==3&&st.rd&&!S.rchain){S.rchain=1;ch=1}
- if(load&&m==REAL.m&&REAL.m==5&&st.rd)ratCloud(st.rd|0);
+ if(load&&m==REAL.m&&REAL.m==5&&st.rd)ratCloud(st.rd|0);if(load&&m==REAL.m&&REAL.m==7&&st.rd&&!S.evid){S.evid=1;S.evc=(st.rd|0)==2?1:0;ch=1}if(load&&m==REAL.m&&REAL.m==9&&st.rd&&!S.cornWon){S.cornWon=1;try{CORN.st='won'}catch(e){}ch=1}
  if(ch){realSave();try{hud()}catch(e){}}}
-function realSave(){try{localStorage.gtaReal2=JSON.stringify({m:REAL.m,rd:S.rdrugs|0,rt:REAL.rt||0,told:REAL.told|0,ch:S.rchain|0,db:S.doob|0})}catch(e){}try{cloudSoon()}catch(e){}}
+function realSave(){try{localStorage.gtaReal2=JSON.stringify({m:REAL.m,rd:S.rdrugs|0,rt:REAL.rt||0,told:REAL.told|0,ch:S.rchain|0,db:S.doob|0,ev:S.evid|0,ec:S.evc|0,cw:S.cornWon|0})}catch(e){}try{cloudSoon()}catch(e){}}
 const realH=()=>GH&&GH.find(h=>Math.hypot(h.x-301.1,h.z-481.2)<1);
-const realReady=()=>(REAL.m==2||REAL.m==4)&&Date.now()>=(REAL.rt||0);
+const realReady=()=>[2,4,6,8].includes(REAL.m)&&Date.now()>=(REAL.rt||0);
 // where the mission markers go: [x, z, label, color]
 function realMarks(){const o=[],gold='#ffb000';
  if(REAL.m==1){const h=realH();if(S.rdrugs)o.push([REAL.x,REAL.z,'The Realist',gold]);else if(h)o.push([h.px,h.pz,'Hollow Boys',gold])}
- else if((REAL.m==2||REAL.m==4)&&realReady())o.push([REAL.x,REAL.z,'The Realist',gold]);
+ else if(realReady())o.push([REAL.x,REAL.z,'The Realist',gold]);else if(REAL.m==7)o.push(S.evid?[REAL.x,REAL.z,'The Realist',gold]:[PD_BD.x,PD_BD.z,'Police station',gold]);else if(REAL.m==9)o.push(S.cornWon||CORN.st=='won'?[REAL.x,REAL.z,'The Realist',gold]:[CSPOT.x,CSPOT.z,'McGuire’s corner',gold]);
  else if(REAL.m==5)for(const q of ratMarks())o.push(q);
  else if(REAL.m==3){if(S.rchain)o.push([REAL.x,REAL.z,'The Realist',gold]);else if(RV.on&&RV.st=='flee'&&RV.c)o.push([RV.c.x,RV.c.z,'Boss',RV.c.hp>0?'#e2412f':gold]);else if(RV.on&&RV.st=='boss'&&RV.bf)o.push([RV.bf.x,RV.bf.z,'Boss','#e2412f']);else o.push([RV0.x,RV0.z,'Drug deal',gold])}
  return o}
@@ -2409,8 +2409,8 @@ function rvTick(dt){if(REAL.m!=3||S.rchain){if(RV.on&&(RV.st=='done'||REAL.m!=3)
   else if(d>500)rvClear();return}
  if(RV.st=='flee'){const c=RV.c,pd=Math.hypot(S.x-c.x,S.z-c.z);c.v=pd<30?18:15;RV.far=pd>400?RV.far+dt:0;if(RV.far>10){toast('The boss got away. Head back down to the river. He’ll be back to finish his deal.',4200);rvClear()}return}
  if(RV.st=='boss'){if(Math.hypot(S.x-RV.c.x,S.z-RV.c.z)>500){toast('The boss slipped away. Head back down to the river.',3600);rvClear()}}}
-function realTick(dt){rvTick(dt);try{ratTick(dt)}catch(e){console.warn('rat',e)}
- if((REAL.m==2||REAL.m==4)&&!REAL.told&&realReady()&&S.mode!='title'&&performance.now()>15000){REAL.told=1;realSave();toast('The Realist has work for you. Swing by his place on Memorial Street.',5200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}
+function realTick(dt){rvTick(dt);m45Tick(dt);try{ratTick(dt)}catch(e){console.warn('rat',e)}
+ if(!REAL.told&&realReady()&&S.mode!='title'&&performance.now()>15000){REAL.told=1;realSave();toast('The Realist has work for you. Swing by his place on Memorial Street.',5200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}
  {const ab=$('admb');if(ab)ab.style.display=isAdmin()?'':'none'}
  const b=$('doobb');if(b){const v=S.doob>0;b.style.display=v?'':'none';if(v)b.textContent=`Smoke a doobie (${S.doob})`}}
 (()=>{const m=$('mutes');if(!m)return;const b=document.createElement('button');b.id='doobb';b.type='button';b.style.cssText='display:none;margin:10px 0 0;width:100%;min-height:44px;border-radius:9px;font-weight:800;background:#5b7a2e;color:#fff';
@@ -2445,6 +2445,10 @@ function realUI(){const first=!realMet(),B=(t,id,p)=>`<button id="${id}"${p?' cl
   <p>“Come see me again soon. Something else is going on, and I don’t like it.”</p><p style="font-weight:800;color:#00693e">+${money(1000)} and a doobie. Smoke it from the Menu.</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false);return}
 if(REAL.m==4){if(!realReady())return bye(['“Nothing yet. Come back and see me soon.”','“Still looking into something. Check back with me soon.”'][Math.random()*2|0]);return ratBrief(show,B)}
  if(REAL.m==5)return ratRealist(show,B,bye);
+ if(REAL.m==6){if(!realReady())return bye(['“Nothing yet. Come back and see me soon.”','“I’m working on something. Check back with me soon.”'][Math.random()*2|0]);return m45Brief4(show,B)}
+ if(REAL.m==7)return m45Realist4(show,B,bye);
+ if(REAL.m==8){if(!realReady())return bye(['“Nothing yet. Come back and see me soon.”','“Still hearing things. Check back with me soon.”'][Math.random()*2|0]);return m45Brief5(show,B)}
+ if(REAL.m==9)return m45Realist5(show,B,bye);
  bye(['“Keep hitting them cribs. My safe houses will buy whatever you bring.”','“Hollow Boys, Pike Kings, Holmes Crew. Doesn’t matter. Their product spends the same at my spots.”','“Stay out of trouble. Or don’t. Just don’t get caught.”','“You wearing that shiesty when you hit them cribs? No mask, somebody calls the cops. Simple as that.”'][Math.random()*4|0])}
 // ---- admin tools for testing: only for the signed-in owner account. Rewinding story progress goes through the server, which checks the account itself.
 const ADM={email:'slarge718@gmail.com',tp:0};
@@ -2455,11 +2459,11 @@ function admTeleport(x,z,label){try{if(S.mode=='in'){try{leave()}catch(e){S.mode
  if(S.mode=='drive'&&S.car){const o=S.car;o.x=X;o.z=Z;o.v=0;o.sl=0;o.w=0;o.y=ground(X,Z);place(o)}
  S.x=X;S.z=Z;S.y=ground(X,Z);dlg('menu',false);toast(`Teleported${label?' to '+label:''}.`,1800);snd(880,.08)}catch(e){console.warn('teleport',e);toast('Couldn’t teleport there.',1800)}}
 function admPlaces(){const o=[];const add=(n,x,z)=>{if(x!=null&&isFinite(x))o.push([n,x,z])};
- add('The Realist (Memorial St)',REAL.x+2,REAL.z+2);{const h=realH();if(h)add('Hollow Boys house (Carey Dr)',h.px+10,h.pz)}add('River lot / boss deal',RV0.x-8,RV0.z+4);
+ add('The Realist (Memorial St)',REAL.x+2,REAL.z+2);{const h=realH();if(h)add('Hollow Boys house (Carey Dr)',h.px+10,h.pz)}add('River lot / boss deal',RV0.x-8,RV0.z+4);add('Police station (back door)',PD_BD.x,PD_BD.z-1.5);add('McGuire’s corner',CSPOT.x-3,CSPOT.z-3);
  {const v=ents.find(e=>e.id=='vhall');if(v)add('Village Hall',v.ox,v.oz)}{const d=homeDoor&&homeDoor();if(d)add('Your house',d.ox,d.oz)}
  add('Dan Harmon (Family Dollar)',DAN.sx+2,DAN.sz+2);add("Wade's",WADE.x+Math.sin(WADE.r)*-26,WADE.z+Math.cos(WADE.r)*-26);
  for(const s of spots.slice().sort((a,b)=>a.n.localeCompare(b.n)))add(s.n,s.x,s.z);return o}
-async function admStory(real,rm,label){REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=rm==2||rm==4?1:0;try{rvClear()}catch(e){}try{RAT.out='';ratClear()}catch(e){}
+async function admStory(real,rm,label){REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=[2,4,6,8].includes(rm)?1:0;S.evid=0;S.evc=0;S.cornWon=0;try{cornClear();CORN.st=rm==9?'go':''}catch(e){}try{rvClear()}catch(e){}try{RAT.out='';ratClear()}catch(e){}
  if(real){S.realist=1;try{localStorage.gtaRealist='1'}catch(e){}if(!FIT.own.includes('shiesty')){FIT.own.push('shiesty');fitSave()}}
  else{S.realist=0;try{localStorage.removeItem('gtaRealist')}catch(e){}FIT.own=FIT.own.filter(i=>i!='shiesty');if(FIT.wear.face=='shiesty')delete FIT.wear.face;fitSave()}
  {const h=realH();if(h&&rm<=1){for(const f of h.members)if(FOES.includes(f))foeRemove(f);h.members=[];h.up=false;h.clearedAt=0}}
@@ -2469,7 +2473,7 @@ async function admStory(real,rm,label){REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0
  toast(msg,3200)}
 function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the owner.',2200);return}
  const pl=admPlaces(),B=(id,t,c)=>`<button id="${id}" style="margin:3px;padding:8px 10px;border-radius:8px;font-weight:800;${c||'background:#ece6d4'}">${t}</button>`;
- const stages=[[0,0,'Never met The Realist'],[1,0,'Met, mask given, job 1 not taken'],[1,1,'Job 1 active (Carey Drive)'],[1,2,'Job 1 done, job 2 ready now'],[1,3,'Job 2 active (river deal)'],[1,4,'Job 2 done, job 3 ready now'],[1,5,'Job 3 active (The Rat)'],[1,6,'Job 3 done']];
+ const stages=[[0,0,'Never met The Realist'],[1,0,'Met, mask given, job 1 not taken'],[1,1,'Job 1 active (Carey Drive)'],[1,2,'Job 1 done, job 2 ready now'],[1,3,'Job 2 active (river deal)'],[1,4,'Job 2 done, job 3 ready now'],[1,5,'Job 3 active (The Rat)'],[1,6,'Job 3 done, job 4 ready now'],[1,7,'Job 4 active (Evidence locker)'],[1,8,'Job 4 done, job 5 ready now'],[1,9,'Job 5 active (Hold the corner)'],[1,10,'Job 5 done']];
  $('menub').innerHTML=`<h2>Admin tools</h2><p style="opacity:.75;margin-top:-6px">Only you see this. Story changes save to your account.</p>
  <h3 style="margin:10px 0 4px">The Realist story</h3><div>${stages.map(([r,m,t],i)=>B('as'+i,t,REAL.m==m&&!!realMet()==!!r?'background:#00693e;color:#fff':'')).join('')}</div>
  <h3 style="margin:10px 0 4px">Teleport</h3><select id="atp" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:9px;border:2px solid #c9c2aa">${pl.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')}</select>
@@ -2611,10 +2615,177 @@ function ratMarks(){const o='#ff8a00',gold='#ffb000';if(RAT.st=='carry'||RAT.out
 function ratBrief(show,B){show(`<h2>The Realist</h2><p>“Something ain’t right. The sheriff’s been one step ahead of me all week. He knew where my spots were before I did.”</p>
  <p>“Ty, one of my corner boys. Dreads, black hoodie, always on his phone. He’s been acting funny. Follow him. Don’t let him see you. If he’s talking to the law, I want to know.”</p>`,B('I’ll find out','ra',1)+B('Not right now','rx'));
  $('ra').onclick=()=>{REAL.m=5;RAT.out='';ratClear();realSave();dlg('menu',false);snd(660,.12);toast('Ty’s corner is marked on your map. Follow him from a distance.',3400)};$('rx').onclick=()=>dlg('menu',false)}
-function ratRealist(show,B,bye){const done=(pay,html)=>{S.money+=pay;REAL.m=6;RAT.out='';ratClear();realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);show(html+`<p style="font-weight:800;color:#00693e">+${money(pay)}</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false)};
+function ratRealist(show,B,bye){const done=(pay,html)=>{S.money+=pay;REAL.m=6;REAL.rt=Date.now()+REAL_CD;REAL.told=0;RAT.out='';ratClear();realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);show(html+`<p style="font-weight:800;color:#00693e">+${money(pay)}</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false)};
  if(RAT.st=='carry')return done(1500,`<h2>The Realist</h2><p>He looks at Ty for a long time. Ty won’t look back at him.</p><p>“Ty. After everything.” He shakes his head. “Leave him with me. You did good. Real good.”</p><p>“Here’s ${money(1500)}. Loyalty pays around here.”</p>`);
  if(RAT.out=='scare')return done(800,`<h2>The Realist</h2><p>“You let him walk?” He laughs, but not like it’s funny. “That’s soft. Real soft.”</p><p>“He’s gone, though, so I’ll take it. Here’s ${money(800)}. Next time, you bring ’em to me.”</p>`);
  bye('“Ty. Stay on him and don’t let him see you. I need to know who he’s talking to.”')}
+// ---- McGuire jobs 4 and 5: "Evidence Locker" (the police station on Hamilton Street) and "Hold the Corner" (Lane & Memorial)
+// REAL.m 6 = job 3 done (cooldown), 7 = evidence locker active, 8 = done (cooldown), 9 = hold the corner active, 10 = done
+// S.evid = carrying McGuire's bag from the evidence locker (S.evc = nobody saw you), S.cornWon = held the corner, waiting on pay
+const PD={cx:344,cz:-62,w:34,d:14,y:0},PD_BD={x:352,z:-70.4},PD_FD={x:344,z:-51.4};
+const PDV={g:[],key:0,open:0,alarm:0,t:0,cdet:0,det:0,ring:0,cage:null,camG:null,cone:null,ex:0};
+// the station: a stone-and-brick courthouse with a columned front on Hamilton Street, staff door out back by the park
+function pdBuild(){const{cx,cz,w,d}=PD;let y0=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]])y0=Math.max(y0,ground(cx+a*w/2,cz+b*d/2));PD.y=y0;
+ const q=new G(),f=tf(cx,y0,cz,0),brick='#97543f',stone='#cfc7b6',trim='#ebe5d6',glass='#2b3846';
+ q.box(f,0,-3,0,w,10.4,d,brick);q.box(f,0,-3,0,w+.3,3.7,d+.3,stone);q.box(f,0,3.55,0,w+.2,.3,d+.2,stone);q.box(f,0,7.2,0,w+.6,.5,d+.6,trim);q.box(f,0,7.7,0,w-1,.35,d-1,'#55575a');
+ // windows, two floors, all four sides (gaps for the portico and the back door)
+ const win=(x,y,z,face)=>{const fw=face=='x'?.1:1.3,fd=face=='x'?1.3:.1;q.box(f,x,y,z,fw,1.9,fd,glass);q.box(f,x,y-.12,z,face=='x'?.2:1.6,.12,face=='x'?1.6:.2,trim);q.box(f,x,y+1.9,z,face=='x'?.18:1.5,.18,face=='x'?1.5:.18,trim)};
+ for(const x of[-15,-12,-9,-6.5,6.5,9,12,15])for(const y of[1.1,4.4]){win(x,y,d/2+.05,'z');if(!(y<2&&Math.abs(x-8)<1.6))win(x,y,-d/2-.05,'z')}
+ for(const z of[-4,0,4])for(const y of[1.1,4.4]){win(-w/2-.05,y,z,'x');win(w/2+.05,y,z,'x')}
+ // columned portico with steps and a pediment
+ q.box(f,0,-3,8.3,10.6,3.3,2.6,stone);q.box(f,0,-3,9.9,10.6,3.05,.8,stone);q.box(f,0,-3,10.6,10.6,2.85,.7,stone);
+ for(const x of[-4.2,-1.45,1.45,4.2]){q.box(f,x,.3,8.9,.6,6.1,.6,trim);q.box(f,x,.3,8.9,.8,.25,.8,trim);q.box(f,x,6.15,8.9,.85,.3,.85,trim)}
+ q.box(f,0,6.45,8.3,11,.75,2.6,trim);q.tri(f(-5.6,7.2,9.6),f(5.6,7.2,9.6),f(0,9.1,9.6),trim);q.tri(f(5.6,7.2,7),f(-5.6,7.2,7),f(0,9.1,7),trim);
+ q.quad(f(-5.8,7.15,9.7),f(-5.8,7.15,6.9),f(0,9.2,6.9),f(0,9.2,9.7),'#6a6c70');q.quad(f(0,9.2,9.7),f(0,9.2,6.9),f(5.8,7.15,6.9),f(5.8,7.15,9.7),'#6a6c70');
+ // front doors (locked at night) with blue lamps
+ q.box(f,0,.25,d/2+.04,2.6,3.1,.1,trim);for(const s of[-1,1]){q.box(f,s*.6,.3,d/2+.08,1.1,2.8,.08,'#3a281b');q.box(f,s*.6,1.5,d/2+.13,.7,1.1,.02,'#7fa3bd');q.box(f,s*.12,1.3,d/2+.14,.05,.3,.05,'#d4bd72')}
+ for(const s of[-1,1]){q.box(f,s*1.75,2.3,d/2+.12,.34,.5,.22,'#2f6fe0');q.box(f,s*1.75,2.8,d/2+.12,.2,.1,.15,'#1b1b1d')}
+ // flagpole and a flag
+ q.box(f,-8,-.2,d/2+5,.14,9.4,.14,'#c8ccd0');q.box(f,-7.25,7.6,d/2+5,1.4,.9,.05,'#b3202a');for(const y of[7.75,8.05,8.35])q.box(f,-7.25,y,d/2+5.03,1.4,.13,.02,'#f4f2ec');q.box(f,-7.62,8.0,d/2+5.06,.66,.5,.02,'#24345e');
+ // staff door out back, a light and a dumpster
+ q.box(f,8,-.3,-d/2-1.2,3,.3,2.4,'#a5a198');q.box(f,8,0,-d/2-.05,1.4,2.5,.12,'#8f949a');q.box(f,8,0,-d/2-.1,1.12,2.25,.06,'#59616a');q.box(f,7.65,1.1,-d/2-.15,.06,.2,.06,'#cfd3d6');q.box(f,8,2.75,-d/2-.18,.4,.22,.25,'#f5e7a3');
+ q.box(f,12.5,0,-d/2-1.6,2.2,1.3,1.3,'#2f5f3a');q.box(f,12.5,1.3,-d/2-1.6,2.3,.1,1.4,'#244a2d');
+ world.add(q.mesh(mat));
+ {const p=f(0,6.62,9.62);sign(world,'COAL GROVE POLICE',p[0],p[1],p[2],0,7.4,.62,{bg:'#ebe5d6',fg:'#1e2a4a'})}
+ {const p=f(-11,6.1,d/2+.12);sign(world,'COURTHOUSE',p[0],p[1],p[2],0,5.6,.62,{bg:'#ebe5d6',fg:'#3a281b'})}
+ {const p=f(11,6.1,d/2+.12);sign(world,'POLICE DEPT.',p[0],p[1],p[2],0,5.6,.62,{bg:'#ebe5d6',fg:'#1e2a4a'})}
+ {const p=f(8,2.95,-d/2-.2);sign(world,'STAFF ONLY',p[0],p[1],p[2],PI,1.5,.32,{bg:'#b3202a',fg:'#fff'})}
+ addOBB(cx,cz,0,w/2,d/2,y0-3,y0+9.5);for(const x of[-4.2,-1.45,1.45,4.2])addOBB(cx+x,cz+8.9,0,.3,.3,y0-1,y0+6);addOBB(cx+12.5,cz-d/2-1.6,0,1.1,.65,y0-1,y0+1.4);addOBB(cx-8,cz+d/2+5,0,.1,.1,y0-1,y0+9);
+ // a cruiser parked on the west side
+ try{const m=copMesh(),x=cx-w/2-4.5,z=cz+2,y=ground(x,z);m.position.set(x,y+.06,z);m.rotation.y=PI;world.add(m);addOBB(x,z,PI,1,2.4,y-2,y+2)}catch(e){}}
+function pdOffer(){if(S.mode!='walk')return null;
+ if(Math.hypot(S.x-PD_FD.x,S.z-PD_FD.z)<2.6)return['Try the front door',()=>toast(night()?'Locked. A sign says the front desk closes at 10 PM.':'“Coal Grove Police. Can I help you?” You keep walking.',2600)];
+ if(Math.hypot(S.x-PD_BD.x,S.z-PD_BD.z)>2.4)return null;
+ if(REAL.m!=7||S.evid)return['Try the back door',()=>toast('Staff only. It’s locked.',2000)];
+ return['Pick the back door lock',()=>{if(!night()){toast('The station’s full of officers right now. Come back after 10 PM. Sleep at home to skip ahead.',3600);return}if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2600);return}
+  meter('Pick the lock','Stop the pick in the green to slip the back door open.',.4,(ok,el)=>{if(ok){el.style.color='#2e8b3e';el.textContent='Click. You’re in.';setTimeout(()=>{dlg('heist',false);pdEnter()},700)}else{el.style.color='#b3202a';el.textContent='The pick slipped. Try again.'}})}]}
+// inside: rear hallway (back door), sergeant's office, squad room with the holding cell, front lobby, evidence room behind a cage
+const PDW=[[-9,3,-6.8,3],[-5.2,3,4.2,3],[5.8,3,9,3],[-3,3,-3,-.2],[-3,-1.8,-3,-3],[-9,-3,-.8,-3],[.8,-3,9,-3],[-2,-3,-2,-4.2],[-2,-5.8,-2,-7]];
+const PDBARS=[[6,0,9,0],[6,0,6,-3]],PDCAGE=[-2,-4.2,-2,-5.8];
+const PDPATH=[[[7,5],[-7.3,5],[-6,5],[-6,1.1],[-6,5],[5,5],[5,1.4],[.9,-.3],[5,1.4],[5,5]],[[4.5,-5.95],[1.2,-5.6],[0,-2.1],[2.8,-.5],[0,-2.1],[1.2,-5.6]]];
+const PDWAIT=[[2,1.4,0,2.2,0,0,0,1.8,0,0],[2.8,.6,0,1.6,0,.6]];
+function segX(a,b,c,d2,p,q,r,s){const den=(c-a)*(s-q)-(d2-b)*(r-p);if(Math.abs(den)<1e-9)return false;const t=((p-a)*(s-q)-(q-b)*(r-p))/den,u=((p-a)*(d2-b)-(q-b)*(c-a))/den;return t>0&&t<1&&u>0&&u<1}
+function pdBlocked(ax,az,bx,bz){for(const w of PDW)if(segX(ax,az,bx,bz,w[0],w[1],w[2],w[3]))return true;return false}
+function pdObs(){const o=[];const seg=(w)=>{const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2;o.push(w[0]==w[2]?[x,z,.12,Math.abs(w[3]-w[1])/2]:[x,z,Math.abs(w[2]-w[0])/2,.12])};for(const w of PDW)seg(w);for(const w of PDBARS)seg(w);if(!PDV.open)seg(PDCAGE);
+ for(const b of PDV.furn)o.push(b);return o}
+function pdEnter(){S.place='pd';S.mode='in';room.clear();const w=18,d=14,Hh=3.1,q=new G(),f=tf(0,0,0,0),furn=[],ob=(x,z,hw,hd)=>furn.push([x,z,hw,hd]);
+ for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=-w/2+i,z=-d/2+j;q.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],(i+j)%2?'#8d9096':'#9ea1a6');q.quad([x,Hh,z],[x+1,Hh,z],[x+1,Hh,z+1],[x,Hh,z+1],'#d8d8d2')}
+ const wall='#c9cdbf',wc='#b9bdb0';q.box(f,0,0,-d/2-.1,w,Hh,.2,wall);q.box(f,0,0,d/2+.1,w,Hh,.2,wall);q.box(f,-w/2-.1,0,0,.2,Hh,d,wall);q.box(f,w/2+.1,0,0,.2,Hh,d,wall);
+ for(const s of PDW){const x=(s[0]+s[2])/2,z=(s[1]+s[3])/2;s[0]==s[2]?q.box(f,x,0,z,.16,Hh,Math.abs(s[3]-s[1]),wc):q.box(f,x,0,z,Math.abs(s[2]-s[0]),Hh,.16,wc)}
+ // headers over the doorways
+ for(const[x,z,a]of[[-6,3,0],[5,3,0],[0,-3,0],[-3,-1,1]])a?q.box(f,x,2.3,z,.16,Hh-2.3,1.6,wc):q.box(f,x,2.3,z,1.6,Hh-2.3,.16,wc);
+ // back door and the locked front doors
+ q.box(f,0,0,d/2-.04,1.2,2.3,.08,'#59616a');q.box(f,4,0,-d/2+.04,2.2,2.5,.08,'#3a281b');q.box(f,4,1.3,-d/2+.08,1.6,.8,.02,'#1b2633');
+ // holding cell bars
+ for(let x=6;x<=9;x+=.3)q.box(f,x,0,0,.05,Hh,.05,'#444');for(let z=0;z>=-3;z-=.3)q.box(f,6,0,z,.05,Hh,.05,'#444');q.box(f,8,0,-2.4,1.6,.45,.6,'#6b6f75');
+ {const p=person('#d9822b','#6b4a2a');p.position.set(7.8,0,-1.6);p.rotation.y=-.6;room.add(p);PDV.inm=p}
+ // evidence cage door (opens with the keycard)
+ const cg=new G(),cf=tf(0,0,0,0);for(let z=-4.2;z>=-5.8;z-=.25)cg.box(cf,-2,0,z,.05,2.6,.05,'#5d6168');cg.box(cf,-2,1.1,-5,.06,.08,1.6,'#5d6168');cg.box(cf,-2,2.5,-5,.06,.08,1.6,'#5d6168');cg.box(cf,-1.95,1.1,-4.4,.08,.14,.1,'#c9a227');const cage=cg.mesh(mat);room.add(cage);PDV.cage=cage;
+ // sergeant's office: desk with the keycard, cabinets, a flag
+ q.box(f,-7,0,-1.4,1.8,.76,.9,'#6b4a33');q.box(f,-7,.76,-1.4,1.9,.05,.95,'#4a3424');q.box(f,-7.3,.81,-1.5,.5,.32,.05,'#1d2733');ob(-7,-1.4,.95,.5);
+ const kc=new G(),kf=tf(0,0,0,0);kc.box(kf,-6.4,.82,-1.25,.22,.02,.14,'#f2f2f2');kc.box(kf,-6.4,.835,-1.25,.08,.01,.1,'#2f6fe0');const key=kc.mesh(mat);room.add(key);PDV.keyM=key;
+ for(let i=0;i<3;i++){q.box(f,-8.65,0,1.9-i*.65,.6,1.35,.6,'#7d8288');ob(-8.65,1.9-i*.65,.32,.32)}q.box(f,-3.4,0,-2.6,.06,2.3,.06,'#c9a227');q.box(f,-3.35,1.6,-2.6,.04,.55,.32,'#24345e');
+ // squad room desks, a coffee station, a whiteboard
+ for(const[x,z]of[[-.6,1.2],[2.4,1.2],[2.6,-1.7]]){q.box(f,x,0,z,1.6,.75,.8,'#5d6b78');q.box(f,x,.75,z,1.7,.05,.85,'#3f4a55');q.box(f,x+.3,.8,z-.1,.5,.33,.05,'#1d2733');ob(x,z,.85,.45)}
+ q.box(f,4.6,0,2.55,1.2,.95,.5,'#4a3424');q.box(f,4.4,.95,2.6,.3,.4,.3,'#222');ob(4.6,2.55,.6,.28);q.box(f,-2.85,1,1.4,.06,1.1,1.8,'#f4f4f0');
+ // front lobby: front desk, bench
+ q.box(f,4.5,0,-5,3,1.05,.7,'#6b4a33');q.box(f,4.5,1.05,-5,3.1,.05,.8,'#d8d2c4');ob(4.5,-5,1.55,.4);q.box(f,7.6,0,-6.55,2,.45,.55,'#2f4a6b');ob(7.6,-6.55,1,.3);
+ // evidence room: shelves of boxes, the locker
+ for(let i=0;i<3;i++){q.box(f,-8.6,0,-3.8-i*1,.7,2.2,.9,'#6d6f73');for(const y of[.5,1.25,1.9])q.box(f,-8.55,y,-3.8-i*1,.5,.32,.5,'#b8925a');ob(-8.6,-3.8-i*1,.38,.48)}
+ q.box(f,-6.2,0,-6.55,1.4,2,.7,'#4c545c');q.box(f,-6.2,.1,-6.18,1.25,1.8,.04,'#5d6770');q.box(f,-5.7,1,-6.15,.06,.3,.06,'#c9c9c9');ob(-6.2,-6.55,.72,.38);
+ // hallway lockers
+ for(let i=0;i<6;i++){q.box(f,-8.3+i*.62,0,6.62,.58,1.9,.5,'#3f5b7a');ob(-8.3+i*.62,6.62,.31,.27)}
+ room.add(q.mesh(mat,0,0));{const p=f(-6.2,1.85,-6.17);sign(room,'EVIDENCE',p[0],p[1],p[2],0,1.1,.22,{bg:'#f2c400',fg:'#111'})}
+ room.add(new T.HemisphereLight(0x8090b0,0x303038,.95));for(const[x,z]of[[0,5],[-6,5],[6,5],[-6,0],[2,0],[3,-5],[-6,-5]]){const p=new T.PointLight(0xd8e4ff,6,9,1.4);p.position.set(x,Hh-.3,z);room.add(p)}
+ // camera in the lobby corner, sweeping the front hall
+ const cone=new T.Mesh(new T.ConeGeometry(2.4,7.5,20,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));cone.geometry.translate(0,-3.75,0);cone.geometry.rotateX(-PI/2);const camG=new T.Group();camG.position.set(8.7,2.7,-6.7);camG.add(cone);room.add(camG);
+ {const c2=new G(),c2f=tf(0,0,0,0);c2.box(c2f,8.7,2.7,-6.7,.3,.25,.3,'#2a2a2a');room.add(c2.mesh(mat))}
+ PDV.furn=furn;Object.assign(PDV,{g:[],key:0,open:0,alarm:0,t:0,cdet:0,det:0,ring:0,camG,cone,ex:0,nag:0});
+ // two night-shift officers with flashlights
+ for(let k=0;k<2;k++){const st=PDPATH[k][0],o=addFoe(st[0],st[1],{x:st[0],z:st[1]},{gang:{n:'Officer'},yelled:1},false,true,{n:'Officer',shirt:'#1e2d52',hat:'#101a33'});o.st='patrol';o.max=o.hp=90;o.dmg=16;o.spd=4.5;o.wind=.5;o.loot=0;o.wp=1;o.wait=0;o.det=0;o.k=k;giveBaton(o);
+  const fl=new T.Mesh(new T.ConeGeometry(1.7,6,16,1,true),new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.09,depthWrite:false,side:T.DoubleSide}));fl.geometry.translate(0,-3,0);fl.geometry.rotateX(-PI/2);fl.position.y=1.35;o.m.o.add(fl);o.fl=fl;PDV.g.push(o)}
+ RM={w,d,obs:pdObs(),seats:[],clerk:new T.Object3D(),cx:99,cz:99};
+ world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
+ toast('You’re in. Two officers on the night shift and a camera on the front hall. The keycard for the evidence cage is in the sergeant’s office.',5200)}
+function pdAlarm(why){if(PDV.alarm)return;PDV.alarm=1;S.evc=0;toast(`${why} ALARM! Grab the bag if you can and get out the back.`,4200);snd(700,.4,'sawtooth',.08);for(const o of PDV.g)if(o.st=='patrol'){o.st='chase';if(o.fl)o.fl.visible=false}}
+function pdTick(dt){if(S.place!='pd'||S.mode!='in'){pdUI();return}const v=PDV;v.t+=dt;const PX=S.ix,PZ=S.iz;let worst=0;
+ for(const o of v.g){if(o.st=='ko'){if(o.fl)o.fl.visible=false;continue}
+  if(o.st=='patrol'){const P=PDPATH[o.k],t=P[o.wp],dx=t[0]-o.x,dz=t[1]-o.z,dd=Math.hypot(dx,dz);if(o.wait>0)o.wait-=dt;else if(dd<.12){o.wait=PDWAIT[o.k][o.wp]||0;o.wp=(o.wp+1)%P.length}else{const sp=1.25*dt;o.x+=dx/dd*Math.min(sp,dd);o.z+=dz/dd*Math.min(sp,dd);o.h=Math.atan2(dx,dz)}
+   if(o.wait>0&&o.wait<1.2)o.h+=Math.sin(v.t*2+o.k)*dt*.9;
+   const ex=PX-o.x,ez=PZ-o.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(o.h)+ez*Math.cos(o.h))/(ed||1),sees=!pdBlocked(o.x,o.z,PX,PZ)&&(ed<6&&fwd>.62||ed<1.2);
+   o.det=sees?o.det+dt*(ed<3?2.1:1.15):Math.max(0,o.det-dt*.7);o.m.bang.visible=o.det>.15;worst=Math.max(worst,o.det);if(o.det>=1){pdAlarm('An officer spotted you!');break}}
+  else if(!v.alarm)pdAlarm('An officer hit his radio!')}
+ v.det=worst;
+ v.camG.rotation.y=-1.75+Math.sin(v.t*.6)*.6;v.cone.visible=!v.alarm;
+ if(!v.alarm){const cx=PX-8.7,cz=PZ+6.7,cd=Math.hypot(cx,cz),dir=v.camG.rotation.y,dot=(cx*Math.sin(dir)+cz*Math.cos(dir))/(cd||1),seen=cd<7.5&&dot>.93&&!pdBlocked(8.7,-6.7,PX,PZ);
+  v.cdet=seen?v.cdet+dt:Math.max(0,v.cdet-dt*.6);if(seen&&v.cdet>.25&&v.t-v.nag>2){v.nag=v.t;toast('The camera is on you. Move!',1200);snd(900,.06,'square',.05)}if(v.cdet>=1)pdAlarm('The camera caught you!')}
+ if(PDV.inm)PDV.inm.rotation.y=Math.atan2(PX-7.8,PZ+1.6);
+ if(v.alarm&&v.t-v.ring>.5){v.ring=v.t;snd(1250,.22,'square',.05);setTimeout(()=>snd(1000,.22,'square',.05),250)}
+ pdUI()}
+function pdUI(){let b=$('pdb');const on=S.place=='pd'&&S.mode=='in'&&!PDV.alarm;if(!b){if(!on)return;b=document.createElement('div');b.id='pdb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#0b1424cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';b.innerHTML='<div id="pdbt">Unseen</div><div style="height:8px;margin-top:5px;border-radius:4px;background:#ffffff33;overflow:hidden"><div id="pdbf" style="height:100%;width:0;background:#f2c400"></div></div>';document.body.appendChild(b)}
+ b.style.display=on?'block':'none';if(!on)return;const lv=Math.max(PDV.det,PDV.cdet);$('pdbf').style.width=Math.min(100,lv*100)+'%';$('pdbf').style.background=lv>.6?'#e2412f':'#f2c400';$('pdbt').textContent=(lv>.15?'Someone’s noticing you…':'Unseen')+'  ·  '+(S.evid?'Bag: got it. Get out the back.':PDV.open?'Cage open. Get the bag from the locker.':PDV.key?'Keycard: got it':'Find the keycard')}
+function pdAction(){const x=S.ix,z=S.iz,v=PDV;
+ if(!v.key&&Math.hypot(x+6.6,z+1.3)<1.5)return['Grab the keycard',()=>{v.key=1;if(v.keyM)v.keyM.visible=false;snd(1200,.06,'square',.06);toast('Got the keycard. The evidence cage is off the front hall.',2600)}];
+ if(!v.open&&Math.abs(x+1.7)<1.2&&Math.abs(z+5)<1.2)return v.key?['Swipe the keycard',()=>{v.open=1;if(v.cage)v.cage.visible=false;RM.obs=pdObs();snd(1500,.08,'square',.06);setTimeout(()=>snd(600,.15,'triangle',.06),120);toast('Beep. The cage swings open.',2000)}]:['The cage is locked',()=>toast('It takes a keycard. The sergeant keeps one in his office.',2600)];
+ if(v.open&&!S.evid&&Math.hypot(x+6.2,z+5.9)<1.4)return['Open the evidence locker',()=>{S.evid=1;S.evc=v.alarm?0:1;realSave();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('McGuire’s bag: a stack of cash and a beat-up ledger. Now get out the back.',3600)}];
+ if(Math.hypot(x-7.8,z+1.6)<2.2&&!v.yell)return['Talk to the guy in the cell',()=>{v.yell=1;toast('Guy in the cell: “Psst. Bust me out and I won’t say nothing.” You don’t have the key.',3200)}];
+ if(z>d2PD()-1.9&&Math.abs(x)<1.6)return['Slip out the back door',pdLeave];return null}
+const d2PD=()=>7;
+function pdLeave(){for(const f of FOES.filter(f=>f.room))foeRemove(f);PDV.g=[];S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;
+ S.x=PD_BD.x;S.z=PD_BD.z-.8;S.y=ground(S.x,S.z);S.yaw=0;S.pitch=0;{const b=$('pdb');if(b)b.style.display='none'}
+ if(PDV.alarm){setWanted(Math.max(3,S.wanted),'The station called in a break-in.');S.evc=0}
+ if(S.evid)toast(PDV.alarm?'You’re out with the bag. Lose the sheriff, then get it to McGuire on Memorial Street.':'Clean. Nobody saw a thing. Get the bag to McGuire on Memorial Street.',4200);realSave()}
+
+// ---- Hold the Corner: Lane & Memorial, three waves of Hollow Boys
+const CSPOT={x:228.5,z:633.5},CSP=[[173.3,623.4],[217.8,679.8],[223.4,579.6]];
+const CORN={st:'',foes:[],wave:0,t:0,wt:0,ctl:0,car:null,ring:null,away:0};
+function cornBuild(){CORN.st=REAL.m==9?(S.cornWon?'won':'go'):'';try{const y=ground(CSPOT.x,CSPOT.z),q=new G(),f=tf(CSPOT.x+2.2,y,CSPOT.z+2.4,.6);q.box(f,0,0,0,.6,.45,.6,'#3f6fb0');q.box(f,0,.45,-.25,.6,.5,.08,'#3f6fb0');q.box(f,.9,0,.1,.55,.42,.42,'#7a5a3a');world.add(q.mesh(mat));
+ const n=person('#c7c7c7','#1a1410');n.position.set(CSPOT.x+1.4,y,CSPOT.z+1.6);n.rotation.y=-2.4;world.add(n);CORN.nate=n;const t=label('Nate','#14201a');t.scale.multiplyScalar(.45);t.position.y=2.2;n.add(t);addOBB(CSPOT.x+1.4,CSPOT.z+1.6,0,.3,.3,y-1,y+2);
+ const r=new T.Mesh(new T.RingGeometry(9.6,10,64),new T.MeshBasicMaterial({color:0x3fa0ff,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));r.rotation.x=-PI/2;r.position.set(CSPOT.x,y+.25,CSPOT.z);r.visible=false;world.add(r);CORN.ring=r}catch(e){console.warn('corner',e)}}
+function cornClear(){for(const f of CORN.foes)if(FOES.includes(f))foeRemove(f);CORN.foes=[];CORN.wave=0;CORN.t=0;CORN.ctl=0;CORN.away=0;if(CORN.car){CORN.car.cb=0;CORN.car=null}{const b=$('cornb');if(b)b.style.display='none'}}
+function cornThug(x,z,grp,weap){const a=Math.random()*PI*2,r=1.5+Math.random()*3,post={x:CSPOT.x+Math.sin(a)*r,z:CSPOT.z+Math.cos(a)*r};let X=x,Z=z;for(let i=0;i<8;i++){const q=hit(X,Z,.4,ground(X,Z));if(!q[2])break;[X,Z]=q}
+ const f=addFoe(X,Z,post,grp,false);f.noCar=1;f.loot=0;f.rush=1;f.st='home';const wf=weap||[givePipe,giveKnife,null][Math.random()*3|0];if(wf)wf(f);foePlace(f);CORN.foes.push(f);return f}
+function cornGroup(k,n){const[x,z]=CSP[k];for(let i=0;i<n;i++)cornThug(x+(Math.random()-.5)*4,z+(Math.random()-.5)*4,CORN.grp)}
+function cornWave(){CORN.wave++;CORN.wt=0;snd(200,.25,'sawtooth',.06);
+ if(CORN.wave==1){cornGroup(1,2);cornGroup(2,2);toast('Here they come. Hollow Boys from both ends of Lane Street. Don’t let them set up on the corner.',4200)}
+ else if(CORN.wave==2){const[x,z]=CSP[0],h=Math.atan2(CSPOT.x-x,CSPOT.z-z),c=addCar('sedan','#3b2f5a',x,z,h);c.cb=1;CORN.car=c;cornGroup(1,2);toast('A car full of Hollow Boys is rolling up Memorial Street!',3600)}
+ else{cornGroup(2,2);cornGroup(0,2);const[x,z]=CSP[1],L=cornThug(x,z,CORN.grp,giveKnife);L.max=L.hp=150;L.dmg=20;L.spd=4.6;cornLt(L);toast('Hollow Boys lieutenant: “That corner’s ours now!” Here comes the last wave.',4200)}}
+function cornLt(f){const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,.84,0,.56,.5,.36,'#3b4231');q.box(ff,0,1.2,0,.5,.12,.34,'#3b4231');f.m.o.add(q.mesh(mat));f.m.o.scale.setScalar(1.08);const t=label('Hollow Boys lieutenant','#6d1f2a');t.scale.multiplyScalar(.42);t.position.y=2.45;f.m.o.add(t);return f}
+function cornStart(){cornClear();CORN.grp={gang:GANGS[0],yelled:1,mission:1};CORN.st='hold';CORN.t=0;CORN.ctl=0;cornWave()}
+function cornFail(why){if(CORN.st!='hold')return;cornClear();CORN.st='';snd(200,.5,'sawtooth',.08);toast(`${why} Go see McGuire to try again.`,4500)}
+function cornTick(dt){const r=CORN.ring;if(r)r.visible=REAL.m==9&&(CORN.st=='go'||CORN.st=='hold');
+ if(REAL.m!=9)return;const d=Math.hypot(S.x-CSPOT.x,S.z-CSPOT.z);
+ if(CORN.st=='go'){if(d<14&&S.mode=='walk'&&!S.wanted)cornStart();else if(d<14&&S.mode=='drive'&&(!CORN.nag||performance.now()-CORN.nag>6000)){CORN.nag=performance.now();toast('Get out of the car. You can’t hold a corner from the driver’s seat.',3000)}return}
+ if(CORN.st!='hold')return;CORN.t+=dt;CORN.wt+=dt;
+ // the drive-by car rolls up and they hop out
+ const c=CORN.car;if(c&&c.cb==1){const tx=CSPOT.x,tz=CSPOT.z,dd=Math.hypot(tx-c.x,tz-c.z);if(dd>15.3){const s=Math.min(15*dt,dd-15);c.x+=(tx-c.x)/dd*s;c.z+=(tz-c.z)/dd*s;c.v=15;place(c)}else{c.v=0;c.cb=2;for(let i=0;i<3;i++){const sx=c.x+Math.cos(c.h)*(i-1)*1.4+Math.sin(c.h)*1.5,sz=c.z-Math.sin(c.h)*(i-1)*1.4+Math.cos(c.h)*1.5;cornThug(sx,sz,CORN.grp)}snd(180,.2,'square',.08);toast('They’re jumping out!',1800)}}
+ const live=CORN.foes.filter(f=>f.st!='ko'),pending=c&&c.cb==1;
+ if(CORN.wave<3&&((CORN.wt>48)||(!live.length&&!pending&&CORN.wt>8)))cornWave();
+ else if(CORN.wave>=3&&!live.length&&!pending){cornClear();CORN.st='won';S.cornWon=1;realSave();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('The corner’s locked down. Nate’s still standing. Go see McGuire.',4500);return}
+ const inZ=live.filter(f=>Math.hypot(f.x-CSPOT.x,f.z-CSPOT.z)<10).length,me=S.mode=='walk'&&d<10;
+ CORN.ctl=clamp(CORN.ctl+(inZ&&!me?dt*.035*Math.min(inZ,4):-dt*.05),0,1);if(CORN.ctl>=1){cornFail('The Hollow Boys took the corner.');return}
+ CORN.away=d>140?CORN.away+dt:0;if(CORN.away>8){cornFail('You left the corner.');return}
+ cornUI(live.length,inZ)}
+function cornUI(n,inZ){let b=$('cornb');if(!b){b=document.createElement('div');b.id='cornb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#0b1424cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';b.innerHTML='<div id="cornt"></div><div style="height:8px;margin-top:5px;border-radius:4px;background:#ffffff33;overflow:hidden"><div id="cornf" style="height:100%;width:0;background:#e2412f"></div></div>';document.body.appendChild(b)}
+ b.style.display='block';$('cornf').style.width=Math.round(CORN.ctl*100)+'%';$('cornt').textContent=`Hold the corner · wave ${CORN.wave}/3 · ${n} left`+(inZ?' · they’re taking it!':'')}
+function m45Tick(dt){try{pdTick(dt)}catch(e){console.warn('pd',e)}try{cornTick(dt)}catch(e){console.warn('corner',e)}}
+function m45Brief4(show,B){show(`<h2>The Realist</h2><p>“Remember that stash house on Pike they raided last month? Police walked out with a bag of my cash and my ledger. That ledger got names in it. Some of ’em yours.”</p>
+  <p>“It’s sitting in the evidence locker at the police station on Hamilton Street, the one with the courthouse. Night shift is two officers and a camera. Staff door’s out back by the park.”</p>
+  <p>“The keycard for the evidence cage is in the sergeant’s office. Go after 10 PM, get my bag, get out. Nobody sees you, there’s a bonus in it.”</p>`,B('I’m on it','ra',1)+B('Not right now','rx'));
+ $('ra').onclick=()=>{REAL.m=7;S.evid=0;S.evc=0;realSave();dlg('menu',false);snd(660,.12);toast('Police station on Hamilton Street. The back door is marked on your map. Go after 10 PM.',3800)};$('rx').onclick=()=>dlg('menu',false)}
+function m45Realist4(show,B,bye){if(!S.evid)return bye('“Police station on Hamilton Street. After 10 PM. Staff door’s out back by the park.”');if(S.wanted)return bye('“You brought the law to my door? Lose ’em first.”');
+ const clean=!!S.evc,pay=clean?2500:2000;S.money+=pay;S.evid=0;S.evc=0;REAL.m=8;REAL.rt=Date.now()+REAL_CD;REAL.told=0;realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);
+ show(`<h2>The Realist</h2><p>He counts the cash, then flips through the ledger and drops it in a burn barrel. “Clean slate.”</p><p>${clean?'“Nobody even saw you? That’s real. Here’s '+money(2000)+', plus '+money(500)+' for keeping it quiet.”':'“Heard the whole station lit up. Sloppy, but you got it. Here’s '+money(2000)+'.”'}</p>
+  <p>“Come see me again soon. Hollow Boys got a new lieutenant, and I don’t like what I’m hearing.”</p><p style="font-weight:800;color:#00693e">+${money(pay)}</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false)}
+function m45Brief5(show,B){show(`<h2>The Realist</h2><p>“Told you. Hollow Boys got a new lieutenant, and he wants my corner. Lane and Memorial, right down the street. Nate’s out there by himself.”</p>
+  <p>“They’re coming tonight, a few at a time. Hold that corner. Don’t let them set up on it. And get out the car: you can’t hold a corner from the driver’s seat.”</p>`,B('Say less','ra',1)+B('Not right now','rx'));
+ $('ra').onclick=()=>{REAL.m=9;S.cornWon=0;CORN.st='go';realSave();dlg('menu',false);snd(660,.12);toast('McGuire’s corner is at Lane and Memorial. Stand on it and get ready.',3600)};$('rx').onclick=()=>dlg('menu',false)}
+function m45Realist5(show,B,bye){if(!S.cornWon){if(CORN.st=='hold')return bye('“Why you over here? Get back on that corner!”');CORN.st='go';return bye('“Lane and Memorial. Get out there and hold it down.”')}
+ S.money+=2500;S.cornWon=0;CORN.st='';REAL.m=10;REAL.told=0;realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);
+ show(`<h2>The Realist</h2><p>“I watched the whole thing from my porch. Their lieutenant laid out on Lane Street? They ain’t coming back around here.”</p><p>“That corner’s mine because of you. Here’s ${money(2500)}.”</p>
+  <p style="font-weight:800;color:#00693e">+${money(2500)}. That’s every job The Realist has, for now.</p>`,B('Bet','rx',1));$('rx').onclick=()=>dlg('menu',false)}
+//M45_END
+
 // ---- Paul Porter Park, laid out from satellite imagery ----
 const PPX=sx=>340.2+(sx-783.5)*.3906,PPZ=sy=>-283+(sy-49)*.3906; // traced image pixels -> game metres
 const PP={
@@ -2693,7 +2864,7 @@ async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),ADM,admUI,admTeleport,admStory,isAdmin,get NAV(){return NAV},navBuild,navPath,navNear,losBlocked,get CLOUD(){return CLOUD},DK,DRUGS,dkRoll,stashUI,STASHES,vaultUI,vaultMove,vaultCap,RAT,ratClear,ratBuild,ratChoice,realRd,RAD,radNext,radIn,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),ADM,admUI,admTeleport,admStory,isAdmin,get NAV(){return NAV},navBuild,navPath,navNear,losBlocked,get CLOUD(){return CLOUD},DK,DRUGS,dkRoll,stashUI,STASHES,vaultUI,vaultMove,vaultCap,RAT,ratClear,ratBuild,ratChoice,realRd,RAD,radNext,radIn,PDV,PD,PD_BD,pdEnter,pdLeave,pdAction,pdBlocked,CORN,CSPOT,cornStart,get REAL(){return REAL},realUI,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

@@ -2932,8 +2932,10 @@ function lkStats(t,n){const T=LKT[t],f=(n|0)/5,d=Math.round(72+(T.d5-72)*f),pay=
 const lkRun=()=>S.lkB.filter(b=>b.l>0);
 function lkBuild(){for(const s of LKS){try{const n=nearRoad(s.x,s.z);let nx=0,nz=1;if(n){const[a,b,c,d]=n[0],dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,t=clamp(((s.x-a)*dx+(s.z-b)*dz)/L,0,1),px=a+dx*t,pz=b+dz*t,l=Math.hypot(px-s.x,pz-s.z)||1;nx=(px-s.x)/l;nz=(pz-s.z)/l}
  const r=Math.atan2(nx,nz),w=s.big?18:13,d=s.big?12:9,H=s.big?5:4.2;let y=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])y=Math.max(y,ground(s.x+Math.cos(r)*a*w/2+Math.sin(r)*b*d/2,s.z-Math.sin(r)*a*w/2+Math.cos(r)*b*d/2));
- const q=new G(),f=tf(s.x,y,s.z,r),metal='#7b858c',rib='#69737a',trim='#4f575d';
- q.box(f,0,-2.5,0,w,H+2.5,d,metal);for(let x=-w/2+.5;x<w/2;x+=.7){q.box(f,x,0,d/2+.02,.08,H,.04,rib);q.box(f,x,0,-d/2-.02,.08,H,.04,rib)}for(let z=-d/2+.5;z<d/2;z+=.7){q.box(f,w/2+.02,0,z,.04,H,.08,rib);q.box(f,-w/2-.02,0,z,.04,H,.08,rib)}
+ const q=new G(),f=tf(s.x,y,s.z,r),metal='#7b858c',rib='#69737a',trim='#4f575d',gl2=(lx,lz)=>{const p=f(lx,0,lz);return ground(p[0],p[2])-y};
+ // on a slope the walls reach all the way down to the lowest corner
+ let lo=0;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])lo=Math.min(lo,gl2(a*w/2,b*d/2));
+ q.box(f,0,lo-2.5,0,w,H-lo+2.5,d,metal);for(let x=-w/2+.5;x<w/2;x+=.7){q.box(f,x,0,d/2+.02,.08,H,.04,rib);q.box(f,x,0,-d/2-.02,.08,H,.04,rib)}for(let z=-d/2+.5;z<d/2;z+=.7){q.box(f,w/2+.02,0,z,.04,H,.08,rib);q.box(f,-w/2-.02,0,z,.04,H,.08,rib)}
  // low gable roof
  const R=1.3;q.quad(f(-w/2-.3,H,d/2+.4),f(w/2+.3,H,d/2+.4),f(w/2+.3,H+R,0),f(-w/2-.3,H+R,0),'#5d666c');q.quad(f(w/2+.3,H,-d/2-.4),f(-w/2-.3,H,-d/2-.4),f(-w/2-.3,H+R,0),f(w/2+.3,H+R,0),'#5d666c');
  q.tri(f(-w/2,H,d/2),f(-w/2,H,-d/2),f(-w/2,H+R,0),metal);q.tri(f(w/2,H,-d/2),f(w/2,H,d/2),f(w/2,H+R,0),metal);
@@ -2941,10 +2943,20 @@ function lkBuild(){for(const s of LKS){try{const n=nearRoad(s.x,s.z);let nx=0,nz
  // bay door, side door, pad, barrels
  q.box(f,-w/2+3.4,0,d/2+.05,4.2,3.4,.08,'#9aa2a8');for(let k=1;k<11;k++)q.box(f,-w/2+3.4,k*.31,d/2+.1,4.15,.03,.03,'#7f878d');q.box(f,-w/2+3.4,3.4,d/2+.1,4.5,.2,.15,trim);
  q.box(f,w/2-2.2,0,d/2+.05,1.1,2.2,.08,'#55606a');q.box(f,w/2-1.85,1.05,d/2+.11,.06,.2,.06,'#cfd3d6');q.box(f,w/2-2.2,2.45,d/2+.12,.35,.2,.2,'#f5e7a3');
- q.box(f,0,-.3,d/2+1.6,w,.3,3.2,'#9e9a92');for(const[bx,bz]of[[w/2+.8,d/2-1],[w/2+.8,d/2-1.9],[w/2+1.6,d/2-1.4]]){q.box(f,bx,0,bz,.65,1,.65,'#2f5a8a');q.box(f,bx,1,bz,.68,.05,.68,'#244a73')}
+ // concrete loading dock out front: solid down to the ground, with steps down from the side door when it stands high
+ let pd=0;for(let a=-1;a<=1;a+=.25)for(let b=0;b<=1;b+=.25)pd=Math.min(pd,gl2(a*w/2,d/2+b*3.2));const drop=-pd,z0=d/2+3.2,sx=w/2-2.2;
+ q.box(f,0,-drop-.6,d/2+1.6,w,drop+.6,3.2,'#9e9a92');q.box(f,0,-.04,z0-.05,w,.04,.1,'#8a867e');
+ let nS=0,rise=0;if(drop>.3){nS=Math.ceil(drop/.2);rise=drop/nS;for(let i=1;i<=nS;i++)q.box(f,sx,-drop-.6,z0+(i-.5)*.3,1.6,drop+.6-rise*i,.3,i%2?'#a6a29a':'#9a968e');
+  if(drop>.7){const rm=new T.MeshLambertMaterial({color:0x3d4247});for(const e of[-.85,.85]){const zb=z0+nS*.3-.15;q.box(f,sx+e,0,z0+.03,.06,1,.06,'#3d4247');q.box(f,sx+e,-drop,zb,.06,1,.06,'#3d4247');
+  const A=new T.Vector3(...f(sx+e,.97,z0+.03)),B=new T.Vector3(...f(sx+e,-drop+.97,zb)),m=new T.Mesh(new T.BoxGeometry(.06,.06,A.distanceTo(B)),rm);m.position.copy(A).add(B).multiplyScalar(.5);m.lookAt(B);m.castShadow=true;world.add(m)}}}
+ {const P=[s.x,s.z,r,w,d,z0,sx,nS,rise,y];(window.WALKS=window.WALKS||[]).push((X,Z)=>{const dx=X-P[0],dz=Z-P[1],c=Math.cos(P[2]),sn=Math.sin(P[2]),lx=c*dx-sn*dz,lz=sn*dx+c*dz;
+  if(Math.abs(lx)<=P[3]/2&&lz>=P[4]/2&&lz<=P[5])return P[9];if(P[7]&&Math.abs(lx-P[6])<=.8&&lz>P[5]&&lz<P[5]+P[7]*.3){const i=Math.floor((lz-P[5])/.3)+1;return P[9]-P[8]*i}return -1e9})}
+ if(drop>.6){const c=f(0,0,d/2+1.6);addOBB(c[0],c[2],r,w/2,1.6,y-drop-1,y-.08)}
+ // wheelie bins sit on the ground beside the building
+ for(const[bx,bz]of[[w/2+.8,d/2-1],[w/2+.8,d/2-1.9],[w/2+1.6,d/2-1.4]]){const by=gl2(bx,bz);q.box(f,bx,by,bz,.65,1,.65,'#2f5a8a');q.box(f,bx,by+1,bz,.68,.05,.68,'#244a73')}
  // high windows (dark when nothing's running)
  const winX=s.big?[-6,-2,2,6]:[-4,0,4];for(const x of winX)q.box(f,x,H-1.15,-d/2-.05,1.6,.6,.06,'#1c2228');for(const x of winX.slice(1))q.box(f,x,H-1.15,d/2+.05,1.4,.6,.06,'#1c2228');
- world.add(q.mesh(mat));addOBB(s.x,s.z,r,w/2,d/2,y-3,y+H+R);addOBB(...(p=>[p[0],p[2]])(f(w/2+1.2,0,d/2-1.4)),r,.8,.9,y-1,y+1.1);
+ world.add(q.mesh(mat));addOBB(s.x,s.z,r,w/2,d/2,y-3,y+H+R);{const by=gl2(w/2+1.2,d/2-1.4);addOBB(...(p=>[p[0],p[2]])(f(w/2+1.2,0,d/2-1.4)),r,.8,.9,y+by-1,y+by+1.1)}
  // window glow in the batch's color
  const gl=new T.MeshBasicMaterial({color:0x7dff6a,transparent:true,opacity:.85}),gg=new T.Group();for(const x of winX){const m=new T.Mesh(new T.PlaneGeometry(1.5,.5),gl);const p=f(x,H-.85,-d/2-.09);m.position.set(p[0],p[1],p[2]);m.rotation.y=r+PI;gg.add(m)}
  for(const x of winX.slice(1)){const m=new T.Mesh(new T.PlaneGeometry(1.3,.5),gl);const p=f(x,H-.85,d/2+.09);m.position.set(p[0],p[1],p[2]);m.rotation.y=r;gg.add(m)}gg.visible=false;world.add(gg);LK.glow[s.k]=[gg,gl];

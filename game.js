@@ -198,14 +198,14 @@ function props(){const q=new G();
   // the Hornets' red, white and black "C" at midfield
   try{const cv=document.createElement('canvas');cv.width=1024;cv.height=740;const c=cv.getContext('2d'),W=1024,H=740,mx=W/2,my=H/2;
    c.fillStyle='#141414';c.beginPath();c.ellipse(mx,my,W/2-4,H/2-4,0,0,PI*2);c.fill();
-   const lp=(l,r,h)=>{c.beginPath();c.moveTo(l,my);c.bezierCurveTo(l+(r-l)*.2,my-h,l+(r-l)*.8,my-h,r,my-h*.18);c.lineTo(r,my+h*.18);c.bezierCurveTo(l+(r-l)*.8,my+h,l+(r-l)*.2,my+h,l,my);c.closePath()},lens=(l,r,h)=>{lp(l,r,h);c.fill()};
+   const lp=(l,r,h,keep)=>{if(!keep)c.beginPath();c.moveTo(l,my);c.bezierCurveTo(l+(r-l)*.2,my-h,l+(r-l)*.8,my-h,r,my-h*.18);c.lineTo(r,my+h*.18);c.bezierCurveTo(l+(r-l)*.8,my+h,l+(r-l)*.2,my+h,l,my);c.closePath()},lens=(l,r,h)=>{lp(l,r,h);c.fill()};
    c.fillStyle='#f4f4f0';lens(40,965,330);c.fillStyle='#c8102e';lens(70,940,300);c.fillStyle='#f4f4f0';lens(215,830,165);c.fillStyle='#141414';lens(240,812,140);
    // the open side of the C: a black bar with white edges running out to the right
-   c.save();lp(40,965,330);c.clip();c.fillStyle='#141414';c.fillRect(600,my-82,420,164);c.restore();c.save();c.beginPath();c.moveTo(70,my);c.bezierCurveTo(70+870*.2,my-300,70+870*.8,my-300,940,my-54);c.lineTo(940,my+54);c.bezierCurveTo(70+870*.8,my+300,70+870*.2,my+300,70,my);c.closePath();c.clip();c.fillStyle='#f4f4f0';c.fillRect(600,my-82,420,164);c.fillStyle='#141414';c.fillRect(590,my-58,440,116);c.restore();
+   c.save();lp(40,965,330);c.clip();c.fillStyle='#141414';c.fillRect(600,my-82,420,164);c.restore();c.save();lp(40,965,330);lp(240,812,140,1);c.clip('evenodd');c.fillStyle='#f4f4f0';c.fillRect(600,my-82,420,164);c.fillStyle='#141414';c.fillRect(590,my-58,440,116);c.restore();
    c.globalCompositeOperation='destination-in';c.beginPath();c.ellipse(mx,my,W/2-4,H/2-4,0,0,PI*2);c.fill();c.globalCompositeOperation='source-over';
    const tx=new T.CanvasTexture(cv);tx.anisotropy=8;if(T.SRGBColorSpace)tx.colorSpace=T.SRGBColorSpace;
    const lw=14,lh=lw*H/W,cz=(z0+z1)/2,m=new T.Mesh(new T.PlaneGeometry(lw,lh),new T.MeshLambertMaterial({map:tx,alphaTest:.5,polygonOffset:true,polygonOffsetFactor:-16,polygonOffsetUnits:-60}));
-   m.rotation.set(-PI/2,0,-PI/2);m.position.set(cx,tri(cx,cz)+.05,cz);m.receiveShadow=true;m.renderOrder=2;world.add(m)}catch(e){console.warn('field logo',e)}}
+   m.rotation.set(-PI/2,0,-PI/2);m.position.set(cx,tri(cx,cz)+.24,cz);m.receiveShadow=true;m.renderOrder=2;world.add(m)}catch(e){console.warn('field logo',e)}}
  for(const b of D.b)if(b.k=='grandstand'){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<b.p.length;i+=2){x0=Math.min(x0,b.p[i]);x1=Math.max(x1,b.p[i]);z0=Math.min(z0,b.p[i+1]);z1=Math.max(z1,b.p[i+1])}}
  for(const[n,x,z]of D.places){const r=0,y=tri(x,z),f=tf(x,y,z,r);q.box(f,0,-1,0,10,5.5,16,'#f0ede4');q.quad(f(-5.5,4.4,8.4),f(-5.5,4.4,-8.4),f(0,8,-8.4),f(0,8,8.4),'#4a4744');q.quad(f(5.5,4.4,8.4),f(5.5,4.4,-8.4),f(0,8,-8.4),f(0,8,8.4),'#4a4744');q.tri(f(-5,4.5,8),f(5,4.5,8),f(0,7.8,8),'#f0ede4');q.box(f,0,6,6,2,5,2,'#f0ede4');q.box(f,0,11,6,.2,2,.2,'#e8d9a0');q.box(f,0,12,6,1,.2,.2,'#e8d9a0');q.box(f,0,0,8.05,1.8,2.5,.1,'#7a2a22');sign(world,n,x,y+3.6,z+8.2,0,7,.8,{bg:'#f0ede4',fg:'#222'});addOBB(x,z,0,5,8,-50,200)}
  world.add(q.mesh(mat))}

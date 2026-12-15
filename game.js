@@ -2812,17 +2812,26 @@ function m45Realist5(show,B,bye){if(!S.cornWon){if(CORN.st=='hold')return bye('�
  S.cornWon=0;CORN.st='';REAL.m=10;REAL.told=0;realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);
  lkChoose(show,B,`<p>“I watched the whole thing from my porch. Their lieutenant laid out on Lane Street? They ain’t coming back around here.”</p><p>“I ain’t paying you for this one. I’m doing you better: you get your own lockup. My product, your spot, your cut.”</p>`)}
 //M45_END
-// ---- McGuire's drug lockups: the reward for holding his corner. A small warehouse where your people grow weed, cut and bag cocaine,
-// or cook meth. Buy a batch of one type; it produces for 3 in-game days (one game day = 24 real minutes), then you restock.
-// Rival crews sometimes raid it: get there and run them off or lose the money sitting in it.
+// ---- McGuire's drug lockups: the reward for holding his corner. A small warehouse where your crew grows weed, cuts and bags cocaine,
+// or cooks meth. Buy a batch on the computer inside; it runs for a few in-game days (one game day = 24 real minutes), then you restock.
+// Upgrades: five tiers per product (shorter batches and more output: fully upgraded, all three earn the same per minute),
+// plus security cameras, an armed guard and a bigger crew that runs a second batch of a different product at the same time.
+// Rival crews raid it now and then: run them off or lose the money in it and one of your batches.
 const LKS=[{k:1,n:'South 3rd Street',x:-1175.3,z:-268.2,big:0},{k:2,n:'Wilson Drive',x:856.6,z:171.3,big:1},{k:3,n:'Long Alley',x:-120.1,z:-646.6,big:0}];
-const LKT={w:{n:'Weed',v:'grow weed',cost:600,day:350,col:'#7dff6a'},c:{n:'Cocaine',v:'cut and bag cocaine',cost:2000,day:1170,col:'#f4f6ff'},m:{n:'Meth',v:'cook meth',cost:5000,day:2920,col:'#79d8ff'}};
-const LK_DAYS=3,LK_RAID_T=150;
+const LKT={w:{n:'Weed',v:'grow weed',cost:600,pay:1050,col:'#7dff6a',d5:24,m5:2.88},c:{n:'Cocaine',v:'cut and bag cocaine',cost:2000,pay:3510,col:'#f4f6ff',d5:48,m5:1.95},m:{n:'Meth',v:'cook meth',cost:5000,pay:8760,col:'#79d8ff',d5:72,m5:1.4}};
+const LKTIER={w:['Better grow lights','Hydroponic tables','Extra grow row','Air circulation','CO2 system and a second grower'],c:['Digital scales','Vacuum sealer','Third cutting table','Pill press','Brick press and a money counter'],m:['Fume hood','Steel reaction vessel','Glassware rack','Cooling tanks','Second cook']};
+const LK_TIER_COST=[1500,3000,5000,7000,9000];
+const LKB={cam:{n:'Security cameras',c:2500,d:'Early warning on raids and 60 extra seconds to get there.'},guard:{n:'Armed guard',c:4000,d:'Stands at your door and fights raiders with you.'},crew:{n:'Bigger crew',c:15000,d:'Run a second batch at the same time. It has to be a different product.'}};
+const LK_RAID_T=150;
 const LK={lt:null,raid:null,saveT:0,tags:{},glow:{}};
-(()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,+v.c||0);S.lkH=+v.h||0;S.lkNext=+v.nx||0;S.lkType=LKT[v.t]?v.t:'';S.lkLeft=Math.max(0,+v.l||0);S.lkcTot=Math.max(0,+v.tc||0)}catch(e){S.lockup=0;S.lkCash=0;S.lkH=0;S.lkNext=0;S.lkType='';S.lkLeft=0}})();
-function lkSave(){try{localStorage.gtaLock=JSON.stringify({k:S.lockup|0,c:+(S.lkCash||0).toFixed(2),h:+(S.lkH||0).toFixed(3),nx:+(S.lkNext||0).toFixed(3),t:S.lkType||'',l:+(S.lkLeft||0).toFixed(3),tc:+(S.lkcTot||0).toFixed(2)})}catch(e){}}
+(()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,+v.c||0);S.lkH=+v.h||0;S.lkNext=+v.nx||0;S.lkcTot=Math.max(0,+v.tc||0);
+ S.lkB=Array.isArray(v.b)?v.b.filter(b=>b&&LKT[b.t]).map(b=>({t:b.t,l:Math.max(0,+b.l||0),d:+b.d||72,r:+b.r||0})):[];if(!v.b&&LKT[v.t]&&+v.l>0)S.lkB=[{t:v.t,l:+v.l,d:72,r:LKT[v.t].pay/72}];
+ const u=v.u||{};S.lkUp={w:Math.min(5,u.w|0),c:Math.min(5,u.c|0),m:Math.min(5,u.m|0),cam:u.cam?1:0,guard:u.guard?1:0,crew:u.crew?1:0}}catch(e){S.lockup=0;S.lkCash=0;S.lkH=0;S.lkNext=0;S.lkB=[];S.lkUp={w:0,c:0,m:0,cam:0,guard:0,crew:0}}})();
+function lkSave(){try{localStorage.gtaLock=JSON.stringify({k:S.lockup|0,c:+(S.lkCash||0).toFixed(2),h:+(S.lkH||0).toFixed(3),nx:+(S.lkNext||0).toFixed(3),tc:+(S.lkcTot||0).toFixed(2),b:S.lkB.map(b=>({t:b.t,l:+b.l.toFixed(3),d:b.d,r:+b.r.toFixed(4)})),u:S.lkUp})}catch(e){}}
 const lkSpot=k=>LKS.find(s=>s.k==k);
-// a small corrugated-metal warehouse: bay door, side door, high windows, roof vents
+// a batch at tier n: length in game hours and total payout
+function lkStats(t,n){const T=LKT[t],f=(n|0)/5,d=Math.round(72+(T.d5-72)*f),pay=T.pay*(1+(T.m5-1)*f);return{d,pay,profit:pay-T.cost,perH:(pay-T.cost)/d}}
+const lkRun=()=>S.lkB.filter(b=>b.l>0);
 function lkBuild(){for(const s of LKS){try{const n=nearRoad(s.x,s.z);let nx=0,nz=1;if(n){const[a,b,c,d]=n[0],dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,t=clamp(((s.x-a)*dx+(s.z-b)*dz)/L,0,1),px=a+dx*t,pz=b+dz*t,l=Math.hypot(px-s.x,pz-s.z)||1;nx=(px-s.x)/l;nz=(pz-s.z)/l}
  const r=Math.atan2(nx,nz),w=s.big?18:13,d=s.big?12:9,H=s.big?5:4.2;let y=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])y=Math.max(y,ground(s.x+Math.cos(r)*a*w/2+Math.sin(r)*b*d/2,s.z-Math.sin(r)*a*w/2+Math.cos(r)*b*d/2));
  const q=new G(),f=tf(s.x,y,s.z,r),metal='#7b858c',rib='#69737a',trim='#4f575d';
@@ -2843,81 +2852,112 @@ function lkBuild(){for(const s of LKS){try{const n=nearRoad(s.x,s.z);let nx=0,nz
  for(const x of winX.slice(1)){const m=new T.Mesh(new T.PlaneGeometry(1.3,.5),gl);const p=f(x,H-.85,d/2+.09);m.position.set(p[0],p[1],p[2]);m.rotation.y=r;gg.add(m)}gg.visible=false;world.add(gg);LK.glow[s.k]=[gg,gl];
  const tag=label('Your lockup','#7a3fb0');tag.scale.multiplyScalar(.5);const tp=f(w/2-2.2,3.3,d/2+.6);tag.position.set(tp[0],tp[1],tp[2]);tag.visible=false;world.add(tag);LK.tags[s.k]=tag;
  const dp=f(w/2-2.2,0,d/2+1.4);s.dx=dp[0];s.dz=dp[2];s.r=r;s.y=y}catch(e){console.warn('lockup',e)}}lkShow()}
-function lkShow(){for(const s of LKS){const t=LK.tags[s.k];if(t)t.visible=S.lockup==s.k;const g=LK.glow[s.k];if(g){const on=S.lockup==s.k&&!!S.lkType&&S.lkLeft>0;g[0].visible=on;if(on)g[1].color.set(LKT[S.lkType].col)}}}
-const lkDaysLeft=()=>Math.max(0,S.lkLeft||0)/24;
-function lkUI(){const s=lkSpot(S.lockup),T0=LKT[S.lkType],run=T0&&S.lkLeft>0,c=Math.floor(S.lkCash||0),B=(t,id,p)=>`<button id="${id}"${p?' class="p"':''}>${t}</button>`;
- let h=`<h2>Lockup computer · ${s.n}</h2>`;
- if(run)h+=`<p>Your people are working: they <b>${T0.v}</b> here. This batch has <b>${lkDaysLeft().toFixed(1)} days</b> left and makes ${money(T0.day)} a day.</p>`;
- else h+=`<p>${T0?'The last batch is done. Restock to get your people back to work.':'Nothing’s running yet. Pick what your people make here.'} Each batch runs for ${LK_DAYS} days.</p>`;
- h+=`<p style="font-weight:800">Waiting to be collected: ${money(c)}</p>`;
- if(!run)h+=Object.entries(LKT).map(([k,t])=>`<div class="row"><b>${t.n}</b><span>${money(t.cost)} · makes ${money(t.day)}/day (${money(t.day*LK_DAYS)} total)</span></div>`).join('');
- $('menub').innerHTML=h+`<div class="act">${c>=1?B('Collect '+money(c),'lkc',1):''}${run?'':Object.entries(LKT).map(([k,t])=>B(`Buy ${t.n.toLowerCase()} (${money(t.cost)})`,'lkb_'+k)).join('')}${B('Done','lkx')}</div>`;dlg('menu',true);
- if($('lkc'))$('lkc').onclick=()=>{S.money+=c;S.lkCash-=c;S.lkcTot=(S.lkcTot||0)+c;lkSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast(`You collect ${money(c)}.`,2200);lkUI()};
- for(const k of Object.keys(LKT)){const b=$('lkb_'+k);if(b)b.onclick=()=>{const t=LKT[k];if(S.money<t.cost){toast(`You need ${money(t.cost)} for a ${t.n.toLowerCase()} batch.`,2400);return}S.money-=t.cost;S.lkType=k;S.lkLeft=LK_DAYS*24;lkSave();lkShow();save();hud();snd(660,.12);setTimeout(()=>snd(880,.15),120);toast(`Your people are ready to ${t.v}. The batch runs for ${LK_DAYS} days.`,3200);lkUI()}}
- $('lkx').onclick=()=>dlg('menu',false);try{lkStage()}catch(e){}}
-
-// inside the lockup: a computer by the door to buy batches and collect, and your crew at work on whatever you bought
+function lkShow(){const run=lkRun();for(const s of LKS){const t=LK.tags[s.k];if(t)t.visible=S.lockup==s.k;const g=LK.glow[s.k];if(g){const on=S.lockup==s.k&&run.length>0;g[0].visible=on;if(on)g[1].color.set(LKT[run[0].t].col)}}lkGuardPlace()}
+// the armed guard stands by your door
+function lkGuardPlace(){const s=lkSpot(S.lockup);if(!S.lkUp||!S.lkUp.guard||!s||s.dx==null){if(LK.gd){world.remove(LK.gd.m);LK.gd=null}return}
+ if(!LK.gd){const m=person('#1b1b1d','#111');const t=label('Guard','#14201a');t.scale.multiplyScalar(.42);t.position.y=2.2;m.add(t);world.add(m);LK.gd={m,hp:100,ko:0,cd:0}}
+ const g=LK.gd;if(!LK.raid){g.hx=s.dx+Math.cos(s.r)*1.6;g.hz=s.dz-Math.sin(s.r)*1.6;g.x=g.hx;g.z=g.hz;g.hp=100;g.ko=0;g.m.rotation.set(0,s.r,0);g.m.position.set(g.x,ground(g.x,g.z),g.z)}}
+// ---- the computer
+function lkMoney(n){return money(Math.round(n))}
+function lkUI(view){const s=lkSpot(S.lockup),U=S.lkUp,c=Math.floor(S.lkCash||0),B=(t,id,p,dis)=>`<button id="${id}"${p?' class="p"':''}${dis?' disabled style="opacity:.45"':''}>${t}</button>`,slots=U.crew?2:1;let h,btn='';
+ if(view=='up'){h=`<h2>Upgrades · ${s.n}</h2><p style="opacity:.8">Product upgrades apply to your next batch of that product. Fully upgraded, weed, cocaine and meth all earn the same per minute.</p>`;
+  for(const[k,T]of Object.entries(LKT)){const n=U[k],cur=lkStats(k,n),nx=n<5?lkStats(k,n+1):null;h+=`<div class="row" style="align-items:flex-start"><div><b>${T.n}</b> · tier ${n}/5<br><span style="opacity:.8">${(cur.d/24).toFixed(1)} days · pays ${lkMoney(cur.pay)} · ${lkMoney(cur.perH*24)}/day profit</span>${nx?`<br><span style="opacity:.8">Next: ${LKTIER[k][n]} → ${(nx.d/24).toFixed(1)} days, pays ${lkMoney(nx.pay)}</span>`:''}</div>${nx?B(lkMoney(LK_TIER_COST[n]),'lu_'+k):'<b style="color:#2e8b3e">Maxed</b>'}</div>`}
+  for(const[k,b]of Object.entries(LKB))h+=`<div class="row" style="align-items:flex-start"><div><b>${b.n}</b><br><span style="opacity:.8">${b.d}</span></div>${U[k]?'<b style="color:#2e8b3e">Owned</b>':B(lkMoney(b.c),'lb_'+k)}</div>`;
+  btn=B('Back','lkback',1)}
+ else{h=`<h2>Lockup computer · ${s.n}</h2>`;
+  for(let i=0;i<slots;i++){const b=S.lkB[i],run=b&&b.l>0;if(run){const T=LKT[b.t];h+=`<p><b>${slots>1?'Batch '+(i+1)+': ':''}${T.n}</b>: your crew is working. ${(b.l/24).toFixed(1)} of ${(b.d/24).toFixed(1)} days left, making ${lkMoney(b.r*24)} a day.</p>`}
+   else{const other=S.lkB[1-i],ot=other&&other.l>0?other.t:'';h+=`<p><b>${slots>1?'Batch '+(i+1)+': ':''}nothing running.</b> Pick what your crew makes${ot?` (not ${LKT[ot].n.toLowerCase()}, that’s already running)`:''}:</p>`;
+    for(const[k,T]of Object.entries(LKT)){if(k==ot)continue;const st=lkStats(k,U[k]);btn+=B(`${T.n} · ${lkMoney(T.cost)} → ${lkMoney(st.pay)} in ${(st.d/24).toFixed(1)} days`,`lkbuy_${i}_${k}`)}}}
+  h+=`<p style="font-weight:800">Waiting to be collected: ${lkMoney(c)}</p>`;btn=(c>=1?B('Collect '+lkMoney(c),'lkc',1):'')+btn+B('Upgrades','lkup')}
+ $('menub').innerHTML=h+`<div class="act" style="flex-wrap:wrap">${btn}${B('Done','lkx')}</div>`;dlg('menu',true);
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('lkx',()=>dlg('menu',false));on('lkup',()=>lkUI('up'));on('lkback',()=>lkUI());
+ on('lkc',()=>{S.money+=c;S.lkCash-=c;S.lkcTot=(S.lkcTot||0)+c;lkSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast(`You collect ${lkMoney(c)}.`,2200);lkUI()});
+ for(let i=0;i<2;i++)for(const k of Object.keys(LKT))on(`lkbuy_${i}_${k}`,()=>{const T=LKT[k];if(S.money<T.cost){toast(`You need ${lkMoney(T.cost)} for a ${T.n.toLowerCase()} batch.`,2400);return}const st=lkStats(k,S.lkUp[k]);S.money-=T.cost;S.lkB[i]={t:k,l:st.d,d:st.d,r:st.pay/st.d};lkSave();lkShow();save();hud();snd(660,.12);setTimeout(()=>snd(880,.15),120);toast(`Your crew is ready to ${T.v}. The batch runs ${(st.d/24).toFixed(1)} days. Step outside and back in to see them set up.`,3800);lkUI()});
+ for(const k of Object.keys(LKT))on('lu_'+k,()=>{const n=S.lkUp[k],cost=LK_TIER_COST[n];if(S.money<cost){toast(`You need ${lkMoney(cost)}.`,2000);return}S.money-=cost;S.lkUp[k]=n+1;lkSave();save();hud();snd(880,.15);toast(`${LKTIER[k][n]} installed. Your next ${LKT[k].n.toLowerCase()} batch gets it.`,3200);lkUI('up')});
+ for(const k of Object.keys(LKB))on('lb_'+k,()=>{const b=LKB[k];if(S.money<b.c){toast(`You need ${lkMoney(b.c)}.`,2000);return}S.money-=b.c;S.lkUp[k]=1;lkSave();save();hud();lkShow();snd(880,.15);toast(`${b.n}: done.`,2400);lkUI('up')})}
+// ---- inside: one or two work areas, each showing its product and the upgrades you've bought for it
 function lkWorker(shirt,pants,hair,skin){const g=new T.Group(),q=new G(),f=tf(0,0,0,0);q.box(f,-.11,0,0,.18,.82,.2,pants);q.box(f,.11,0,0,.18,.82,.2,pants);q.box(f,0,.8,0,.48,.62,.28,shirt);q.box(f,0,1.45,0,.26,.28,.26,skin);q.box(f,0,1.67,-.04,.29,.1,.3,hair);for(const e of[-.06,.06])q.box(f,e,1.6,.131,.035,.035,.01,'#222');g.add(q.mesh(mat));
  const arm=x=>{const a=new T.Group(),aq=new G(),af=tf(0,0,0,0);aq.box(af,0,-.56,0,.13,.58,.18,shirt);aq.box(af,0,-.62,0,.12,.1,.14,skin);a.add(aq.mesh(mat));a.position.set(x,1.38,0);g.add(a);return a};return{g,aL:arm(-.31),aR:arm(.31)}}
-function lkEnter(){if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2400);return}const t=S.lkType&&S.lkLeft>0?S.lkType:'';S.place='lockup';S.mode='in';room.clear();const w=14,d=10,Hh=4,q=new G(),f=tf(0,0,0,0),obs=[],ob=(x,z,hw,hd)=>obs.push([x,z,hw,hd]);
+const LK_SK=['#e7bd9b','#c98f67','#8a5a3c'];
+function lkStation(q,f,ob,add,t,n,X,wid){const glass=()=>new T.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:.45});
+ if(t=='w'){const rows=n>=3?[-.6,-2.4,-4.1]:[-.9,-3.2],L=wid;for(const z of rows){q.box(f,X,0,z,L,.42,.7,n>=2?'#e8e8e4':'#5a3d26');ob(X,z,L/2,.38);for(let x=X-L/2+.35;x<=X+L/2-.3;x+=.75){const h=.5+Math.abs(Math.sin(x*3+z))*.35+(n>=4?.12:0);q.box(f,x,.42,z,.06,h,.06,'#3f6b2a');q.box(f,x,.42+h*.45,z,.42,.16,.42,'#4f8f34');q.box(f,x,.42+h*.7,z,.32,.15,.32,'#5fa83e');q.box(f,x,.42+h,z,.18,.18,.18,'#77c24b')}
+   if(n>=2){q.box(f,X,.44,z+.42,L,.06,.06,'#f2f2f2');q.box(f,X-L/2-.3,0,z,.5,.7,.5,'#2f6fe0')}
+   const m=new T.Mesh(new T.PlaneGeometry(L-.4,n>=1?.7:.5),new T.MeshBasicMaterial({color:n>=1?0xfff4e6:0xe6c6ff,side:T.DoubleSide}));m.rotation.x=PI/2;m.position.set(X,3.2,z);room.add(m);q.box(f,X,3.25,z,L-.2,.08,.8,'#333')}
+  if(n>=4)for(const zz of[-1.5,-3.5]){q.box(f,X+L/2+.6,1.8,zz,.12,.8,.8,'#555');q.box(f,X+L/2+.53,1.8,zz,.02,.6,.6,'#222')}
+  if(n>=5){for(const k of[0,1,2]){q.box(f,X-L/2+.4+k*.5,0,-5.2+.35,.32,1.3,.32,'#2f8a4a');q.box(f,X-L/2+.4+k*.5,1.3,-5.2+.35,.12,.15,.12,'#bbb')}}
+  const a=add(lkWorker('#5b6b3a','#2b2f36','#2b2320',LK_SK[0]),X-L/2+.6,rows[0]-.9,PI/2);const can=new G();can.box(tf(0,0,0,0),0,-.75,.12,.22,.22,.3,'#3c8f4a');a.aR.add(can.mesh(mat));a.kind='water';a.x0=X-L/2+.6;a.x1=X+L/2-.6;
+  add(lkWorker('#8a6a3a','#3b4658','#1a1410',LK_SK[1]),X,rows[1]-.85,0).kind='trim';if(n>=5)add(lkWorker('#3c5a3c','#22262e','#3a2a1a',LK_SK[2]),X+L/4,rows[rows.length-1]+.85,PI).kind='trim'}
+ else if(t=='c'){const tb=(x,z)=>{q.box(f,x,0,z,3.2,.85,1.3,'#d9d6cf');q.box(f,x,.85,z,3.3,.04,1.4,'#f2f2f0');ob(x,z,1.65,.7);for(let k=0;k<4;k++){q.box(f,x-1.1+k*.7,.89,z-.2,.3,.06,.25,'#ffffff');q.box(f,x-1.1+k*.7+.15,.89,z+.35,.12,.08,.08,'#e8eef8')}};tb(X,-2);
+  if(n>=1)for(const dx of[-1.3,1.3]){q.box(f,X+dx,.89,z0(-2)+.1,.3,.06,.3,'#2a2a2a');q.box(f,X+dx,.95,-2+.1,.22,.01,.12,'#5fe08a')}
+  if(n>=2){q.box(f,X+1.9,0,-2,.7,1.1,.7,'#5d6168');q.box(f,X+1.9,1.1,-2,.6,.08,.5,'#2a2a2a');ob(X+1.9,-2,.38,.38)}
+  if(n>=3){tb(X,-4.1);add(lkWorker('#ececea','#2b2f36','#2b2320',LK_SK[2]),X+.6,-3.1,PI).kind='bag'}
+  if(n>=4){q.box(f,X-2.1,0,-4.3,.9,1.8,.9,'#4c545c');q.box(f,X-2.1,1.8,-4.3,.5,.4,.5,'#7a8288');ob(X-2.1,-4.3,.48,.48)}
+  if(n>=5){for(let i=0;i<8;i++)q.box(f,X+1.6+(i%2)*.5,(i/2|0)*.18,-4.6,.45,.16,.36,'#c8b089');q.box(f,X+2.2,0,-3.2,.8,.8,.6,'#3a3a3a');q.box(f,X+2.2,.8,-3.2,.5,.25,.4,'#2a5a2a')}
+  add(lkWorker('#f0f0ee','#2b2f36','#1a1410',LK_SK[0]),X-.6,-1.2,PI).kind='cut';add(lkWorker('#d9d9d6','#22262e','#3a2a1a',LK_SK[1]),X+.6,-2.85,0).kind='bag'}
+ else if(t=='m'){const liq=new T.MeshBasicMaterial({color:0x6fd8ff}),grn=new T.MeshBasicMaterial({color:0x8dff6a}),z=-2.2;
+  q.box(f,X,0,z,3.6,.9,1.2,'#9aa3aa');q.box(f,X,.9,z,3.7,.04,1.3,'#c4ccd2');ob(X,z,1.85,.65);q.box(f,X-1.2,.94,z,.5,.12,.5,'#222');q.box(f,X-1.2,1.02,z,.3,.02,.3,'#ff7a1a');
+  for(let k=0;k<3;k++){const b=new T.Mesh(new T.CylinderGeometry(.11,.11,.3,12),glass());b.position.set(X+.1+k*.45,1.09,z-.25);room.add(b);const l=new T.Mesh(new T.CylinderGeometry(.1,.1,.16,12),k==1?grn:liq);l.position.set(X+.1+k*.45,1.02,z-.25);room.add(l)}
+  const fl=new T.Mesh(new T.SphereGeometry(.2,14,10),glass());fl.position.set(X-1.2,1.3,z);room.add(fl);const fq=new T.Mesh(new T.SphereGeometry(.17,12,8),liq);fq.position.copy(fl.position);room.add(fq);(LK.fl=LK.fl||[]).push(fq);const nk=new T.Mesh(new T.CylinderGeometry(.04,.04,.35,8),glass());nk.position.set(X-1.2,1.62,z);room.add(nk);
+  const pts=[[X-1.2,1.78,z],[X-.6,1.95,z],[X+.1,1.6,z-.25],[X+.1,1.24,z-.25]].map(p=>new T.Vector3(...p));room.add(new T.Line(new T.BufferGeometry().setFromPoints(new T.CatmullRomCurve3(pts).getPoints(20)),new T.LineBasicMaterial({color:0xd8f4ff})));
+  q.box(f,X+1.3,.94,z+.25,.6,.03,.4,'#7a8a96');for(let k=0;k<6;k++)q.box(f,X+1.1+(k%3)*.18,.97,z+.15+(k/3|0)*.18,.1,.04,.1,'#8fe3ff');
+  if(n>=1){q.box(f,X,2.3,z,3.4,.6,1.1,'#8a9298');q.box(f,X,2.3,z+.56,3.2,.4,.02,'#1b1f22');q.box(f,X+1.5,2.9,z,.25,1.1,.25,'#8a9298')}
+  if(n>=2){const v=new T.Mesh(new T.CylinderGeometry(.55,.55,1.6,16),new T.MeshLambertMaterial({color:0xb8c0c6}));v.position.set(X+2.1,.8,-4.2);room.add(v);ob(X+2.1,-4.2,.6,.6);q.box(f,X+2.1,1.6,-4.2,.3,.3,.3,'#666')}
+  if(n>=3){q.box(f,X-2.1,0,-4.5,.9,1.9,.45,'#6d6f73');ob(X-2.1,-4.5,.48,.25);for(let r=0;r<3;r++)for(let k=0;k<3;k++){const b=new T.Mesh(new T.CylinderGeometry(.07,.07,.22,8),glass());b.position.set(X-2.4+k*.3,.55+r*.55,-4.4);room.add(b)}}
+  if(n>=4)for(let k=0;k<3;k++){q.box(f,X-.6+k*.65,0,-4.6,.55,1,.55,'#2f6fb0');q.box(f,X-.6+k*.65,1,-4.6,.58,.05,.58,'#1d4a7a')}
+  const hz=(x,zz,h)=>{const o=add(lkWorker('#e8c62a','#e8c62a','#e8c62a','#e7bd9b'),x,zz,h);const m=new G();m.box(tf(0,0,0,0),0,1.42,.14,.2,.16,.06,'#1b1b1b');m.box(tf(0,0,0,0),0,1.36,.18,.1,.1,.06,'#444');o.g.add(m.mesh(mat));o.kind='stir'};
+  hz(X-.4,-1.2,PI);hz(X+.4,-3.3,0);if(n>=5)hz(X+1.4,-1.2,PI)}}
+function z0(v){return v}
+function lkEnter(){if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2400);return}const run=lkRun(),U=S.lkUp;S.place='lockup';S.mode='in';room.clear();LK.fl=[];const w=14,d=10,Hh=4,q=new G(),f=tf(0,0,0,0),obs=[],ob=(x,z,hw,hd)=>obs.push([x,z,hw,hd]);
  for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=-w/2+i,z=-d/2+j;q.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],(i+j)%2?'#8a8a86':'#93938f')}q.box(f,0,Hh,0,w,.1,d,'#6b6f73');
- const wall='#9aa1a6';q.box(f,0,0,-d/2-.1,w,Hh,.2,wall);q.box(f,0,0,d/2+.1,w,Hh,.2,wall);q.box(f,-w/2-.1,0,0,.2,Hh,d,wall);q.box(f,w/2+.1,0,0,.2,Hh,d,wall);for(let x=-w/2+.4;x<w/2;x+=.8){q.box(f,x,0,-d/2+.01,.06,Hh,.04,'#899096')}
+ const wall='#9aa1a6';q.box(f,0,0,-d/2-.1,w,Hh,.2,wall);q.box(f,0,0,d/2+.1,w,Hh,.2,wall);q.box(f,-w/2-.1,0,0,.2,Hh,d,wall);q.box(f,w/2+.1,0,0,.2,Hh,d,wall);for(let x=-w/2+.4;x<w/2;x+=.8)q.box(f,x,0,-d/2+.01,.06,Hh,.04,'#899096');
  q.box(f,0,0,d/2-.04,1.2,2.3,.08,'#55606a');q.box(f,-4,0,d/2-.04,4,3.4,.06,'#9aa2a8');
- // the computer desk by the door
  q.box(f,4.6,0,3.6,1.6,.76,.75,'#4a3424');q.box(f,4.6,.76,3.6,1.7,.05,.8,'#2f2219');q.box(f,4.6,.81,3.45,.7,.45,.05,'#111');q.box(f,4.6,.86,3.42,.62,.36,.02,'#2f6fe0');q.box(f,4.5,.81,3.75,.45,.03,.15,'#222');q.box(f,4.6,0,4.25,.45,.45,.45,'#333');ob(4.6,3.6,.85,.42);
- const W=[],add=(o,x,z,h)=>{o.g.position.set(x,0,z);o.g.rotation.y=h||0;room.add(o.g);W.push(o);return o},skins=['#e7bd9b','#c98f67','#8a5a3c'];
- if(t=='w'){for(const z of[-.6,-2.4,-4.1]){q.box(f,-1.5,0,z,8,.42,.7,'#5a3d26');ob(-1.5,z,4,.38);for(let x=-5.2;x<=2.3;x+=.75){const h=.5+Math.abs(Math.sin(x*3+z))*0.35;q.box(f,x,.42,z,.06,h,.06,'#3f6b2a');q.box(f,x,.42+h*.45,z,.42,.16,.42,'#4f8f34');q.box(f,x,.42+h*.7,z,.32,.15,.32,'#5fa83e');q.box(f,x,.42+h,z,.18,.18,.18,'#77c24b')}}
-  for(const z of[-.6,-2.4,-4.1]){const m=new T.Mesh(new T.PlaneGeometry(7.6,.5),new T.MeshBasicMaterial({color:0xe6c6ff,side:T.DoubleSide}));m.rotation.x=PI/2;m.position.set(-1.5,3.2,z);room.add(m);q.box(f,-1.5,3.25,z,7.8,.08,.6,'#333')}
-  q.box(f,5,0,-2.5,1.6,.8,1.6,'#6b4a33');for(const[x,z]of[[4.6,-2.2],[5,-2.8],[5.4,-2.3]])q.box(f,x,.8,z,.18,.28,.18,'#c9e6c0');ob(5,-2.5,.85,.85);q.box(f,5.6,0,0,.8,2,.5,'#7d8288');ob(5.6,0,.45,.3);
-  const a=add(lkWorker('#5b6b3a','#2b2f36','#2b2320',skins[0]),-4,-1.5,PI/2);const can=new G();can.box(tf(0,0,0,0),0,-.75,.12,.22,.22,.3,'#3c8f4a');a.aR.add(can.mesh(mat));a.kind='water';
-  add(lkWorker('#8a6a3a','#3b4658','#1a1410',skins[1]),0,-3.25,0).kind='trim';add(lkWorker('#3c5a3c','#22262e','#3a2a1a',skins[2]),5,-1.6,PI).kind='bag'}
- else if(t=='c'){for(const[x,z]of[[-3,-2],[2,-2]]){q.box(f,x,0,z,3.6,.85,1.3,'#d9d6cf');q.box(f,x,.85,z,3.7,.04,1.4,'#f2f2f0');ob(x,z,1.85,.7);for(let k=0;k<5;k++){q.box(f,x-1.4+k*.7,.89,z-.2,.3,.06,.25,'#ffffff');q.box(f,x-1.4+k*.7+.15,.89,z+.35,.12,.08,.08,'#e8eef8')}q.box(f,x+1.3,.89,z+.2,.3,.08,.3,'#9aa0a6')}
-  for(let i=0;i<6;i++)for(let j=0;j<(i<3?3:2);j++)q.box(f,-5.6+(i%3)*.5,j*.18,-4.2+(i<3?0:.42),.45,.16,.36,'#c8b089');ob(-5.1,-4,.85,.5);q.box(f,5.5,0,-3.8,1.2,1,.8,'#4c545c');ob(5.5,-3.8,.6,.4);
-  add(lkWorker('#f0f0ee','#2b2f36','#1a1410',skins[0]),-3.6,-1.2,PI).kind='cut';add(lkWorker('#d9d9d6','#22262e','#3a2a1a',skins[1]),-2.2,-2.8,0).kind='bag';add(lkWorker('#e6e6e2','#3b4658','#2b2320',skins[2]),2.4,-1.2,PI).kind='cut'}
- else if(t=='m'){const glass=new T.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:.45}),liq=new T.MeshBasicMaterial({color:0x6fd8ff}),grn=new T.MeshBasicMaterial({color:0x8dff6a});LK.fl=[];
-  for(const[x,z]of[[-3,-2.2],[2.2,-2.2]]){q.box(f,x,0,z,3.8,.9,1.2,'#9aa3aa');q.box(f,x,.9,z,3.9,.04,1.3,'#c4ccd2');ob(x,z,1.95,.65);q.box(f,x-1.2,.94,z,.5,.12,.5,'#222');q.box(f,x-1.2,1.02,z,.3,.02,.3,'#ff7a1a');
-   for(let k=0;k<3;k++){const b=new T.Mesh(new T.CylinderGeometry(.11,.11,.3,12),glass);b.position.set(x+.1+k*.45,1.09,z-.25);room.add(b);const l=new T.Mesh(new T.CylinderGeometry(.1,.1,.16,12),k==1?grn:liq);l.position.set(x+.1+k*.45,1.02,z-.25);room.add(l)}
-   const fl=new T.Mesh(new T.SphereGeometry(.2,14,10),glass);fl.position.set(x-1.2,1.3,z);room.add(fl);const fq=new T.Mesh(new T.SphereGeometry(.17,12,8),liq);fq.position.copy(fl.position);room.add(fq);LK.fl.push(fq);const nk=new T.Mesh(new T.CylinderGeometry(.04,.04,.35,8),glass);nk.position.set(x-1.2,1.62,z);room.add(nk);
-   const pts=[[x-1.2,1.78,z],[x-.6,1.95,z],[x+.1,1.6,z-.25],[x+.1,1.24,z-.25]].map(p=>new T.Vector3(...p));room.add(new T.Line(new T.BufferGeometry().setFromPoints(new T.CatmullRomCurve3(pts).getPoints(20)),new T.LineBasicMaterial({color:0xd8f4ff})));
-   q.box(f,x+1.4,.94,z+.25,.6,.03,.4,'#7a8a96');for(let k=0;k<6;k++)q.box(f,x+1.2+(k%3)*.18,.97,z+.15+(k/3|0)*.18,.1,.04,.1,'#8fe3ff')}
-  for(const[x,z,c]of[[-6,-4,'#2f5a8a'],[-5.3,-4.2,'#d4a017'],[-6,-3.3,'#2f5a8a']]){q.box(f,x,0,z,.6,.95,.6,c);q.box(f,x,.95,z,.63,.05,.63,'#222')}ob(-5.7,-3.8,.7,.7);
-  for(const[x,z,h]of[[-3.4,-1.2,PI],[1.8,-1.2,PI],[-2.6,-3.3,0]]){const o=add(lkWorker('#e8c62a','#e8c62a','#e8c62a','#e7bd9b'),x,z,h);const m=new G();m.box(tf(0,0,0,0),0,1.42,.14,.2,.16,.06,'#1b1b1b');m.box(tf(0,0,0,0),0,1.36,.18,.1,.1,.06,'#444');o.g.add(m.mesh(mat));o.kind='stir'}}
- else{q.box(f,-1,0,-2,3.2,.8,1.2,'#7a5a3a');ob(-1,-2,1.6,.6);for(const x of[-2,0])q.box(f,x,0,-.9,.45,.45,.45,'#333');
-  add(lkWorker('#5b6470','#2b2f36','#1a1410',skins[1]),-2,-.9,PI).kind='idle';add(lkWorker('#7b5a3a','#22262e','#3a2a1a',skins[2]),0,-.9,PI).kind='idle'}
- room.add(q.mesh(mat,0,0));room.add(new T.HemisphereLight(0x9098a8,0x303034,.9));for(const[x,z]of[[-3,-2],[3,-2],[0,2.5]]){const p=new T.PointLight(t=='w'?0xf0d8ff:0xe8ecff,5,10,1.4);p.position.set(x,Hh-.4,z);room.add(p)}
+ if(U.cam){q.box(f,1.2,3.4,d/2-.25,.3,.22,.3,'#2a2a2a');q.box(f,1.2,3.42,d/2-.42,.08,.08,.04,'#ff3030');q.box(f,5.4,1.1,3.3,.5,.35,.05,'#111');q.box(f,5.4,1.12,3.28,.44,.29,.01,'#3a5a3a')}
+ const W=[],add=(o,x,z,h)=>{o.g.position.set(x,0,z);o.g.rotation.y=h||0;room.add(o.g);W.push(o);return o};
+ if(run.length==2){q.box(f,-.3,0,-2.5,.1,2.2,4.6,'#7a8288');lkStation(q,f,ob,add,run[0].t,U[run[0].t],-3.6,4.6);lkStation(q,f,ob,add,run[1].t,U[run[1].t],3,4.6)}
+ else if(run.length==1){const t=run[0].t;if(t=='w')lkStation(q,f,ob,add,t,U[t],-1.5,8);else{lkStation(q,f,ob,add,t,U[t],-3,0);lkStation(q,f,ob,add,t,U[t],2.4,0)}}
+ else{q.box(f,-1,0,-2,3.2,.8,1.2,'#7a5a3a');ob(-1,-2,1.6,.6);for(const x of[-2,0])q.box(f,x,0,-.9,.45,.45,.45,'#333');add(lkWorker('#5b6470','#2b2f36','#1a1410',LK_SK[1]),-2,-.9,PI).kind='idle';add(lkWorker('#7b5a3a','#22262e','#3a2a1a',LK_SK[2]),0,-.9,PI).kind='idle'}
+ room.add(q.mesh(mat,0,0));room.add(new T.HemisphereLight(0x9098a8,0x303034,.9));for(const[x,z]of[[-3,-2],[3,-2],[0,2.5]]){const p=new T.PointLight(run.length&&run[0].t=='w'?0xf0d8ff:0xe8ecff,5,10,1.4);p.position.set(x,Hh-.4,z);room.add(p)}
  LK.W=W;LK.at=0;RM={w,d,obs,seats:[],clerk:new T.Object3D(),cx:99,cz:99};world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
- toast(t?`Your crew is working. They ${LKT[t].v} here. The computer by the door runs the business.`:'Nobody’s working yet. Buy a batch on the computer by the door.',4200)}
-function lkStage(){} // the room only shows what's running when you walk in
+ toast(run.length?`Your crew is working: ${run.map(b=>LKT[b.t].n.toLowerCase()).join(' and ')}. The computer by the door runs the business.`:'Nobody’s working yet. Buy a batch on the computer by the door.',4200)}
 function lkInTick(dt){if(S.place!='lockup'||!LK.W)return;LK.at+=dt;const t=LK.at;
  for(let i=0;i<LK.W.length;i++){const o=LK.W[i],ph=t*3+i*1.7;
-  if(o.kind=='water'){o.g.position.x=-4.4+((Math.sin(t*.35)+1)/2)*6.2;o.aR.rotation.x=-1.1+Math.sin(ph)*.15;o.aL.rotation.x=Math.sin(ph*.5)*.2}
-  else if(o.kind=='trim'){o.aR.rotation.x=-1.3+Math.sin(ph*2.2)*.35;o.aL.rotation.x=-1.0+Math.sin(ph*2.2+1)*.2;o.g.rotation.y=Math.sin(t*.4)*.3}
+  if(o.kind=='water'){o.g.position.x=o.x0+((Math.sin(t*.35+i)+1)/2)*(o.x1-o.x0);o.aR.rotation.x=-1.1+Math.sin(ph)*.15;o.aL.rotation.x=Math.sin(ph*.5)*.2}
+  else if(o.kind=='trim'){o.aR.rotation.x=-1.3+Math.sin(ph*2.2)*.35;o.aL.rotation.x=-1.0+Math.sin(ph*2.2+1)*.2;o.g.rotation.y=(o.g.rotation.y>1?PI:0)+Math.sin(t*.4+i)*.3}
   else if(o.kind=='bag'||o.kind=='cut'){o.aR.rotation.x=-1.25+Math.sin(ph*2.6)*.3;o.aL.rotation.x=-1.25+Math.cos(ph*2.6)*.25;o.aR.rotation.z=Math.sin(ph*1.3)*.15}
   else if(o.kind=='stir'){o.aR.rotation.x=-1.3+Math.sin(ph*1.8)*.12;o.aR.rotation.z=Math.cos(ph*1.8)*.25;o.aL.rotation.x=-.9}
-  else{o.aR.rotation.x=-.3+Math.sin(ph*.5)*.1}}
- if(t>0&&LK.fl)for(let k=0;k<LK.fl.length;k++)LK.fl[k].scale.setScalar(.92+Math.sin(t*6+k)*.08)}
-function lkInAction(){const x=S.ix,z=S.iz;if(Math.hypot(x-4.6,z-3.6)<1.5)return['Use the computer',lkUI];if(z>RM.d/2-1.9&&Math.abs(x)<1.6)return['Leave the lockup',lkLeave];return null}
+  else o.aR.rotation.x=-.3+Math.sin(ph*.5)*.1}
+ if(LK.fl)for(let k=0;k<LK.fl.length;k++)LK.fl[k].scale.setScalar(.92+Math.sin(t*6+k)*.08)}
+function lkInAction(){const x=S.ix,z=S.iz;if(Math.hypot(x-4.6,z-3.6)<1.5)return['Use the computer',()=>lkUI()];if(z>RM.d/2-1.9&&Math.abs(x)<1.6)return['Leave the lockup',lkLeave];return null}
 function lkLeave(){room.visible=false;room.clear();LK.W=null;LK.fl=null;S.mode='walk';S.place=null;world.visible=sky.visible=sun.visible=hemi.visible=true;const s=lkSpot(S.lockup);if(s&&s.dx!=null){S.x=s.dx;S.z=s.dz;S.y=ground(S.x,S.z);S.yaw=s.r+PI}S.pitch=0}
 function lkOffer(){if(!S.lockup||S.mode!='walk')return null;const s=lkSpot(S.lockup);if(!s||s.dx==null||Math.hypot(S.x-s.dx,S.z-s.dz)>2.6)return null;
  if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return['Go into your lockup',lkEnter]}
-function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&((S.lkType&&S.lkLeft>0)||(S.lkCash||0)>=150)}catch(e){return false}}
+// ---- production and raids
+function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&(lkRun().length>0||(S.lkCash||0)>=150)}catch(e){return false}}
 function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}let d=LK.lt==null?0:S.t-LK.lt;if(d<0)d+=24;if(d>14)d=0;LK.lt=S.t;
  if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;
-  if(S.lkType&&S.lkLeft>0){const use=Math.min(d,S.lkLeft);S.lkCash=(S.lkCash||0)+use*LKT[S.lkType].day/24;S.lkLeft-=use;if(S.lkLeft<=0){S.lkLeft=0;lkShow();toast(`Your lockup on ${lkSpot(S.lockup).n} finished its batch. Collect the money and restock.`,4500);snd(660,.15)}}}
+  for(const b of S.lkB){if(!(b.l>0))continue;const use=Math.min(d,b.l);S.lkCash=(S.lkCash||0)+use*b.r;b.l-=use;if(b.l<=0){b.l=0;lkShow();toast(`Your ${LKT[b.t].n.toLowerCase()} batch at ${lkSpot(S.lockup).n} is finished. Collect the money and restock.`,4500);snd(660,.15)}}}
  if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.5)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}
  if(LK.raid)lkRaidTick(dt);LK.saveT-=dt;if(LK.saveT<=0){LK.saveT=3;lkSave()}}
 function lkRaidStart(){const s=lkSpot(S.lockup);if(!s||s.dx==null)return;const gang=GANGS[1+(Math.random()*2|0)],grp={gang,yelled:0,mission:1},foes=[];
  for(let i=0;i<4;i++){const a=i/4*PI*2+Math.random(),x=s.dx+Math.sin(a)*2.5,z=s.dz+Math.cos(a)*2.5,f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.loot=0;const wf=[givePipe,giveKnife,null][Math.random()*3|0];if(wf)wf(f);foePlace(f);foes.push(f)}
- LK.raid={t:LK_RAID_T,foes,s};snd(200,.3,'sawtooth',.07);setTimeout(()=>snd(160,.3,'sawtooth',.07),300);toast(`${gang.n} are hitting your lockup on ${s.n}! Get over there and run them off before they take your money and wreck your batch.`,5200)}
-function lkRaidEnd(){const r=LK.raid;if(!r)return;for(const f of r.foes)if(FOES.includes(f)&&f.st!='ko')foeRemove(f);LK.raid=null;const b=$('lkb');if(b)b.style.display='none'}
-function lkRaidTick(dt){const r=LK.raid;r.t-=dt;const live=r.foes.filter(f=>f.st!='ko');
- if(!live.length){lkRaidEnd();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('You ran them off. Your lockup is safe.',3600);return}
- if(r.t<=0){const lost=Math.floor(S.lkCash||0),had=S.lkType&&S.lkLeft>0;S.lkCash=0;S.lkLeft=0;lkSave();lkShow();lkRaidEnd();snd(200,.5,'sawtooth',.08);toast(`Too late. They hit your lockup${lost?', took '+money(lost):''}${had?' and wiped out the rest of your batch. Restock to start again':''}.`,5000);return}
+ const cam=S.lkUp.cam;LK.raid={t:LK_RAID_T+(cam?60:0),foes,s};snd(200,.3,'sawtooth',.07);setTimeout(()=>snd(160,.3,'sawtooth',.07),300);
+ toast(cam?`Your cameras caught ${gang.n} rolling up on your lockup on ${s.n}! You’ve got a head start. Get over there.`:`${gang.n} are hitting your lockup on ${s.n}! Get over there and run them off before they take your money and wreck a batch.`,5200)}
+function lkRaidEnd(){const r=LK.raid;if(!r)return;for(const f of r.foes)if(FOES.includes(f)&&f.st!='ko')foeRemove(f);LK.raid=null;const b=$('lkb');if(b)b.style.display='none';if(LK.gd){LK.gd.ko=0;LK.gd.hp=100}lkGuardPlace()}
+function lkGuardTick(dt,live){const g=LK.gd;if(!g)return;if(g.ko){g.m.rotation.x=lerp(g.m.rotation.x,-PI/2,Math.min(1,dt*6));return}g.cd=Math.max(0,g.cd-dt);
+ let tgt=null,bd=30;for(const f of live){const d=Math.hypot(f.x-g.x,f.z-g.z);if(d<bd){bd=d;tgt=f}}if(!tgt)return;const dx=tgt.x-g.x,dz=tgt.z-g.z,dd=Math.hypot(dx,dz)||1;
+ if(dd>1.3){g.x+=dx/dd*Math.min(dd-1.2,4*dt);g.z+=dz/dd*Math.min(dd-1.2,4*dt)}else if(!g.cd){g.cd=1;tgt.hp-=15;try{foeBar(tgt)}catch(e){}snd(180,.06,'square',.05);if(tgt.hp<=0)foeKO(tgt)}
+ g.m.position.set(g.x,ground(g.x,g.z),g.z);g.m.rotation.y=Math.atan2(dx,dz);
+ for(const f of live){if(Math.hypot(f.x-g.x,f.z-g.z)<1.7&&f.st!='chase'&&f.st!='wind'){f.gcd=(f.gcd||0)-dt;f.h=Math.atan2(g.x-f.x,g.z-f.z);if(f.gcd<=0){f.gcd=1.4;g.hp-=9;if(g.hp<=0){g.ko=1;toast('Your guard went down! Get in there.',2600);snd(140,.3,'sawtooth',.06)}}}}}
+function lkRaidTick(dt){const r=LK.raid;r.t-=dt;const live=r.foes.filter(f=>f.st!='ko');try{lkGuardTick(dt,live)}catch(e){}
+ if(!live.length){lkRaidEnd();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('Your lockup is safe. The crew that hit it is laid out.',3600);return}
+ if(r.t<=0){const lost=Math.floor(S.lkCash||0),run=lkRun(),hit=run.length?run[Math.random()*run.length|0]:null;S.lkCash=0;if(hit)hit.l=0;lkSave();lkRaidEnd();lkShow();snd(200,.5,'sawtooth',.08);toast(`Too late. They hit your lockup${lost?', took '+lkMoney(lost):''}${hit?' and wrecked your '+LKT[hit.t].n.toLowerCase()+' batch. Restock it on the computer':''}.`,5000);return}
  let b=$('lkb');if(!b){b=document.createElement('div');b.id='lkb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#2a0f24cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';document.body.appendChild(b)}
- b.style.display='block';const m=Math.floor(r.t/60),sec=Math.floor(r.t%60);b.textContent=`Lockup raid on ${r.s.n} · ${m}:${String(sec).padStart(2,'0')} · ${live.length} left`}
+ b.style.display='block';const m=Math.floor(r.t/60),sec=Math.floor(r.t%60);b.textContent=`Lockup raid on ${r.s.n} · ${m}:${String(sec).padStart(2,'0')} · ${live.length} left`+(LK.gd?(LK.gd.ko?' · guard down':' · guard fighting'):'')}
 function lkMarks(o){if(!S.lockup)return;const s=lkSpot(S.lockup);if(!s||s.dx==null)return;o.push([s.dx,s.dz,LK.raid?'Lockup raid!':'Your lockup',LK.raid?'#e2412f':'#8a4fd0'])}
 // McGuire offers the three spots when you hold his corner, and lets you move later
-function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>“It’s a little warehouse. You put people in it to grow weed, cut and bag coke, or cook meth. You buy the supplies on the computer inside, they work it for ${LK_DAYS} days, you collect. Weed’s cheap and safe money, meth costs the most and pays the most.”</p><p>“Other crews will try to hit it. If they get in, they take the money and trash whatever batch you had going. Keep your eyes open. Pick your spot.”</p>`,
+function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>“It’s a little warehouse. You put people in it to grow weed, cut and bag coke, or cook meth. You buy the supplies on the computer inside and they work it. Weed’s cheap, meth costs the most, but put money into upgrades and any of ’em can pay.”</p><p>“Other crews will try to hit it. If they get in, they take the money and trash a batch. Keep your eyes open. Pick your spot.”</p>`,
   LKS.map(s=>B(s.n+(s.big?' (bigger)':'')+(cur==s.k?' (yours)':''),'lk'+s.k,cur?0:1)).join('')+(cur?B('Keep it where it is','rx',1):''));
  for(const s of LKS)$('lk'+s.k).onclick=()=>{const was=S.lockup;S.lockup=s.k;if(!was){S.lkCash=0;S.lkH=0;S.lkNext=12+Math.random()*12}if(LK.raid)lkRaidEnd();lkSave();lkShow();realSave();save();dlg('menu',false);snd(880,.15);toast(`Your lockup is on ${s.n}. It’s marked on your map. Go buy your first batch.`,3600)};
  if(cur)$('rx').onclick=()=>dlg('menu',false)}
@@ -3001,7 +3041,7 @@ async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});
  $('places').style.display='none';
  $('nm0').value=MP.nick;$('nm0').addEventListener('keydown',e=>e.stopPropagation());$('startf').onsubmit=e=>{e.preventDefault()};const b=$('go');b.disabled=false;b.textContent='Enter Coal Grove';b.onclick=()=>{musStop();setName($('nm0').value);audio();const F=ents.find(e=>e.id=='freez');S.mode='walk';S.x=F.ox+F.nx*13-F.nz*7;S.z=F.oz+F.nz*13+F.nx*7;[S.x,S.z]=hit(S.x,S.z,.5,ground(S.x,S.z));S.y=ground(S.x,S.z);S.yaw=Math.atan2(S.x-F.x,S.z-F.z);S.pitch=.07;$('title').style.display='none';$('hud').style.display='block';hud();toast(touch?'Left thumb walks, right thumb looks. The red car is yours.':'WASD to walk, mouse to look. '+(cars.find(c=>c.mine&&c.k!='sedan')||(()=>{try{return localStorage.gtaCar}catch(e){}})()?'Your car is parked out front.':'The red car is yours.'),6000)};
- requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),ADM,admUI,admTeleport,admStory,isAdmin,get NAV(){return NAV},navBuild,navPath,navNear,losBlocked,get CLOUD(){return CLOUD},DK,DRUGS,dkRoll,stashUI,STASHES,vaultUI,vaultMove,vaultCap,RAT,ratClear,ratBuild,ratChoice,realRd,RAD,radNext,radIn,LK,LKS,lkTick,lkRaidStart,lkOffer,PDV,PD,PD_BD,pdEnter,pdLeave,pdAction,pdBlocked,CORN,CSPOT,cornStart,get REAL(){return REAL},realUI,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
+ requestAnimationFrame(frame);mpStart();cloudStart();window.__cg={STASHES,cycleWeapon,ARMOR,gearConfiscate,cashierFight,WEAPONS,ROB,get RM(){return RM},heist,HOME,homeEnter,get ents(){return ents},RBS,us52Path,pvpOn,togglePvp,FOES,LOOT,get GH(){return GH},get STASH(){return STASH},get TRK(){return TRK},truckSpawn,truckDown,punch,isBlock,stashUI,washOffer,crimeOffer,findAction:()=>findAction(),scratchUI,orderUI,TICKET,simStep:dt=>{step(dt);npc(dt)},carHit,hpOf,PUFFS,MUS,musStart,musStop,rideIn,rideOut,hostPose,scooter:()=>SC,scooterSay,mpSend:()=>mpSend(),setTrain:v=>{trS=v},crackBoxcar,hopOff,cops,nearRoad,addCar,heistSafe,get H(){return H},copSees,HM,hmPhase,hmSet,liveDlg,mapOpen,MP,spawnOwned,get peds(){return peds},cycleWeapon,get VTS(){return VTS},vtW,vtSpawn,vtClear,losClear,PENG,AMB,GFX,WX,wxNow,gfxApply,CMU,AOU,WADE,fitUI,FIT:()=>FIT,fitBody,fitParse,ITEMS,wadesAction,CR,crewJoin,crewLeave,crewUI,crewPeers,heistNext,heistPay,vanSpawn,pvpOn,VAN,home2Enter,bongHit,HIGH,homeEnter:()=>homeEnter(),GP,popFire,gorchePops,invStart,RESP,cops:()=>cops,DAN,danUI,REAL,realUI,FIT,realH,DRUG_PRICE,foeKO,realCloud,RV,RV0,rvBuild,bossOut,addFoe,gangHeat,GANGS,realTick,realReady,bossRamT:(o,p)=>bossRam(o,p),liteEnter,liteAction,home2Action:()=>home2Action(),ADM,admUI,admTeleport,admStory,isAdmin,get NAV(){return NAV},navBuild,navPath,navNear,losBlocked,get CLOUD(){return CLOUD},DK,DRUGS,dkRoll,stashUI,STASHES,vaultUI,vaultMove,vaultCap,RAT,ratClear,ratBuild,ratChoice,realRd,RAD,radNext,radIn,LK,LKS,lkTick,lkRaidStart,lkOffer,lkStats,PDV,PD,PD_BD,pdEnter,pdLeave,pdAction,pdBlocked,CORN,CSPOT,cornStart,get REAL(){return REAL},realUI,clearCops,setWanted,train,hopOn,arrest,trainCars,setName,MP,mpFrame,peds,S,ents,cars,go,enter,leave,spots,ground,tri,traffic,R,orderUI,keys:()=>keys,use:()=>{action=findAction();action&&action[1]();return action&&action[0]},dlg,startJob,hit}}
  catch(e){console.error(e);$('go').textContent='Could not load the town. Reload to try again.'}}
 start();
 }

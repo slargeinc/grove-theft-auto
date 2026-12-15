@@ -1425,12 +1425,12 @@ const prepsDone=()=>H.van&&H.cs.every(Boolean)&&H.drill;
 function heistInit(){homesInit();ents.push({id:'vhall',n:'Coal Grove Village Hall',x:VH.door[0],z:VH.door[1],ox:VH.op[0],oz:VH.op[1],nx:VH.n[0],nz:VH.n[1],tx:VH.door[0],tz:VH.door[1]});
  const bm=new T.Mesh(new T.CylinderGeometry(1.4,1.4,70,16,1,true),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide,fog:false}));bm.visible=false;world.add(bm);VAN.beam=bm;
  if(H.job)vanSpawn()}
-function vanSpawn(){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}
+function vanSpawn(at){if(VAN.o&&cars.includes(VAN.o))return;let x=VAN_SPOT.x,z=VAN_SPOT.z,h=VAN_SPOT.h;if(at){[x,z,h]=at}else{const HO=crewMember()?CR.house:OWN;if(H.van&&HO&&HOMES[HO].drive){const p=HOMES[HO].drive;x=p[0];z=p[2];h=HOMES[HO].dh||0}}
  const o=addCar('van','#f1f1ee',x,z,h);o.wv=1;o.fuel=80;const tag=label('Work van','#14201a');tag.scale.multiplyScalar(.5);tag.position.y=3.4;o.m.add(tag);VAN.o=o}
 function vanPark(){const o=VAN.o;if(!o||S.car==o||!OWN||!HOMES[OWN].drive)return;const p=HOMES[OWN].drive;o.x=p[0];o.z=p[2];if(HOMES[OWN].dh!=null)o.h=HOMES[OWN].dh;o.v=0;place(o)}
 function vanNear(x,z,r){const o=VAN.o;return o&&cars.includes(o)&&Math.hypot(o.x-x,o.z-z)<r}
 function heistNext(){if(S.hLoot)return{x:DROP.x,z:DROP.z,t:`Drive the money to ${DROP.n}${S.wanted?' once you’ve lost the sheriff':''}.`};if(!H.job)return null;
- if(!H.van){if(S.car&&S.car.wv){const e=crewHomeDoor();return e?{x:e.ox,z:e.oz,t:crewMember()?'Drive the work van to your crew leader’s house.':'Drive the work van to your house.'}:null}const o=VAN.o;return o?{x:o.x,z:o.z,t:'Steal the work van from the Vertiv garage in Ironton. Sneak past the workers or fight them for it.'}:null}
+ if(!H.van){if(S.car&&S.car.wv){const e=crewHomeDoor();return e?{x:e.ox,z:e.oz,t:crewMember()?'Drive the work van to your crew leader’s house.':'Drive the work van to your house.'}:null}const o=VAN.o;return o&&o.mv?{x:o.x,z:o.z,t:crewMember()?'Pick up the work van and drive it to your crew leader’s house.':'Pick up the work van and drive it to your house.'}:o?{x:o.x,z:o.z,t:'Steal the work van from the Vertiv garage in Ironton. Sneak past the workers or fight them for it.'}:null}
  const i=H.cs.indexOf(0);if(i>=0)return{x:CASE[i][0],z:CASE[i][1],t:dusk()?`Photograph ${CASE[i][2]}.`:'Case the Village Hall after 8 PM. Sleep at home to skip ahead.'};
  if(!H.drill){return WZ.box?{x:WZ.box.x,z:WZ.box.z,t:'Steal the drill from the road crew’s job box on US 52. They’ll call the sheriff.'}:null}
  return{x:VH.op[0],z:VH.op[1],t:night()?'Park the work van at the Village Hall and break in.':'Wait for 10 PM, then take the work van to the Village Hall.'}}
@@ -2117,7 +2117,7 @@ function leadPeer(){if(!crewMember()||!MP.peers)return null;for(const p of MP.pe
 function crewHomeDoor(){const k=crewMember()?CR.house:OWN;return k?ents.find(e=>e.id==(k=='big'?'home':'h_'+k)):null}
 function crewEv(k,a){CR.evN=Math.max(CR.evN+1,Date.now()%1e9);CR.ev.push({n:CR.evN,k,a});if(CR.ev.length>8)CR.ev.shift();MP.lastSent=''}
 function crewSend(o){if(!crewOn()&&!CR.inv)return;if(CR.lead)o.cr=CR.lead;if(CR.inv&&Date.now()-CR.inv.at<60000)o.ci={n:CR.inv.n,to:CR.inv.to,from:CR.inv.from};if(CR.ev.length)o.ce=CR.ev;
- if(crewLeader())o.hs={j:H.job?1:0,v:H.van?1:0,c:H.cs.map(v=>v?1:0).join(''),d:H.drill?1:0,h:OWN||''};if(VAN.o&&S.car===VAN.o)o.wv=1}
+ if(crewLeader())o.hs={j:H.job?1:0,v:H.van?1:0,c:H.cs.map(v=>v?1:0).join(''),d:H.drill?1:0,h:OWN||''};if(VAN.o&&S.car===VAN.o)o.wv=1;else if(VAN.o&&VAN.o.mv&&cars.includes(VAN.o)&&H.job&&!H.van)o.wvp=[+VAN.o.x.toFixed(1),+VAN.o.z.toFixed(1),+VAN.o.h.toFixed(2)]}
 function crewVanDrop(){const o=VAN.o;if(o&&cars.includes(o)&&S.car!==o){world.remove(o.m);cars.splice(cars.indexOf(o),1)}if(S.car!==o)VAN.o=null}
 function crewJoin(lead,nm){if(crewOn())crewLeave(true);CR.saved={job:H.job,van:H.van,cs:H.cs.slice(),drill:H.drill,dhot:H.dhot};CR.lead=lead;CR.last=null;CR.pend={};CR.away=0;CR.lostT=0;CR.inv=null;
  crewVanDrop();try{vtClear()}catch(e){}MP.lastSent='';snd(880,.15);toast(`You’re in ${nm}’s crew.`,3000);hud()}
@@ -2143,7 +2143,7 @@ function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performa
 function crewRecv(p,pr){if(p.crS===undefined){p.crS=1;p.ciN=pr.ci?pr.ci.n:null;p.ceN=Array.isArray(pr.ce)&&pr.ce.length?pr.ce[pr.ce.length-1].n:0;return}
  if(pr.ci&&pr.ci.n!==p.ciN){p.ciN=pr.ci.n;if(Array.isArray(pr.ci.to)&&pr.ci.to.includes(MP.sid)&&pr.ci.from===pr.sid&&!open)crewInvited(p,pr)}
  if(Array.isArray(pr.ce))for(const e of pr.ce.slice(-8)){if(!e||!(e.n>p.ceN))continue;p.ceN=e.n;if(crewHas(p)&&typeof e.k=='string')try{crewApply(p,e)}catch(x){console.warn('crew',x)}}}
-function crewTick(dt){if(!crewOn())return;if(VAN.o&&S.car===VAN.o){if(!CR.vtSent){CR.vtSent=1;crewEv('vt')}}else if(S.car!==VAN.o)CR.vtSent=0;
+function crewTick(dt){if(!crewOn())return;crewVanPark();if(VAN.o&&S.car===VAN.o){VAN.o.mv=1;if(!CR.vtSent){CR.vtSent=1;crewEv('vt')}}else if(S.car!==VAN.o)CR.vtSent=0;
  if(!crewMember())return;const L=leadPeer(),now=performance.now();
  if(!L||L.presence.cr!==CR.lead){CR.lostT+=dt;if(CR.lostT>15){toast('Your crew leader is gone. The crew broke up.',3500);crewLeave(true);return}}else CR.lostT=0;
  // what you did since the last update goes to the leader
@@ -2160,6 +2160,10 @@ function crewTick(dt){if(!crewOn())return;if(VAN.o&&S.car===VAN.o){if(!CR.vtSent
  if(!job){if(VAN.o&&S.car!==VAN.o)crewVanDrop();return}
  const someoneHasIt=crewPeers().some(p=>p.presence.wv);
  if(!VAN.o&&!someoneHasIt&&(van||!CR.away))vanSpawn()}
+// a crewmate parked the work van partway: put your copy right where they left it, so anyone in the crew can finish the drive
+function crewVanPark(){if(!H.job||H.van||(VAN.o&&S.car===VAN.o))return;const ps=crewPeers();if(ps.some(p=>p.presence.wv))return;
+ const pk=ps.find(p=>Array.isArray(p.presence.wvp)&&p.presence.wvp.length==3&&p.presence.wvp.every(v=>typeof v=='number'&&isFinite(v)));if(!pk)return;const[x,z,h]=pk.presence.wvp;
+ if(!VAN.o||!cars.includes(VAN.o)){VAN.o=null;vanSpawn([x,z,h]);if(VAN.o){VAN.o.mv=1;VAN.o.y=ground(x,z);place(VAN.o)}}else if(Math.hypot(VAN.o.x-x,VAN.o.z-z)>2.5){VAN.o.x=x;VAN.o.z=z;VAN.o.h=h;VAN.o.v=0;VAN.o.y=ground(x,z);place(VAN.o);VAN.o.mv=1}CR.away=0}
 function crewUI(){const me=MP.sid,mates=crewPeers(),others=MP.peers?[...MP.peers.values()].filter(p=>p.presence&&p.presence.sid&&p.presence.sid!==me&&!crewHas(p)):[],L=leadPeer();
  const who=p=>clean(nameOf(p));let body='';
  if(crewOn()){body+=`<p>${crewLeader()?'You lead this crew. Your jobs are the crew’s jobs.':`You’re in ${L?who(L)+'’s':'a'} crew.`}</p>`;

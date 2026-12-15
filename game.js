@@ -1934,9 +1934,9 @@ function wxApply(dt){if(!PRC.rain)prcInit();const P=wxNow();WX.p=P;WX.name=P.n;c
  {const S2=PRC.snow,n=out?Math.floor(L.snow*Math.min(1,P.snow)):0;S2.pts.visible=n>0;if(n>0){const t=performance.now()/1000;for(let i=0;i<n;i++){const d=S2.d[i];d[1]-=1.25*dt;if(d[1]<-6){d[1]+=20;d[0]=Math.random()*50-25;d[2]=Math.random()*50-25}const k=i*3;S2.pos[k]=cx+d[0]+Math.sin(t*.8+d[3])*.6;S2.pos[k+1]=cy+d[1];S2.pos[k+2]=cz+d[2]+Math.cos(t*.6+d[3])*.6}S2.g.setDrawRange(0,n);S2.g.attributes.position.needsUpdate=true}}
  // rain on the roof
  if(AC){if(!WX.rainG){const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=.5;WX.rainLP=AC.createBiquadFilter();WX.rainLP.type='lowpass';WX.rainLP.frequency.value=6000;WX.rainG=AC.createGain();WX.rainG.gain.value=0;s.connect(bp).connect(WX.rainLP).connect(WX.rainG).connect(AC.destination);s.start()}
-  WX.rainG.gain.setTargetAtTime((S.mode=='title'?0:S.mode=='in'?.012:.03)*Math.min(1.3,P.rain),AC.currentTime,.5);WX.rainLP.frequency.setTargetAtTime(S.mode=='in'?900:6000,AC.currentTime,.3)}}
+  WX.rainG.gain.setTargetAtTime((S.mode=='title'?0:S.mode=='in'?.0072:.018)*Math.min(1.3,P.rain),AC.currentTime,.5);WX.rainLP.frequency.setTargetAtTime(S.mode=='in'?900:6000,AC.currentTime,.3)}}
 function thunder(){if(!AC||S.mode=='title')return;const A=AC,t=A.currentTime,len=A.sampleRate*4,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*8}
- const s=A.createBufferSource();s.buffer=b;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;const g=A.createGain(),v=S.mode=='in'?.06:.13;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.setValueAtTime(v*.8,t+.5);g.gain.exponentialRampToValueAtTime(.001,t+3.6);s.connect(lp).connect(g).connect(A.destination);s.start(t);s.stop(t+4)}
+ const s=A.createBufferSource();s.buffer=b;const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;const g=A.createGain(),v=S.mode=='in'?.036:.078;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.08);g.gain.setValueAtTime(v*.8,t+.5);g.gain.exponentialRampToValueAtTime(.001,t+3.6);s.connect(lp).connect(g).connect(A.destination);s.start(t);s.stop(t+4)}
 // ---- Wade's Boots & Apparel: work and western wear on Marion Pike. Clothes you buy show on your character for everyone ----
 const WADE={x:-574.6,z:59.5,r:-.074,W:23,D:44,H:4.3,n:"Wade's Boots & Apparel"};
 P.wades={n:WADE.n,k:'apparel',hi:'“Holler if you need a size.”',m:[]};
@@ -2658,12 +2658,12 @@ function pdOffer(){if(S.mode!='walk')return null;
  if(Math.hypot(S.x-PD_BD.x,S.z-PD_BD.z)>2.4)return null;
  if(REAL.m!=7||S.evid)return['Try the back door',()=>toast('Staff only. It’s locked.',2000)];
  return['Pick the back door lock',()=>{if(!night()){toast('The station’s full of officers right now. Come back after 10 PM. Sleep at home to skip ahead.',3600);return}if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2600);return}
-  meter('Pick the lock','Stop the pick in the green to slip the back door open.',.4,(ok,el)=>{if(ok){el.style.color='#2e8b3e';el.textContent='Click. You’re in.';setTimeout(()=>{dlg('heist',false);pdEnter()},700)}else{el.style.color='#b3202a';el.textContent='The pick slipped. Try again.'}})}]}
+  lockpickUI(pdEnter)}]}
 // inside: rear hallway (back door), sergeant's office, squad room with the holding cell, front lobby, evidence room behind a cage
 const PDW=[[-9,3,-6.8,3],[-5.2,3,4.2,3],[5.8,3,9,3],[-3,3,-3,-.2],[-3,-1.8,-3,-3],[-9,-3,-.8,-3],[.8,-3,9,-3],[-2,-3,-2,-4.2],[-2,-5.8,-2,-7]];
 const PDBARS=[[6,0,9,0],[6,0,6,-3]],PDCAGE=[-2,-4.2,-2,-5.8];
-const PDPATH=[[[7,5],[-7.3,5],[-6,5],[-6,1.1],[-6,5],[5,5],[5,1.4],[.9,-.3],[5,1.4],[5,5]],[[4.5,-5.95],[1.2,-5.6],[0,-2.1],[2.8,-.5],[0,-2.1],[1.2,-5.6]]];
-const PDWAIT=[[2,1.4,0,2.2,0,0,0,1.8,0,0],[2.8,.6,0,1.6,0,.6]];
+const PDPATH=[[[-6.4,1.4],[-6.2,-.4],[-3,-1],[1,.1],[5,1.6],[5,4.3],[7.6,5.2],[5,4.3],[5,1.6],[1,.1],[-3,-1],[-6.2,-.4]],[[4.5,-5.95],[1.2,-5.6],[0,-2.1],[2.8,-.5],[0,-2.1],[1.2,-5.6]]];
+const PDWAIT=[[3.2,0,0,1.4,0,0,2.4,0,0,1.2,0,0],[2.8,.6,0,1.6,0,.6]];
 function segX(a,b,c,d2,p,q,r,s){const den=(c-a)*(s-q)-(d2-b)*(r-p);if(Math.abs(den)<1e-9)return false;const t=((p-a)*(s-q)-(q-b)*(r-p))/den,u=((p-a)*(d2-b)-(q-b)*(c-a))/den;return t>0&&t<1&&u>0&&u<1}
 function pdBlocked(ax,az,bx,bz){for(const w of PDW)if(segX(ax,az,bx,bz,w[0],w[1],w[2],w[3]))return true;return false}
 function pdObs(){const o=[];const seg=(w)=>{const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2;o.push(w[0]==w[2]?[x,z,.12,Math.abs(w[3]-w[1])/2]:[x,z,Math.abs(w[2]-w[0])/2,.12])};for(const w of PDW)seg(w);for(const w of PDBARS)seg(w);if(!PDV.open)seg(PDCAGE);
@@ -2700,27 +2700,27 @@ function pdEnter(){S.place='pd';S.mode='in';room.clear();const w=18,d=14,Hh=3.1,
  // camera in the lobby corner, sweeping the front hall
  const cone=new T.Mesh(new T.ConeGeometry(2.4,7.5,20,1,true),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));cone.geometry.translate(0,-3.75,0);cone.geometry.rotateX(-PI/2);const camG=new T.Group();camG.position.set(8.7,2.7,-6.7);camG.add(cone);room.add(camG);
  {const c2=new G(),c2f=tf(0,0,0,0);c2.box(c2f,8.7,2.7,-6.7,.3,.25,.3,'#2a2a2a');room.add(c2.mesh(mat))}
- PDV.furn=furn;Object.assign(PDV,{g:[],key:0,open:0,alarm:0,t:0,cdet:0,det:0,ring:0,camG,cone,ex:0,nag:0});
+ PDV.furn=furn;Object.assign(PDV,{g:[],key:0,open:0,alarm:0,at:0,t:0,cdet:0,det:0,ring:0,camG,cone,ex:0,nag:0,yell:0});
  // two night-shift officers with flashlights
  for(let k=0;k<2;k++){const st=PDPATH[k][0],o=addFoe(st[0],st[1],{x:st[0],z:st[1]},{gang:{n:'Officer'},yelled:1},false,true,{n:'Officer',shirt:'#1e2d52',hat:'#101a33'});o.st='patrol';o.max=o.hp=90;o.dmg=16;o.spd=4.5;o.wind=.5;o.loot=0;o.wp=1;o.wait=0;o.det=0;o.k=k;giveBaton(o);
   const fl=new T.Mesh(new T.ConeGeometry(1.7,6,16,1,true),new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.09,depthWrite:false,side:T.DoubleSide}));fl.geometry.translate(0,-3,0);fl.geometry.rotateX(-PI/2);fl.position.y=1.35;o.m.o.add(fl);o.fl=fl;PDV.g.push(o)}
  RM={w,d,obs:pdObs(),seats:[],clerk:new T.Object3D(),cx:99,cz:99};
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
- toast('You’re in. Two officers on the night shift and a camera on the front hall. The keycard for the evidence cage is in the sergeant’s office.',5200)}
+ toast('You’re in. One officer walks between the sergeant’s office and the squad room, one works the front desk, and a camera watches the front hall. The keycard is in the sergeant’s office. Wait for your moment.',6000)}
 function pdAlarm(why){if(PDV.alarm)return;PDV.alarm=1;S.evc=0;toast(`${why} ALARM! Grab the bag if you can and get out the back.`,4200);snd(700,.4,'sawtooth',.08);for(const o of PDV.g)if(o.st=='patrol'){o.st='chase';if(o.fl)o.fl.visible=false}}
 function pdTick(dt){if(S.place!='pd'||S.mode!='in'){pdUI();return}const v=PDV;v.t+=dt;const PX=S.ix,PZ=S.iz;let worst=0;
  for(const o of v.g){if(o.st=='ko'){if(o.fl)o.fl.visible=false;continue}
   if(o.st=='patrol'){const P=PDPATH[o.k],t=P[o.wp],dx=t[0]-o.x,dz=t[1]-o.z,dd=Math.hypot(dx,dz);if(o.wait>0)o.wait-=dt;else if(dd<.12){o.wait=PDWAIT[o.k][o.wp]||0;o.wp=(o.wp+1)%P.length}else{const sp=1.25*dt;o.x+=dx/dd*Math.min(sp,dd);o.z+=dz/dd*Math.min(sp,dd);o.h=Math.atan2(dx,dz)}
    if(o.wait>0&&o.wait<1.2)o.h+=Math.sin(v.t*2+o.k)*dt*.9;
-   const ex=PX-o.x,ez=PZ-o.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(o.h)+ez*Math.cos(o.h))/(ed||1),sees=!pdBlocked(o.x,o.z,PX,PZ)&&(ed<6&&fwd>.62||ed<1.2);
-   o.det=sees?o.det+dt*(ed<3?2.1:1.15):Math.max(0,o.det-dt*.7);o.m.bang.visible=o.det>.15;worst=Math.max(worst,o.det);if(o.det>=1){pdAlarm('An officer spotted you!');break}}
+   const ex=PX-o.x,ez=PZ-o.z,ed=Math.hypot(ex,ez),fwd=(ex*Math.sin(o.h)+ez*Math.cos(o.h))/(ed||1),sees=v.t>4&&!pdBlocked(o.x,o.z,PX,PZ)&&(ed<5.5&&fwd>.72||ed<1.1);
+   o.det=sees?o.det+dt*(ed<2.5?1.5:.75):Math.max(0,o.det-dt*.6);o.m.bang.visible=o.det>.15;worst=Math.max(worst,o.det);if(o.det>=1){pdAlarm('An officer spotted you!');break}}
   else if(!v.alarm)pdAlarm('An officer hit his radio!')}
  v.det=worst;
  v.camG.rotation.y=-1.75+Math.sin(v.t*.6)*.6;v.cone.visible=!v.alarm;
  if(!v.alarm){const cx=PX-8.7,cz=PZ+6.7,cd=Math.hypot(cx,cz),dir=v.camG.rotation.y,dot=(cx*Math.sin(dir)+cz*Math.cos(dir))/(cd||1),seen=cd<7.5&&dot>.93&&!pdBlocked(8.7,-6.7,PX,PZ);
   v.cdet=seen?v.cdet+dt:Math.max(0,v.cdet-dt*.6);if(seen&&v.cdet>.25&&v.t-v.nag>2){v.nag=v.t;toast('The camera is on you. Move!',1200);snd(900,.06,'square',.05)}if(v.cdet>=1)pdAlarm('The camera caught you!')}
  if(PDV.inm)PDV.inm.rotation.y=Math.atan2(PX-7.8,PZ+1.6);
- if(v.alarm&&v.t-v.ring>.5){v.ring=v.t;snd(1250,.22,'square',.05);setTimeout(()=>snd(1000,.22,'square',.05),250)}
+ if(v.alarm){v.at=(v.at||0)+dt;const gap=v.at<2.5?.7:5;if(v.t-v.ring>gap){v.ring=v.t;snd(1150,.16,'square',v.at<2.5?.022:.01);setTimeout(()=>snd(950,.16,'square',v.at<2.5?.022:.01),220)}}
  pdUI()}
 function pdUI(){let b=$('pdb');const on=S.place=='pd'&&S.mode=='in'&&!PDV.alarm;if(!b){if(!on)return;b=document.createElement('div');b.id='pdb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#0b1424cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';b.innerHTML='<div id="pdbt">Unseen</div><div style="height:8px;margin-top:5px;border-radius:4px;background:#ffffff33;overflow:hidden"><div id="pdbf" style="height:100%;width:0;background:#f2c400"></div></div>';document.body.appendChild(b)}
  b.style.display=on?'block':'none';if(!on)return;const lv=Math.max(PDV.det,PDV.cdet);$('pdbf').style.width=Math.min(100,lv*100)+'%';$('pdbf').style.background=lv>.6?'#e2412f':'#f2c400';$('pdbt').textContent=(lv>.15?'Someone’s noticing you…':'Unseen')+'  ·  '+(S.evid?'Bag: got it. Get out the back.':PDV.open?'Cage open. Get the bag from the locker.':PDV.key?'Keycard: got it':'Find the keycard')}
@@ -2735,6 +2735,20 @@ function pdLeave(){for(const f of FOES.filter(f=>f.room))foeRemove(f);PDV.g=[];S
  S.x=PD_BD.x;S.z=PD_BD.z-.8;S.y=ground(S.x,S.z);S.yaw=0;S.pitch=0;{const b=$('pdb');if(b)b.style.display='none'}
  if(PDV.alarm){setWanted(Math.max(3,S.wanted),'The station called in a break-in.');S.evc=0}
  if(S.evid)toast(PDV.alarm?'You’re out with the bag. Lose the sheriff, then get it to McGuire on Memorial Street.':'Clean. Nobody saw a thing. Get the bag to McGuire on Memorial Street.',4200);realSave()}
+
+// lockpicking minigame: four pins bounce in turn; set each one while it's in the gold shear-line band. A miss drops the last pin you set; six misses snap the pick.
+function lockpickUI(onOpen){if(S.lpT&&performance.now()<S.lpT){toast('Your pick snapped. Give it a few seconds.',1800);return}
+ const N=4,cols=[...Array(N)].map((_,i)=>`<div style="position:relative;flex:1;height:min(150px,22vh);border-radius:8px;background:#2a2f36;box-shadow:inset 0 0 0 2px #14201a;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:62%;height:16%;background:#d4a01733;border-top:2px solid #d4a017;border-bottom:2px solid #d4a017"></div><div id="lpp${i}" style="position:absolute;left:22%;right:22%;height:24px;bottom:10%;border-radius:4px;background:#b8bec6"></div></div>`).join('');
+ $('heistb').innerHTML=`<h2>Pick the lock</h2><p>Tap <b>Set pin</b> (or press Space) when the moving pin is inside the gold band. Miss and the last pin you set drops.</p><div id="lpc" style="display:flex;gap:10px;margin:10px 0;touch-action:none;cursor:pointer">${cols}</div><p id="lpm" style="min-height:24px;font-weight:800;margin:6px 0"></p><div class="act"><button id="lpgo" class="p" style="touch-action:none;user-select:none;min-width:150px">Set pin</button><button id="lpx">Stop</button></div>`;
+ dlg('heist',true);let cur=0,miss=0,t=0,last=performance.now(),done=false,pos=10;const set=[],sp=[1.9,2.4,2.9,3.4];
+ const end=()=>{done=true;removeEventListener('keydown',kd,true)};
+ const tick=now=>{if(done)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;pos=50+42*Math.sin(t*sp[cur]*1.6);for(let i=0;i<N;i++){const e=$('lpp'+i);if(!e)return end();if(set[i]){e.style.bottom='66%';e.style.background='#3fbf5f'}else if(i==cur){e.style.bottom=(pos-6)+'%';e.style.background='#e9eef3'}else{e.style.bottom='6%';e.style.background='#8a9099'}}requestAnimationFrame(tick)};
+ const press=()=>{if(done)return;const ok=pos>=63&&pos<=79,m=$('lpm');
+  if(ok){set[cur]=1;snd(900+cur*120,.06,'square',.05);cur++;t=Math.random()*3;if(cur>=N){end();m.style.color='#2e8b3e';m.textContent='Click. The lock turns.';snd(1300,.12,'triangle',.06);setTimeout(()=>{dlg('heist',false);onOpen()},650);return}m.style.color='#2e8b3e';m.textContent=`Pin ${cur} set.`}
+  else{miss++;snd(180,.1,'sawtooth',.05);if(cur>0){cur--;set[cur]=0}m.style.color='#b3202a';m.textContent=miss>=6?'Snap! The pick broke.':cur>0||set.some(Boolean)?'The pin slipped and dropped.':'Missed. Watch the band.';
+   if(miss>=6){end();S.lpT=performance.now()+5000;setTimeout(()=>dlg('heist',false),1100)}}};
+ const kd=e=>{if(e.code=='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)press()}};addEventListener('keydown',kd,true);
+ $('lpgo').addEventListener('pointerdown',e=>{e.preventDefault();press()});$('lpc').addEventListener('pointerdown',e=>{e.preventDefault();press()});$('lpx').onclick=()=>{end();dlg('heist',false)};requestAnimationFrame(tick)}
 
 // ---- Hold the Corner: Lane & Memorial, three waves of Hollow Boys
 const CSPOT={x:228.5,z:633.5},CSP=[[173.3,623.4],[217.8,679.8],[223.4,579.6]];

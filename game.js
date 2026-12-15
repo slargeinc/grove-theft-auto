@@ -333,7 +333,7 @@ function findAction(){if(S.mode=='ride')return['Get out',()=>rideOut()];if(S.mod
  if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='home2')return home2Action();if(S.place=='wades'){const wa=wadesAction();if(wa)return wa}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place=='pd'){const pa=pdAction();if(pa)return pa}if(S.place=='lockup'){const la=lkInAction();if(la)return la}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}{const ka=kpAction();if(ka)return ka}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
  if(S.mode=='drive'){if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<14&&Math.abs(S.car.v)<3)return['Get out to deliver',exitCar];if(Math.abs(S.car.v)<2.5){for(const p of pumps)if(Math.hypot(S.x-p.x,S.z-p.z)<15&&S.x>-1000)return['Pump gas',fill];for(const e of ents)if(['wendys','freez','lj'].includes(e.id)&&Math.hypot(S.x-e.tx,S.z-e.tz)<(e.id=='freez'?6.5:11))return['Drive-thru',()=>orderUI(e.id)];}return null}
  if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<4.5)return['Deliver pizza',()=>{const tip=S.job.left>0?3+S.job.left*.06:0,pay=6+S.job.d*.006+tip;S.money+=pay;S.done++;S.job=null;beacon.visible=false;save();snd(990,.2);toast(S.done%3?`Delivered! You made ${money(pay)}${tip?'':', but it was cold. No tip.'}`:`Delivery number ${S.done}. You made ${money(pay)}.`);hud()}];
- {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const po=pdOffer();if(po)return po}{const fz=fitzOffer();if(fz)return fz}{const lo=lkOffer();if(lo)return lo}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
+ {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const po=pdOffer();if(po)return po}{const fz=fitzOffer();if(fz)return fz}{const lo=lkOffer();if(lo)return lo}{const lv=lkVisitOffer();if(lv)return lv}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
  for(const c of traffic)if(c.m.visible&&Math.hypot(c.x-S.x,c.z-S.z)<4.4)return[`Take this ${KINDS[c.k].n}`,()=>steal(c)];
  for(const c of cars)if(c.forSale&&Math.hypot(c.x-S.x,c.z-S.z)<3.6)return[`Buy ${KINDS[c.k].n} ($${c.price.toLocaleString()})`,()=>buyUI(c)];
  let b=null,bd=3.6;for(const c of cars){if(c.forSale)continue;const d=Math.hypot(c.x-S.x,c.z-S.z)-(c.k=='bus'?2.5:0);if(d<bd){bd=d;b=c}}if(b&&b.wreck)return[`Wrecked ${KINDS[b.k].n}`,()=>toast(b.mine?'It\u2019s wrecked. Open My cars to get a fresh one.':'It\u2019s wrecked. Find another ride.',2800)];if(b)return[`Drive ${KINDS[b.k].n}`,()=>{S.mode='drive';S.car=b;S.yaw=0;S.pitch=0;b.v=0;hud()}];
@@ -576,7 +576,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  // estimate own velocity (smoothed) so other players can predict movement between updates
  if(MP.lmo!=S.mode){MP.lmo=S.mode;MP.vx=MP.vz=0;MP.pt=0}if(MP.pt){const dt=(now-MP.pt)/1000;if(dt>0.01&&dt<3){const ax=(S.x-MP.px)/dt,az=(S.z-MP.pz)/dt;if(Math.hypot(ax,az)<90){MP.vx=(MP.vx||0)*.5+ax*.5;MP.vz=(MP.vz||0)*.5+az*.5}}}MP.px=S.x;MP.pz=S.z;MP.pt=now;
  const sp=Math.hypot(MP.vx||0,MP.vz||0),still=sp<.3,vx=still?0:+(MP.vx||0).toFixed(1),vz=still?0:+(MP.vz||0).toFixed(1);
- const g={x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),h:+(c?c.h:S.yaw).toFixed(2),vx,vz,m:S.mode=='drive'?'d':S.mode=='in'?'i':S.mode=='ride'?'r':'w',k:c?c.k:'',c:c?c.hex:'',pl:S.place||''};if(S.mode=='in'){g.ix=+S.ix.toFixed(2);g.iz=+S.iz.toFixed(2);g.h=+S.yaw.toFixed(2)}if(S.ride){g.rd=S.ride.sid;g.st=S.ride.st}
+ const g={x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),h:+(c?c.h:S.yaw).toFixed(2),vx,vz,m:S.mode=='drive'?'d':S.mode=='in'?'i':S.mode=='ride'?'r':'w',k:c?c.k:'',c:c?c.hex:'',pl:plKey()};if(S.mode=='in'){g.ix=+S.ix.toFixed(2);g.iz=+S.iz.toFixed(2);g.h=+S.yaw.toFixed(2)}if(S.ride){g.rd=S.ride.sid;g.st=S.ride.st}
  const o={g,n:MP.nick,who:{c:MP.col,f:fitStr()}};if(MP.msg)o.msg=MP.msg;o.id=MP.me;o.sid=MP.sid;pvpSendExtra(o);try{const t=ratNet();if(t)o.ty=t}catch(e){}
  // what counts as a real change: not tiny jitter
  const L=MP.lg,big=!L||L.m!=g.m||L.k!=g.k||L.c!=g.c||L.pl!=g.pl||L.rd!=g.rd||L.st!=g.st||(o.pv|0)!=(MP.lpv|0)||(o.dr|0)!=(MP.ldr|0)||o.hp!=MP.lhp||o.w!=MP.lw||o.n!=MP.ln||(MP.msg&&MP.msg.t)!=MP.lm||o.who.f!==MP.lf||MP.lastSent=='';
@@ -850,7 +850,7 @@ function punch(){const sp=fightSpace();if(!sp||open||S.punchT>0||isBlock())retur
  snd(counter?W.sound+30:W.sound,.16,'square',.14);snd(60,.18,'sine',.22);if(counter){toast('Counter!',800)}if(f.st=='idle'||f.st=='home'||f.st=='patrol')f.st='chase';
  if(f.hp<=0){foeKO(f,false);return}if(inter){f.st='stun';f.t=.55;f.m.bang.visible=false;f.m.arm.rotation.x=0}foeBar(f)}
 function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);S.punchT=Math.max(0,S.punchT-dt);S.hpT+=dt;if(S.hpT>5&&S.hp<100){S.hp=Math.min(100,S.hp+dt*4);if((S.hp|0)%5==0)hud()}
- let fight=false;
+ let fight=false;S.windNear=0;
  for(let i=FOES.length-1;i>=0;i--){const f=FOES[i],R=!!f.room,PX=R?S.ix:S.x,PZ=R?S.iz:S.z,here=R?S.mode=='in':onFoot;
   if(f.st=='ko'){f.t+=dt;if(!R&&f.t>40&&Math.hypot(f.x-S.x,f.z-S.z)>40)foeRemove(f);continue}if(f.st=='patrol'){foePlace(f);continue}
   const dx=PX-f.x,dz=PZ-f.z,d=Math.hypot(dx,dz)||.01,homeD=Math.hypot(f.x-f.post.x,f.z-f.post.z);
@@ -862,7 +862,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(f.st=='home'){const hx=f.post.x-f.x,hz=f.post.z-f.z,hd=Math.hypot(hx,hz);if(hd<.7){f.st='idle';f.hp=f.max;foeBar(f)}else{mv=f.rush?4.3:2.6;mx=hx/hd;mz=hz/hd;f.h=Math.atan2(hx,hz)}}
   else if(f.st!='idle'){fight=true;f.h=Math.atan2(dx,dz)}
   if(f.st=='chase'){if(d>1.55){mv=f.spd;mx=dx/d;mz=dz/d}else{f.st='wind';f.t=f.wind;f.m.bang.visible=true;snd(330,.12,'triangle',.06)}}
-  else if(f.st=='wind'){f.t-=dt;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(d>1.9){mv=f.spd*.6;mx=dx/d;mz=dz/d}
+  else if(f.st=='wind'){f.t-=dt;if(here&&d<3.2)S.windNear=1;f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(d>1.9){mv=f.spd*.6;mx=dx/d;mz=dz/d}
    if(f.t<=0){f.m.bang.visible=false;f.m.arm.rotation.x=-1.55;
     if(here&&d<2.4){const facing=(-dx*fx+-dz*fz)/d>.3;if(isBlock()&&facing){f.st='stun';f.t=.8;snd(950,.06,'square',.09);snd(500,.08,'square',.06);stamHit(f.wpn);if(!S.gb)toast('Blocked!',700)}else{playerHurt((f.dmg+Math.random()*6)*FIGHT_HURT);f.st='recover';f.t=f.rec+Math.random()*.5}}
     else{f.st='recover';f.t=f.rec}}}
@@ -1007,8 +1007,8 @@ function pvpPunch(){if(!MP.room)return false;const fx=-Math.sin(S.yaw),fz=-Math.
  if(!pvpOn()){if(performance.now()-lastPvpNag>2500){lastPvpNag=performance.now();toast('Turn PvP on (P, or in the chat window) to fight other players.',2600)}return true}
  if(!best.presence.pv){if(performance.now()-lastPvpNag>2500){lastPvpNag=performance.now();toast(`${nm} has PvP off.`,2000)}return true}
  MP.hitN=(MP.hitN||0)+1;MP.hit={to:best.presence.sid,n:MP.hitN,at:Date.now(),w:S.weapon};MP.lastSent='';try{mpSend()}catch(e){}S.punchT=Math.max(.6,wpn().cd);snd(wpn().sound||120,.12,'square',.1);return true}
-function pvpSendExtra(o){if(GP.n)o.gp=GP.n;try{crewSend(o)}catch(e){}o.pv=pvpOn()?1:0;o.hp=Math.round(S.hp);o.w=S.weapon;o.dr=S.drugs>0?1:0;if(MP.hit)o.hit=MP.hit;if(MP.hc)o.hc=MP.hc;if(MP.hz)o.hz=MP.hz;if(MP.hj)o.hj=MP.hj;if(MP.drop)o.drop=MP.drop;if(MP.took)o.took=MP.took}
-function pvpRecv(p,o,nm){const pr=p.presence;if(!pr)return;try{heistRecv(p,pr)}catch(e){}try{peerPopTick(o,pr,1/60)}catch(e){}try{crewRecv(p,pr)}catch(e){console.warn('crew',e)}
+function pvpSendExtra(o){try{visitSend(o)}catch(e){}if(GP.n)o.gp=GP.n;try{crewSend(o)}catch(e){}o.pv=pvpOn()?1:0;o.hp=Math.round(S.hp);o.w=S.weapon;o.dr=S.drugs>0?1:0;if(MP.hit)o.hit=MP.hit;if(MP.hc)o.hc=MP.hc;if(MP.hz)o.hz=MP.hz;if(MP.hj)o.hj=MP.hj;if(MP.drop)o.drop=MP.drop;if(MP.took)o.took=MP.took}
+function pvpRecv(p,o,nm){const pr=p.presence;if(!pr)return;try{visitRecv(p,pr)}catch(e){console.warn('visit',e)}try{heistRecv(p,pr)}catch(e){}try{peerPopTick(o,pr,1/60)}catch(e){}try{crewRecv(p,pr)}catch(e){console.warn('crew',e)}
  if(!o.pvS){o.pvS=label('PvP','#c0181b');o.pvS.scale.multiplyScalar(.42);o.g.add(o.pvS);o.pbang=label('!','#c0181b');o.pbang.scale.multiplyScalar(.36);o.pbang.visible=false;o.g.add(o.pbang)}
  o.pvS.visible=!!pr.pv&&!!pr.g&&pr.g.m=='w';o.pvS.position.y=o.lb.position.y+.58;o.pbang.position.y=o.lb.position.y-.5;
  const h=pr.hit;if(o.hitN===undefined)o.hitN=h?h.n:null;else if(h&&h.n!==o.hitN){o.hitN=h.n;if(h.to==MP.sid)pvpIncoming(p,o,nm)}
@@ -1493,8 +1493,8 @@ function heistOffer(){{const w=wzOffer();if(w)return w}if(!H.job)return null;con
  return['Take a photo',()=>{if(!dusk()){toast('Too many people around. Come back after 8 PM.',2600);return}H.cs[i]=1;heistSave();snd(1500,.05,'square',.08);const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .4s';document.body.append(fl);setTimeout(()=>fl.style.opacity=0,30);setTimeout(()=>fl.remove(),500);
   const left=H.cs.filter(v=>!v).length;toast(left?`Photo of ${CASE[i][2]}. ${left} more to go.`:'That’s everything. You know the guard’s route, where the camera feed runs, and how the back door is wired.',3800)}]}
 function entLabel(id){
- if(id=='home'&&OWN!='big')return['Look at the house for sale',()=>homeBuyUI('big')];
- if(id=='h_small'||id=='h_mid'){const k=id.slice(2);return OWN==k?['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}liteEnter(k)}]:['Look at the house for sale',()=>homeBuyUI(k)]}
+ if(id=='home'){if(OWN=='big'){if(visitHosts('house','big').length)return visitDoor('house','big',['Go into your house',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}S.host=null;enter('home')}])}else{const v=visitDoor('house','big',null);if(v)return v;return['Look at the house for sale',()=>homeBuyUI('big')]}}
+ if(id=='h_small'||id=='h_mid'){const k=id.slice(2),own=OWN==k?['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}S.host=null;liteEnter(k)}]:null;const v=visitDoor('house',k,own);if(v)return v;return['Look at the house for sale',()=>homeBuyUI(k)]}
  if(id=='vhall'){if(!H.job||!prepsDone())return['Try the door',()=>toast(night()||!dusk()?'The Village Hall is locked.':'Locked. Office hours are over.',2200)];
   return['Break in',()=>{if(S.wanted){toast('Not with the sheriff watching. Lose them first.',2500);return}if(!night()){toast('Too early. Wait until 10 PM, when the building’s empty except for the night guard.',3200);return}if(!vanNear(VH.op[0],VH.op[1],40)&&!crewVanAtHall()){toast('Bring the work van and park it out front first. Nobody looks twice at a work van.',3600);return}vhEnter()}]}
  return null}
@@ -1788,7 +1788,7 @@ function pedPunch(W,PX,PZ){const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let bes
  if(!best)return false;const a=best,sp=W.taser?2:W.dmg/4,side=Math.random()<.5?-1:1;a.kd={t:0,vx:fx*sp+fz*side*.6,vz:fz*sp-fx*side*.6,vy:2+sp*.15,spin:-(3+sp*.3),roll:(rnd()-.5)*4,b:0,down:0};a.kx=a.x;a.kz=a.z;a.ky=a.m.position.y;a.m.rotation.y=Math.atan2(-fx,-fz);
  snd(W.sound||120,.16,'square',.14);snd(60,.18,'sine',.22);if(!S.wanted&&Math.random()<.5)setTimeout(()=>setWanted(1,'Someone called it in.'),1500);return true}
 // ---- other players inside the same building show up in the room
-function roomPeer(p,o,g,nm,dt){const show=g.m=='i'&&S.mode=='in'&&!!g.pl&&g.pl===S.place&&typeof g.ix=='number'&&typeof g.iz=='number';
+function roomPeer(p,o,g,nm,dt){const show=g.m=='i'&&S.mode=='in'&&!!g.pl&&g.pl===plKey()&&typeof g.ix=='number'&&typeof g.iz=='number';
  if(!show){if(o.rg)o.rg.visible=false;return}
  if(!o.rg||o.rgNm!==nm+(p.presence.who&&p.presence.who.f||'')){if(o.rg&&o.rg.parent)o.rg.parent.remove(o.rg);const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0';o.rg=new T.Group();o.rg.add(fitBody(fitParse(who&&who.f,col)));const lb=label(nm,'#00693e');lb.position.y=2.1;lb.scale.multiplyScalar(.6);o.rg.add(lb);o.rgNm=nm+(p.presence.who&&p.presence.who.f||'');o.rx=g.ix;o.rz=g.iz}
  if(o.rg.parent!==room)room.add(o.rg);o.rg.visible=true;const k=Math.min(1,dt*10);o.rx=lerp(o.rx,g.ix,k);o.rz=lerp(o.rz,g.iz,k);o.rg.position.set(o.rx,0,o.rz);o.rg.children[0].rotation.y=g.h+PI}
@@ -2555,6 +2555,50 @@ function copGhosts(dt){const seen=new Set(),now=performance.now(),lit=(now/180|0
   for(let i=0;i<want.length;i++){const g=L[i],[x,z,h,b]=want[i],k=Math.min(1,dt*8);if(Math.hypot(x-g.x,z-g.z)>40){g.x=x;g.z=z;g.h=h}else{g.x+=(x-g.x)*k;g.z+=(z-g.z)*k;g.h+=Math.atan2(Math.sin(h-g.h),Math.cos(h-g.h))*k}g.y=ground(g.x,g.z);place(g);const l=g.m.userData.lights;if(l)l.visible=!!lit||!!b;GHC.push(g)}}
  for(const[sid,L]of GHM)if(!seen.has(sid)){for(const g of L)world.remove(g.m);GHM.delete(sid)}}
 //SYNC_END
+// ---- visiting other players' houses and lockups: the owner has to be inside, and has to let you in
+// private places are separate per owner: two players who own the same house each have their own copy
+const PRIV=p=>!!p&&(p=='home'||p=='home2'||p.startsWith('h_')||p=='lockup');
+function plKey(){const p=S.place||'';if(!PRIV(p))return p;let me='me';try{me=MP.sid||'me'}catch(e){}return p+'@'+(S.host||me)}
+const VIS={req:null,pend:null,seenReq:{}};
+const HOUSE_PL={big:'home',small:'h_small',mid:'h_mid'};
+// players who own this house (or this lockup spot) and are inside it right now
+function visitHosts(kind,key){const out=[];try{if(typeof MP=='undefined'||!MP.peers)return out;for(const p of MP.peers.values()){const pr=p.presence,g=pr&&pr.g;if(!g||!pr.sid||g.m!='i'||typeof g.pl!='string')continue;
+  if(kind=='house'&&pr.ho===key&&(g.pl==HOUSE_PL[key]+'@'+pr.sid||(key=='big'&&g.pl=='home2@'+pr.sid)))out.push(p);
+  if(kind=='lockup'&&(pr.lk|0)===key&&g.pl=='lockup@'+pr.sid)out.push(p)}}catch(e){}return out}
+function visitAsk(p,kind,key){if(S.wanted){toast('Not with the sheriff on you. Lose them first.',2400);return}const nm=clean(nameOf(p)),n=Date.now()%1e9;
+ VIS.req={n,to:p.presence.sid,k:kind,key,from:MP.sid,at:Date.now()};VIS.pend={n,p,kind,key,nm,at:Date.now()};MP.lastSent='';snd(660,.1);toast(`You knock. Waiting for ${nm} to let you in…`,3000)}
+// the door: your own place first, then "Ask to enter …" for each owner who's home
+function visitDoor(kind,key,own,ownLabel){const hosts=visitHosts(kind,key);if(!hosts.length)return own;const what=kind=='house'?'house':'lockup';
+ const pick=()=>{const B=(t,id,p)=>`<button id="${id}"${p?' class="p"':''} style="display:block;width:100%;margin:6px 0">${t}</button>`;
+  $('menub').innerHTML=`<h2>${kind=='house'?HOMES[key].n:lkSpot(key).n}</h2>`+(own?B(ownLabel||own[0],'vo',1):'')+hosts.map((p,i)=>B(`Ask to enter ${clean(nameOf(p))}’s ${what}`,'vh'+i,!own&&i==0)).join('')+B('Never mind','vx');
+  if(own)$('vo').onclick=()=>{dlg('menu',false);own[1]()};hosts.forEach((p,i)=>$('vh'+i).onclick=()=>{dlg('menu',false);visitAsk(p,kind,key)});$('vx').onclick=()=>dlg('menu',false);dlg('menu',true)};
+ if(!own&&hosts.length==1)return[`Ask to enter ${clean(nameOf(hosts[0]))}’s ${what}`,()=>visitAsk(hosts[0],kind,key)];
+ return[own?own[0]:`Ask to enter a ${what}`,pick]}
+function lkVisitOffer(){if(S.mode!='walk')return null;for(const s of LKS){if(s.dx==null||Math.hypot(S.x-s.dx,S.z-s.dz)>2.6||S.lockup==s.k)continue;const a=visitDoor('lockup',s.k,null);if(a)return a}return null}
+// what the host's lockup looks like, so a guest sees the same stations working
+function lkLook(){return{b:(S.lkB||[]).filter(b=>b.l>0).map(b=>b.t),u:S.lkUp,k:S.lockup|0}}
+function visitEnter(pr,kind,key,look){S.host=pr.sid;if(kind=='house'){if(key=='big')homeEnter();else liteEnter(key)}
+ else{const mb=S.lkB,mu=S.lkUp,ml=S.lockup;try{S.lkB=(look&&Array.isArray(look.b)?look.b:[]).filter(t=>LKT[t]).slice(0,2).map(t=>({t,l:1,d:72,r:0}));S.lkUp=Object.assign({w:0,c:0,m:0,cam:0,guard:0,crew:0},look&&look.u||{});S.lockup=key;lkEnter()}finally{S.lkB=mb;S.lkUp=mu;S.lockup=ml}}
+ MP.lastSent='';toast(`You’re in ${clean(pr.n||'their')}’s ${kind=='house'?'house':'lockup'}.`,2600)}
+// guests can look around, but not touch the owner's things
+const GUEST_NO=/safe|wardrobe|planning board|computer|upstairs|downstairs/i;
+function guestFilter(a){if(!S.host||!a)return a;if(/^(Go outside|Leave the lockup)/.test(a[0]))return[a[0],()=>{const was=S.place;a[1]();if(was=='lockup'){const s=lkSpot(VIS.key);if(s&&s.dx!=null){S.x=s.dx;S.z=s.dz;S.y=ground(S.x,S.z);S.yaw=s.r+PI}}S.host=null;MP.lastSent=''}];if(GUEST_NO.test(a[0]))return[a[0],()=>toast('That’s not yours. You’re a guest here.',2000)];return a}
+// requests and answers ride along with each player's presence
+function visitSend(o){o.ho=OWN||'';o.lk=S.lockup|0;if(VIS.req&&Date.now()-VIS.req.at<45000)o.vq=VIS.req;if(VIS.ans&&Date.now()-VIS.ans.at<45000)o.va=VIS.ans;
+ if(VIS.pend&&Date.now()-VIS.pend.at>40000){toast(`${VIS.pend.nm} didn’t answer.`,2400);VIS.pend=null;VIS.req=null}if(!S.place&&S.host){S.host=null}}
+function visitRecv(p,pr){const nm=clean(nameOf(p));
+ // someone's asking to come in
+ if(pr.vq&&pr.vq.to===MP.sid&&!VIS.seenReq[pr.sid+':'+pr.vq.n]){VIS.seenReq[pr.sid+':'+pr.vq.n]=1;const q=pr.vq,mine=q.k=='house'?OWN===q.key&&(S.place==HOUSE_PL[q.key]||(q.key=='big'&&S.place=='home2'))&&!S.host:S.lockup===q.key&&S.place=='lockup'&&!S.host;
+  const answer=ok=>{VIS.ans={n:q.n,to:pr.sid,ok:ok?1:0,at:Date.now(),look:q.k=='lockup'&&ok?lkLook():null};MP.lastSent=''};
+  if(!mine){answer(0);return}
+  if(open){answer(0);toast(`${nm} knocked, but you were busy.`,2600);return}
+  $('menub').innerHTML=`<h2>Someone’s at the door</h2><p><b>${nm}</b> wants to come into your ${q.k=='house'?'house':'lockup'}. Let them in?</p><div class="act"><button id="vya" class="p">Let them in</button><button id="vyn">Not now</button></div>`;dlg('menu',true);snd(520,.12);setTimeout(()=>snd(420,.12),180);
+  $('vya').onclick=()=>{answer(1);dlg('menu',false);toast(`You let ${nm} in.`,2000)};$('vyn').onclick=()=>{answer(0);dlg('menu',false)};return}
+ // the answer to your knock
+ const P=VIS.pend;if(P&&pr.va&&pr.va.to===MP.sid&&pr.va.n===P.n&&pr.sid===P.p.presence.sid){VIS.pend=null;VIS.req=null;MP.lastSent='';
+  if(!pr.va.ok){toast(`${P.nm} didn’t let you in.`,2600);return}const s=P.kind=='lockup'?lkSpot(P.key):null;
+  if(S.mode!='walk'||S.wanted){toast(`${P.nm} let you in, but you’d already left the door.`,2600);return}VIS.key=P.key;visitEnter(pr,P.kind,P.key,pr.va.look)}}
+//VISIT_END
 // ---- inventory: food to eat on the run, doobies, and anything you're carrying for a mission. I on a keyboard, or the button at the top of the Menu
 const INV_FOOD=12;
 (()=>{const box=document.querySelector('#say .box');if(!box)return;const b=document.createElement('button');b.id='invb';b.type='button';b.textContent='🎒 Inventory';b.style.cssText='display:block;margin:0 0 12px;width:100%;min-height:48px;border-radius:9px;font-weight:800;font-size:16px;background:#2f4a6b;color:#fff';
@@ -3115,9 +3159,9 @@ function lkInTick(dt){if(S.place!='lockup'||!LK.W)return;LK.at+=dt;const t=LK.at
 function lkInAction(){const x=S.ix,z=S.iz;if(Math.hypot(x-4.6,z-3.6)<1.5)return['Use the computer',()=>lkUI()];if(z>RM.d/2-1.9&&Math.abs(x)<1.6)return['Leave the lockup',lkLeave];return null}
 function lkLeave(){room.visible=false;room.clear();LK.W=null;LK.fl=null;S.mode='walk';S.place=null;world.visible=sky.visible=sun.visible=hemi.visible=true;const s=lkSpot(S.lockup);if(s&&s.dx!=null){S.x=s.dx;S.z=s.dz;S.y=ground(S.x,S.z);S.yaw=s.r+PI}S.pitch=0}
 function lkOffer(){if(!S.lockup||S.mode!='walk')return null;const s=lkSpot(S.lockup);if(!s||s.dx==null||Math.hypot(S.x-s.dx,S.z-s.dz)>2.6)return null;
- if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return['Go into your lockup',lkEnter]}
+ if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return visitDoor('lockup',S.lockup,['Go into your lockup',()=>{S.host=null;lkEnter()}])}
 // ---- production and raids
-function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&!(typeof H!='undefined'&&H.job)&&!S.hLoot&&S.place!='vhall'&&(lkRun().length>0||(S.lkCash||0)>=150)}catch(e){return false}}
+function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&!(typeof H!='undefined'&&H.job)&&!S.hLoot&&S.place!='vhall'&&lkRun().length>0}catch(e){return false}}
 function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// production runs on time actually played (1 game hour per real minute, the clock's normal speed), so sleeping or waiting to skip the clock doesn't speed up batches
  let d=Math.min(Math.max(0,dt),.5)/60;LK.lt=S.t;
  if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;
@@ -3127,7 +3171,7 @@ function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// producti
 function lkRaidStart(){const s=lkSpot(S.lockup);if(!s||s.dx==null)return;const gang=GANGS[1+(Math.random()*2|0)],grp={gang,yelled:0,mission:1},foes=[];
  const nx=Math.sin(s.r),nz=Math.cos(s.r);for(let i=0;i<4;i++){const fw=1.8+Math.random()*2.6,sd=(i-1.5)*1.6+(Math.random()-.5);let x=s.dx+nx*fw+nz*sd,z=s.dz+nz*fw-nx*sd;for(let k=0;k<8;k++){const q=hit(x,z,.45,ground(x,z));if(!q[2])break;x=q[0];z=q[1]}const f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.loot=0;const wf=[givePipe,giveKnife,null][Math.random()*3|0];if(wf)wf(f);foePlace(f);foes.push(f)}
  const cam=S.lkUp.cam;LK.raid={t:LK_RAID_T+(cam?60:0),foes,s};snd(200,.3,'sawtooth',.07);setTimeout(()=>snd(160,.3,'sawtooth',.07),300);
- toast(cam?`Your cameras caught ${gang.n} rolling up on your lockup on ${s.n}! You’ve got a head start. Get over there.`:`${gang.n} are hitting your lockup on ${s.n}! Get over there and run them off before they take your money and wreck a batch.`,5200)}
+ toast(cam?`Your cameras caught ${gang.n} rolling up on your lockup on ${s.n}! You’ve got a head start. Get over there.`:`${gang.n} are hitting your lockup on ${s.n}! Get over there and run them off before they make off with your supply.`,5200)}
 function lkRaidEnd(){const r=LK.raid;if(!r)return;for(const f of r.foes)if(FOES.includes(f)&&f.st!='ko')foeRemove(f);LK.raid=null;const b=$('lkb');if(b)b.style.display='none';if(LK.gd){LK.gd.ko=0;LK.gd.hp=100}lkGuardPlace()}
 function lkGuardTick(dt,live){const g=LK.gd;if(!g)return;if(g.ko){g.m.rotation.x=lerp(g.m.rotation.x,-PI/2,Math.min(1,dt*6));return}g.cd=Math.max(0,g.cd-dt);
  let tgt=null,bd=30;for(const f of live){const d=Math.hypot(f.x-g.x,f.z-g.z);if(d<bd){bd=d;tgt=f}}if(!tgt)return;const dx=tgt.x-g.x,dz=tgt.z-g.z,dd=Math.hypot(dx,dz)||1;
@@ -3136,12 +3180,13 @@ function lkGuardTick(dt,live){const g=LK.gd;if(!g)return;if(g.ko){g.m.rotation.x
  for(const f of live){if(Math.hypot(f.x-g.x,f.z-g.z)<1.7&&f.st!='chase'&&f.st!='wind'){f.gcd=(f.gcd||0)-dt;f.h=Math.atan2(g.x-f.x,g.z-f.z);if(f.gcd<=0){f.gcd=1.4;g.hp-=9;if(g.hp<=0){g.ko=1;toast('Your guard went down! Get in there.',2600);snd(140,.3,'sawtooth',.06)}}}}}
 function lkRaidTick(dt){const r=LK.raid;r.t-=dt;const live=r.foes.filter(f=>f.st!='ko');for(const f of live){const q=hit(f.x,f.z,.4,f.y);if(q[2]){f.x=q[0];f.z=q[1];foePlace(f)}if(Math.hypot(f.x-r.s.dx,f.z-r.s.dz)>45){f.x=r.s.dx+Math.sin(r.s.r)*2.5;f.z=r.s.dz+Math.cos(r.s.r)*2.5;f.st='home';foePlace(f)}}try{lkGuardTick(dt,live)}catch(e){}
  if(!live.length){lkRaidEnd();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('Your lockup is safe. The crew that hit it is laid out.',3600);return}
- if(r.t<=0){const lost=Math.floor(S.lkCash||0),run=lkRun(),hit=run.length?run[Math.random()*run.length|0]:null;S.lkCash=0;if(hit)hit.l=0;lkSave();lkRaidEnd();lkShow();snd(200,.5,'sawtooth',.08);toast(`Too late. They hit your lockup${lost?', took '+lkMoney(lost):''}${hit?' and wrecked your '+LKT[hit.t].n.toLowerCase()+' batch. Restock it on the computer':''}.`,5000);return}
+ if(r.t<=0){const run=lkRun(),hit=run.length?run[Math.random()*run.length|0]:null;let lostH=0;if(hit){lostH=Math.min(hit.l,(hit.d||72)*.33);hit.l=Math.max(0,hit.l-lostH);if(hit.l<.01)hit.l=0}lkSave();lkRaidEnd();lkShow();snd(200,.5,'sawtooth',.08);
+  toast(hit?`Too late. They hit your lockup and ran off with ${lostH>=24?(lostH/24).toFixed(1).replace(/\.0$/,'')+' day'+(lostH>=48?'s':''):Math.round(lostH)+' hours'} of ${LKT[hit.t].n.toLowerCase()} supply.${hit.l>0?' The rest of the batch is still going.':' That batch is gone. Restock it on the computer.'}`:'Too late. They tossed your lockup, but there was nothing running to take.',5200);return}
  let b=$('lkb');if(!b){b=document.createElement('div');b.id='lkb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#2a0f24cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';document.body.appendChild(b)}
  b.style.display='block';const m=Math.floor(r.t/60),sec=Math.floor(r.t%60);b.textContent=`Lockup raid on ${r.s.n} · ${m}:${String(sec).padStart(2,'0')} · ${live.length} left`+(LK.gd?(LK.gd.ko?' · guard down':' · guard fighting'):'')}
 function lkMarks(o){if(!S.lockup)return;const s=lkSpot(S.lockup);if(!s||s.dx==null)return;o.push([s.dx,s.dz,LK.raid?'Lockup raid!':'Your lockup',LK.raid?'#e2412f':'#8a4fd0'])}
 // McGuire offers the three spots when you hold his corner, and lets you move later
-function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>“It’s a little warehouse. You put people in it to grow weed, cut and bag coke, or cook meth. You buy the supplies on the computer inside and they work it. Weed’s cheap, meth costs the most, but put money into upgrades and any of ’em can pay.”</p><p>“Other crews will try to hit it. If they get in, they take the money and trash a batch. Keep your eyes open. Pick your spot.”</p>`,
+function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>“It’s a little warehouse. You put people in it to grow weed, cut and bag coke, or cook meth. You buy the supplies on the computer inside and they work it. Weed’s cheap, meth costs the most, but put money into upgrades and any of ’em can pay.”</p><p>“Other crews will try to hit it. If they get in, they run off with part of whatever you’ve got cooking. Keep your eyes open. Pick your spot.”</p>`,
   LKS.map(s=>B(s.n+(s.big?' (bigger)':'')+(cur==s.k?' (yours)':''),'lk'+s.k,cur?0:1)).join('')+(cur?B('Keep it where it is','rx',1):''));
  for(const s of LKS)$('lk'+s.k).onclick=()=>{const was=S.lockup;S.lockup=s.k;if(!was){S.lkCash=0;S.lkH=0;S.lkNext=12+Math.random()*12}if(LK.raid)lkRaidEnd();lkSave();lkShow();realSave();save();dlg('menu',false);snd(880,.15);toast(`Your lockup is on ${s.n}. It’s marked on your map. Go buy your first batch.`,3600)};
  if(cur)$('rx').onclick=()=>dlg('menu',false)}
@@ -3212,7 +3257,7 @@ function step(dt){
  const fx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,fy=(keys.KeyW?1:0)-(keys.KeyS?1:0)+joy.y,ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);if(ax||ay){S.yaw-=ax*2.2*dt;S.pitch=clamp(S.pitch+ay*1.4*dt,-1.3,1.3);S.lk=2}
  if(S.mode=='train'){cam.position.set(S.x,S.y+1.6,S.z);cam.rotation.set(S.pitch,S.yaw,0)}
  else if(S.mode=='ride')rideStep(dt);
- else if(S.mode=='walk'||S.mode=='in'){const run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)&&S.energy>2,ins=S.mode=='in',sp=(ins?3:isBlock()?1.7:run?7.5:3.6)*(S.slowT>0?.55:1),l=Math.hypot(fx,fy),m=l>1?1/l:1,s=Math.sin(S.yaw),c=Math.cos(S.yaw),vx=(c*fx-s*fy)*m*sp*dt,vz=(-s*fx-c*fy)*m*sp*dt;
+ else if(S.mode=='walk'||S.mode=='in'){const pin=S.windNear>0,run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)&&S.energy>2&&!pin,ins=S.mode=='in',sp=(ins?3:isBlock()?1.7:pin?3:run?7.5:3.6)*(S.slowT>0?.55:1),l=Math.hypot(fx,fy),m=l>1?1/l:1,s=Math.sin(S.yaw),c=Math.cos(S.yaw),vx=(c*fx-s*fy)*m*sp*dt,vz=(-s*fx-c*fy)*m*sp*dt;
   if(l>.05&&run&&!ins)S.energy=Math.max(0,S.energy-dt*.55);
   if(ins){S.ix=clamp(S.ix+vx,-RM.w/2+.4,RM.w/2-.4);S.iz=clamp(S.iz+vz,-RM.d/2+1.2,RM.d/2-.4);for(const[x,z,w,d]of RM.obs){const a=S.ix-x,b=S.iz-z,ex=w-Math.abs(a),ez=d-Math.abs(b);if(ex>0&&ez>0){if(ex<ez)S.ix=x+Math.sign(a||1)*w;else S.iz=z+Math.sign(b||1)*d}}RM.clerk.rotation.y=Math.atan2(S.ix-RM.clerk.position.x,S.iz-RM.clerk.position.z);cam.position.set(S.ix,1.62,S.iz);if(S.place=='monitor')monTick(dt);if(S.place=='vhall')vhTick(dt)}
   else{let X=clamp(S.x+vx,g.x0+25,g.x0+(g.nx-1)*g.dx-25),Z=clamp(S.z+vz,g.z0+25,g.z0+(g.nz-1)*g.dx-25);[X,Z]=hit(X,Z,.35,S.y);for(const o of(TRK?cars.concat([TRK]):cars)){const dx=X-o.x,dz=Z-o.z,s1=Math.sin(o.h),c1=Math.cos(o.h),lx=dx*c1-dz*s1,lz=dx*s1+dz*c1,K=KINDS[o.k],ex=K.w/2+.35-Math.abs(lx),ez=K.l/2+.35-Math.abs(lz);if(ex>0&&ez>0){let nx=lx,nz=lz;ex<ez?nx+=Math.sign(lx||1)*ex:nz+=Math.sign(lz||1)*ez;X=o.x+nx*c1+nz*s1;Z=o.z-nx*s1+nz*c1}}
@@ -3231,7 +3276,7 @@ function step(dt){
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
  if(S.mode=='title'){tt0+=dt*.05;const a=tt0+2.2;cam.position.set(-60+Math.cos(a)*330,120,30+Math.sin(a)*330);cam.lookAt(-40,14,-40);S.x=-40;S.z=-20;S.y=15}else step(dt);
  npc(dt);mpFrame(dt);light();try{wxApply(dt);skyApply()}catch(e){if(!window.__wxErr){window.__wxErr=1;console.warn('weather',e)}}if(S.mode!='in')sky.position.copy(cam.position);(window.__camO&&window.__camO(cam),highCam(cam),gfxRender());
- if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=findAction();const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
+ if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=guestFilter(findAction());const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
  if(ht>.4){ht=0;hud();if(S.mode=='in')$('street').textContent=P[S.place].n;else{const n=nearRoad(S.x,S.z);$('street').textContent=n&&n[0][5]?(n[0][5].replace('52','US 52').replace('US US','US')):'Coal Grove'}}}
 async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.b.find(b=>b.id=='subway');if(sb)sb.d=[-187.8,51.15,-.996,-.088,10.15]}{const gone=[[-978.4,265.4],[-996.2,243.1],[-995,275.7],[-1012.7,250.3],[-1032.3,246],[-1041.3,231.6],[-1034.6,188.8],[-1008.4,224.6],[-939.5,280.6],[-952.5,269.2]];D.houses=D.houses.filter(h=>!gone.some(([x,z])=>Math.abs(h[0]-x)<.2&&Math.abs(h[1]-z)<.2));D.areas.push({k:'parking',n:'',p:[-1042.97,245.71,-1058.51,222.41,-1045.2,213.53,-1029.66,236.83]},{k:'parking',n:'',p:[-1054.38,240.33,-1057.93,235.01,-1052.35,231.29,-1048.8,236.61]})}await new Promise(r=>setTimeout(r,30));build();populate();drawMap();try{await document.fonts.ready}catch(e){}
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Riverfront',-745,350],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});

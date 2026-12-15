@@ -2816,7 +2816,7 @@ function m45Realist5(show,B,bye){if(!S.cornWon){if(CORN.st=='hold')return bye('â
 // or cook meth. Buy a batch of one type; it produces for 3 in-game days (one game day = 24 real minutes), then you restock.
 // Rival crews sometimes raid it: get there and run them off or lose the money sitting in it.
 const LKS=[{k:1,n:'South 3rd Street',x:-1175.3,z:-268.2,big:0},{k:2,n:'Wilson Drive',x:856.6,z:171.3,big:1},{k:3,n:'Long Alley',x:-120.1,z:-646.6,big:0}];
-const LKT={w:{n:'Weed',v:'grow weed',cost:600,day:400,col:'#7dff6a'},c:{n:'Cocaine',v:'cut and bag cocaine',cost:2000,day:4000/3,col:'#f4f6ff'},m:{n:'Meth',v:'cook meth',cost:5000,day:10000/3,col:'#79d8ff'}};
+const LKT={w:{n:'Weed',v:'grow weed',cost:600,day:350,col:'#7dff6a'},c:{n:'Cocaine',v:'cut and bag cocaine',cost:2000,day:1170,col:'#f4f6ff'},m:{n:'Meth',v:'cook meth',cost:5000,day:2920,col:'#79d8ff'}};
 const LK_DAYS=3,LK_RAID_T=150;
 const LK={lt:null,raid:null,saveT:0,tags:{},glow:{}};
 (()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,+v.c||0);S.lkH=+v.h||0;S.lkNext=+v.nx||0;S.lkType=LKT[v.t]?v.t:'';S.lkLeft=Math.max(0,+v.l||0);S.lkcTot=Math.max(0,+v.tc||0)}catch(e){S.lockup=0;S.lkCash=0;S.lkH=0;S.lkNext=0;S.lkType='';S.lkLeft=0}})();

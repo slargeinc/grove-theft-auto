@@ -2825,7 +2825,8 @@ const PDPATH=[[[8.2,5.2],[1.2,5.0],[-4,5.1],[-6,4.1],[-6,2.2],[-6.4,1.4],[-6.2,-
 const PDWAIT=[[2.2,1.8,0,0,0,3.2,0,0,1.4,0,0],[2.8,.6,0,1.6,0,.6]];
 function segX(a,b,c,d2,p,q,r,s){const den=(c-a)*(s-q)-(d2-b)*(r-p);if(Math.abs(den)<1e-9)return false;const t=((p-a)*(s-q)-(q-b)*(r-p))/den,u=((p-a)*(d2-b)-(q-b)*(c-a))/den;return t>0&&t<1&&u>0&&u<1}
 function pdBlocked(ax,az,bx,bz){for(const w of PDW)if(segX(ax,az,bx,bz,w[0],w[1],w[2],w[3]))return true;return false}
-function pdObs(){const o=[];const seg=(w)=>{const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2;o.push(w[0]==w[2]?[x,z,.12,Math.abs(w[3]-w[1])/2]:[x,z,Math.abs(w[2]-w[0])/2,.12])};for(const w of PDW)seg(w);for(const w of PDBARS)seg(w);if(!PDV.open)seg(PDCAGE);
+function pdObs(){const o=[];// wall pieces overlap a little at their ends, so there's no seam to squeeze through where two meet (like the cage door and the wall beside it)
+ const seg=(w)=>{const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2;o.push(w[0]==w[2]?[x,z,.14,Math.abs(w[3]-w[1])/2+.2]:[x,z,Math.abs(w[2]-w[0])/2+.2,.14])};for(const w of PDW)seg(w);for(const w of PDBARS)seg(w);if(!PDV.open)seg(PDCAGE);
  for(const b of PDV.furn)o.push(b);return o}
 function pdEnter(){S.place='pd';S.mode='in';room.clear();const w=18,d=14,Hh=3.1,q=new G(),f=tf(0,0,0,0),furn=[],ob=(x,z,hw,hd)=>furn.push([x,z,hw,hd]);
  for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=-w/2+i,z=-d/2+j;q.quad([x,0,z+1],[x+1,0,z+1],[x+1,0,z],[x,0,z],(i+j)%2?'#8d9096':'#9ea1a6');q.quad([x,Hh,z],[x+1,Hh,z],[x+1,Hh,z+1],[x,Hh,z+1],'#d8d8d2')}

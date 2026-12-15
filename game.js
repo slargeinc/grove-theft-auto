@@ -2449,7 +2449,7 @@ if(REAL.m==4){if(!realReady())return bye(['“Nothing yet. Come back and see me 
  if(REAL.m==7)return m45Realist4(show,B,bye);
  if(REAL.m==8){if(!realReady())return bye(['“Nothing yet. Come back and see me soon.”','“Still hearing things. Check back with me soon.”'][Math.random()*2|0]);return m45Brief5(show,B)}
  if(REAL.m==9)return m45Realist5(show,B,bye);
- if(REAL.m>=10){const line=['“Keep hitting them cribs. My safe houses will buy whatever you bring.”','“How’s that lockup treating you? Empty it before somebody else does.”','“Stay out of trouble. Or don’t. Just don’t get caught.”'][Math.random()*3|0];show(`<h2>The Realist</h2><p>${line}</p>`,B('Bet','rx',1)+(S.lockup?B('Move my lockup','rmv'):B('Set up my lockup','rmv',1)));$('rx').onclick=()=>dlg('menu',false);$('rmv').onclick=()=>lkChoose(show,B,S.lockup?'<p>“Want it somewhere else? Say the word.”</p>':'<p>“You never picked a spot. Let’s fix that.”</p>');return}
+ if(REAL.m>=10){const line=['“Keep hitting them cribs. My safe houses will buy whatever you bring.”','“How’s that lockup treating you? Keep it stocked and collect often. Other crews are watching.”','“Stay out of trouble. Or don’t. Just don’t get caught.”'][Math.random()*3|0];show(`<h2>The Realist</h2><p>${line}</p>`,B('Bet','rx',1)+(S.lockup?B('Move my lockup','rmv'):B('Set up my lockup','rmv',1)));$('rx').onclick=()=>dlg('menu',false);$('rmv').onclick=()=>lkChoose(show,B,S.lockup?'<p>“Want it somewhere else? Say the word.”</p>':'<p>“You never picked a spot. Let’s fix that.”</p>');return}
  bye(['“Keep hitting them cribs. My safe houses will buy whatever you bring.”','“Hollow Boys, Pike Kings, Holmes Crew. Doesn’t matter. Their product spends the same at my spots.”','“Stay out of trouble. Or don’t. Just don’t get caught.”','“You wearing that shiesty when you hit them cribs? No mask, somebody calls the cops. Simple as that.”'][Math.random()*4|0])}
 // ---- admin tools for testing: only for the signed-in owner account. Rewinding story progress goes through the server, which checks the account itself.
 const ADM={email:'slarge718@gmail.com',tp:0};
@@ -2799,47 +2799,71 @@ function m45Realist5(show,B,bye){if(!S.cornWon){if(CORN.st=='hold')return bye('�
  S.cornWon=0;CORN.st='';REAL.m=10;REAL.told=0;realSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);
  lkChoose(show,B,`<p>“I watched the whole thing from my porch. Their lieutenant laid out on Lane Street? They ain’t coming back around here.”</p><p>“I ain’t paying you for this one. I’m doing you better: you get your own lockup. My product, your spot, your cut.”</p>`)}
 //M45_END
-// ---- McGuire's drug lockups: the reward for holding his corner. Pick one of three storage units; product moves through it and
-// earns money every in-game day (one game day = 24 real minutes). Rival crews sometimes raid it: get there and run them off or lose what's stored.
+// ---- McGuire's drug lockups: the reward for holding his corner. A small warehouse where your people grow weed, cut and bag cocaine,
+// or cook meth. Buy a batch of one type; it produces for 3 in-game days (one game day = 24 real minutes), then you restock.
+// Rival crews sometimes raid it: get there and run them off or lose the money sitting in it.
 const LKS=[{k:1,n:'South 3rd Street',x:-1175.3,z:-268.2,big:0},{k:2,n:'Wilson Drive',x:856.6,z:171.3,big:1},{k:3,n:'Long Alley',x:-120.1,z:-646.6,big:0}];
-const LK_DAY=300,LK_CAP=900,LK_RAID_T=150;
-const LK={lt:null,raid:null,saveT:0,tags:{}};
-(()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,Math.min(LK_CAP,+v.c||0));S.lkH=+v.h||0;S.lkNext=+v.nx||0}catch(e){S.lockup=0;S.lkCash=0;S.lkH=0;S.lkNext=0}})();
-function lkSave(){try{localStorage.gtaLock=JSON.stringify({k:S.lockup|0,c:+(S.lkCash||0).toFixed(2),h:+(S.lkH||0).toFixed(3),nx:+(S.lkNext||0).toFixed(3)})}catch(e){}}
+const LKT={w:{n:'Weed',v:'grow weed',cost:600,day:350,col:'#7dff6a'},c:{n:'Cocaine',v:'cut and bag cocaine',cost:1200,day:650,col:'#f4f6ff'},m:{n:'Meth',v:'cook meth',cost:2000,day:1050,col:'#79d8ff'}};
+const LK_DAYS=3,LK_RAID_T=150;
+const LK={lt:null,raid:null,saveT:0,tags:{},glow:{}};
+(()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,+v.c||0);S.lkH=+v.h||0;S.lkNext=+v.nx||0;S.lkType=LKT[v.t]?v.t:'';S.lkLeft=Math.max(0,+v.l||0)}catch(e){S.lockup=0;S.lkCash=0;S.lkH=0;S.lkNext=0;S.lkType='';S.lkLeft=0}})();
+function lkSave(){try{localStorage.gtaLock=JSON.stringify({k:S.lockup|0,c:+(S.lkCash||0).toFixed(2),h:+(S.lkH||0).toFixed(3),nx:+(S.lkNext||0).toFixed(3),t:S.lkType||'',l:+(S.lkLeft||0).toFixed(3)})}catch(e){}}
 const lkSpot=k=>LKS.find(s=>s.k==k);
+// a small corrugated-metal warehouse: bay door, side door, high windows, roof vents
 function lkBuild(){for(const s of LKS){try{const n=nearRoad(s.x,s.z);let nx=0,nz=1;if(n){const[a,b,c,d]=n[0],dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,t=clamp(((s.x-a)*dx+(s.z-b)*dz)/L,0,1),px=a+dx*t,pz=b+dz*t,l=Math.hypot(px-s.x,pz-s.z)||1;nx=(px-s.x)/l;nz=(pz-s.z)/l}
- const r=Math.atan2(nx,nz),w=s.big?22:13,d=s.big?10:8,H=s.big?4.6:3.6;let y=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])y=Math.max(y,ground(s.x+Math.cos(r)*a*w/2+Math.sin(r)*b*d/2,s.z-Math.sin(r)*a*w/2+Math.cos(r)*b*d/2));
- const q=new G(),f=tf(s.x,y,s.z,r),nd=s.big?5:3,dw=(w-2)/nd;q.box(f,0,-2.5,0,w,H+2.5,d,'#bdb8ad');q.box(f,0,H,0,w+.6,.3,d+.6,'#66696d');q.box(f,0,-.3,d/2+1.4,w,.3,2.8,'#a5a198');
- for(let i=0;i<nd;i++){const x=-w/2+1+dw*(i+.5);q.box(f,x,0,d/2+.03,dw-.5,2.9,.08,'#8f969d');for(let k=1;k<9;k++)q.box(f,x,k*.32,d/2+.08,dw-.55,.03,.03,'#737a81');q.box(f,x,.2,d/2+.1,.5,.08,.06,'#555')}
- world.add(q.mesh(mat));{const p=f(0,H-.55,d/2+.12);sign(world,'STOR-ALL',p[0],p[1],p[2],r,3.2,.55,{bg:'#1f5f8b',fg:'#fff'})}
- addOBB(s.x,s.z,r,w/2,d/2,y-3,y+H+1);s.r=r;s.y=y;s.dx=s.x+nx*(d/2+1.6);s.dz=s.z+nz*(d/2+1.6);
- // the unit you own gets an orange door, a padlock and a tag
- const u=new G(),uf=tf(0,0,0,0),ux=-w/2+1+dw*.5;u.box(uf,ux,0,d/2+.06,dw-.5,2.9,.06,'#d9822b');for(let k=1;k<9;k++)u.box(uf,ux,k*.32,d/2+.1,dw-.55,.03,.03,'#a85f17');u.box(uf,ux,.12,d/2+.14,.22,.26,.08,'#c9a227');const um=u.mesh(mat);um.position.set(s.x,y,s.z);um.rotation.y=r;um.visible=false;world.add(um);
- const tag=label('Your lockup','#7a3fb0');tag.scale.multiplyScalar(.5);const tp=f(ux,3.5,d/2+.5);tag.position.set(tp[0],tp[1],tp[2]);tag.visible=false;world.add(tag);LK.tags[s.k]=[um,tag];s.ux=ux;
- const dp=f(ux,0,d/2+1.6);s.dx=dp[0];s.dz=dp[2]}catch(e){console.warn('lockup',e)}}lkShow()}
-function lkShow(){for(const s of LKS){const t=LK.tags[s.k];if(t)for(const o of t)o.visible=S.lockup==s.k}}
+ const r=Math.atan2(nx,nz),w=s.big?18:13,d=s.big?12:9,H=s.big?5:4.2;let y=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])y=Math.max(y,ground(s.x+Math.cos(r)*a*w/2+Math.sin(r)*b*d/2,s.z-Math.sin(r)*a*w/2+Math.cos(r)*b*d/2));
+ const q=new G(),f=tf(s.x,y,s.z,r),metal='#7b858c',rib='#69737a',trim='#4f575d';
+ q.box(f,0,-2.5,0,w,H+2.5,d,metal);for(let x=-w/2+.5;x<w/2;x+=.7){q.box(f,x,0,d/2+.02,.08,H,.04,rib);q.box(f,x,0,-d/2-.02,.08,H,.04,rib)}for(let z=-d/2+.5;z<d/2;z+=.7){q.box(f,w/2+.02,0,z,.04,H,.08,rib);q.box(f,-w/2-.02,0,z,.04,H,.08,rib)}
+ // low gable roof
+ const R=1.3;q.quad(f(-w/2-.3,H,d/2+.4),f(w/2+.3,H,d/2+.4),f(w/2+.3,H+R,0),f(-w/2-.3,H+R,0),'#5d666c');q.quad(f(w/2+.3,H,-d/2-.4),f(-w/2-.3,H,-d/2-.4),f(-w/2-.3,H+R,0),f(w/2+.3,H+R,0),'#5d666c');
+ q.tri(f(-w/2,H,d/2),f(-w/2,H,-d/2),f(-w/2,H+R,0),metal);q.tri(f(w/2,H,-d/2),f(w/2,H,d/2),f(w/2,H+R,0),metal);
+ for(const vx of[-w/4,w/4]){q.box(f,vx,H+R*.55,-d/6,.9,.6,.9,'#a3abb1');q.box(f,vx,H+R*.55+.6,-d/6,1.1,.1,1.1,'#8a9298')}
+ // bay door, side door, pad, barrels
+ q.box(f,-w/2+3.4,0,d/2+.05,4.2,3.4,.08,'#9aa2a8');for(let k=1;k<11;k++)q.box(f,-w/2+3.4,k*.31,d/2+.1,4.15,.03,.03,'#7f878d');q.box(f,-w/2+3.4,3.4,d/2+.1,4.5,.2,.15,trim);
+ q.box(f,w/2-2.2,0,d/2+.05,1.1,2.2,.08,'#55606a');q.box(f,w/2-1.85,1.05,d/2+.11,.06,.2,.06,'#cfd3d6');q.box(f,w/2-2.2,2.45,d/2+.12,.35,.2,.2,'#f5e7a3');
+ q.box(f,0,-.3,d/2+1.6,w,.3,3.2,'#9e9a92');for(const[bx,bz]of[[w/2+.8,d/2-1],[w/2+.8,d/2-1.9],[w/2+1.6,d/2-1.4]]){q.box(f,bx,0,bz,.65,1,.65,'#2f5a8a');q.box(f,bx,1,bz,.68,.05,.68,'#244a73')}
+ // high windows (dark when nothing's running)
+ const winX=s.big?[-6,-2,2,6]:[-4,0,4];for(const x of winX)q.box(f,x,H-1.15,-d/2-.05,1.6,.6,.06,'#1c2228');for(const x of winX.slice(1))q.box(f,x,H-1.15,d/2+.05,1.4,.6,.06,'#1c2228');
+ world.add(q.mesh(mat));addOBB(s.x,s.z,r,w/2,d/2,y-3,y+H+R);addOBB(...(p=>[p[0],p[2]])(f(w/2+1.2,0,d/2-1.4)),r,.8,.9,y-1,y+1.1);
+ // window glow in the batch's color
+ const gl=new T.MeshBasicMaterial({color:0x7dff6a,transparent:true,opacity:.85}),gg=new T.Group();for(const x of winX){const m=new T.Mesh(new T.PlaneGeometry(1.5,.5),gl);const p=f(x,H-.85,-d/2-.09);m.position.set(p[0],p[1],p[2]);m.rotation.y=r+PI;gg.add(m)}
+ for(const x of winX.slice(1)){const m=new T.Mesh(new T.PlaneGeometry(1.3,.5),gl);const p=f(x,H-.85,d/2+.09);m.position.set(p[0],p[1],p[2]);m.rotation.y=r;gg.add(m)}gg.visible=false;world.add(gg);LK.glow[s.k]=[gg,gl];
+ const tag=label('Your lockup','#7a3fb0');tag.scale.multiplyScalar(.5);const tp=f(w/2-2.2,3.3,d/2+.6);tag.position.set(tp[0],tp[1],tp[2]);tag.visible=false;world.add(tag);LK.tags[s.k]=tag;
+ const dp=f(w/2-2.2,0,d/2+1.4);s.dx=dp[0];s.dz=dp[2];s.r=r;s.y=y}catch(e){console.warn('lockup',e)}}lkShow()}
+function lkShow(){for(const s of LKS){const t=LK.tags[s.k];if(t)t.visible=S.lockup==s.k;const g=LK.glow[s.k];if(g){const on=S.lockup==s.k&&!!S.lkType&&S.lkLeft>0;g[0].visible=on;if(on)g[1].color.set(LKT[S.lkType].col)}}}
+const lkDaysLeft=()=>Math.max(0,S.lkLeft||0)/24;
+function lkUI(){const s=lkSpot(S.lockup),T0=LKT[S.lkType],run=T0&&S.lkLeft>0,c=Math.floor(S.lkCash||0),B=(t,id,p)=>`<button id="${id}"${p?' class="p"':''}>${t}</button>`;
+ let h=`<h2>Your lockup · ${s.n}</h2>`;
+ if(run)h+=`<p>Your people are working: they <b>${T0.v}</b> here. This batch has <b>${lkDaysLeft().toFixed(1)} days</b> left and makes ${money(T0.day)} a day.</p>`;
+ else h+=`<p>${T0?'The last batch is done. Restock to get your people back to work.':'Nothing’s running yet. Pick what your people make here.'} Each batch runs for ${LK_DAYS} days.</p>`;
+ h+=`<p style="font-weight:800">Waiting to be collected: ${money(c)}</p>`;
+ if(!run)h+=Object.entries(LKT).map(([k,t])=>`<div class="row"><b>${t.n}</b><span>${money(t.cost)} · makes ${money(t.day)}/day (${money(t.day*LK_DAYS)} total)</span></div>`).join('');
+ $('menub').innerHTML=h+`<div class="act">${c>=1?B('Collect '+money(c),'lkc',1):''}${run?'':Object.entries(LKT).map(([k,t])=>B(`Buy ${t.n.toLowerCase()} (${money(t.cost)})`,'lkb_'+k)).join('')}${B('Done','lkx')}</div>`;dlg('menu',true);
+ if($('lkc'))$('lkc').onclick=()=>{S.money+=c;S.lkCash-=c;lkSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast(`You collect ${money(c)}.`,2200);lkUI()};
+ for(const k of Object.keys(LKT)){const b=$('lkb_'+k);if(b)b.onclick=()=>{const t=LKT[k];if(S.money<t.cost){toast(`You need ${money(t.cost)} for a ${t.n.toLowerCase()} batch.`,2400);return}S.money-=t.cost;S.lkType=k;S.lkLeft=LK_DAYS*24;lkSave();lkShow();save();hud();snd(660,.12);setTimeout(()=>snd(880,.15),120);toast(`Your people are ready to ${t.v}. The batch runs for ${LK_DAYS} days.`,3200);lkUI()}}
+ $('lkx').onclick=()=>dlg('menu',false)}
 function lkOffer(){if(!S.lockup||S.mode!='walk')return null;const s=lkSpot(S.lockup);if(!s||s.dx==null||Math.hypot(S.x-s.dx,S.z-s.dz)>2.6)return null;
- if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];const c=Math.floor(S.lkCash||0);
- return[c>=1?`Collect ${money(c)} from your lockup`:'Check your lockup',()=>{if(c<1){toast(`Nothing to collect yet. Your lockup makes ${money(LK_DAY)} a day and holds up to ${money(LK_CAP)}.`,3200);return}S.money+=c;S.lkCash-=c;lkSave();save();hud();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast(`You collect ${money(c)} from your lockup.`,2600)}]}
-function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&(S.lkCash||0)>=100}catch(e){return false}}
+ if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return['Go into your lockup',lkUI]}
+function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&((S.lkType&&S.lkLeft>0)||(S.lkCash||0)>=150)}catch(e){return false}}
 function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}let d=LK.lt==null?0:S.t-LK.lt;if(d<0)d+=24;if(d>14)d=0;LK.lt=S.t;
- if(d>0){S.lkCash=Math.min(LK_CAP,(S.lkCash||0)+d*LK_DAY/24);S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12}
+ if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;
+  if(S.lkType&&S.lkLeft>0){const use=Math.min(d,S.lkLeft);S.lkCash=(S.lkCash||0)+use*LKT[S.lkType].day/24;S.lkLeft-=use;if(S.lkLeft<=0){S.lkLeft=0;lkShow();toast(`Your lockup on ${lkSpot(S.lockup).n} finished its batch. Collect the money and restock.`,4500);snd(660,.15)}}}
  if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.5)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}
  if(LK.raid)lkRaidTick(dt);LK.saveT-=dt;if(LK.saveT<=0){LK.saveT=3;lkSave()}}
 function lkRaidStart(){const s=lkSpot(S.lockup);if(!s||s.dx==null)return;const gang=GANGS[1+(Math.random()*2|0)],grp={gang,yelled:0,mission:1},foes=[];
  for(let i=0;i<4;i++){const a=i/4*PI*2+Math.random(),x=s.dx+Math.sin(a)*2.5,z=s.dz+Math.cos(a)*2.5,f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.loot=0;const wf=[givePipe,giveKnife,null][Math.random()*3|0];if(wf)wf(f);foePlace(f);foes.push(f)}
- LK.raid={t:LK_RAID_T,foes,s};snd(200,.3,'sawtooth',.07);setTimeout(()=>snd(160,.3,'sawtooth',.07),300);toast(`${gang.n} are breaking into your lockup on ${s.n}! Get over there and run them off before they clean it out.`,5200)}
+ LK.raid={t:LK_RAID_T,foes,s};snd(200,.3,'sawtooth',.07);setTimeout(()=>snd(160,.3,'sawtooth',.07),300);toast(`${gang.n} are hitting your lockup on ${s.n}! Get over there and run them off before they take your money and wreck your batch.`,5200)}
 function lkRaidEnd(){const r=LK.raid;if(!r)return;for(const f of r.foes)if(FOES.includes(f)&&f.st!='ko')foeRemove(f);LK.raid=null;const b=$('lkb');if(b)b.style.display='none'}
 function lkRaidTick(dt){const r=LK.raid;r.t-=dt;const live=r.foes.filter(f=>f.st!='ko');
- if(!live.length){lkRaidEnd();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('You ran them off. Your stash is safe.',3600);return}
- if(r.t<=0){const lost=Math.floor(S.lkCash||0);S.lkCash=0;lkSave();lkRaidEnd();snd(200,.5,'sawtooth',.08);toast(`Too late. They cleaned out your lockup${lost?' and took '+money(lost):''}.`,4200);return}
+ if(!live.length){lkRaidEnd();snd(990,.2);setTimeout(()=>snd(1320,.25),140);toast('You ran them off. Your lockup is safe.',3600);return}
+ if(r.t<=0){const lost=Math.floor(S.lkCash||0),had=S.lkType&&S.lkLeft>0;S.lkCash=0;S.lkLeft=0;lkSave();lkShow();lkRaidEnd();snd(200,.5,'sawtooth',.08);toast(`Too late. They hit your lockup${lost?', took '+money(lost):''}${had?' and wiped out the rest of your batch. Restock to start again':''}.`,5000);return}
  let b=$('lkb');if(!b){b=document.createElement('div');b.id='lkb';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#2a0f24cc;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.2 system-ui,sans-serif;pointer-events:none';document.body.appendChild(b)}
  b.style.display='block';const m=Math.floor(r.t/60),sec=Math.floor(r.t%60);b.textContent=`Lockup raid on ${r.s.n} · ${m}:${String(sec).padStart(2,'0')} · ${live.length} left`}
 function lkMarks(o){if(!S.lockup)return;const s=lkSpot(S.lockup);if(!s||s.dx==null)return;o.push([s.dx,s.dz,LK.raid?'Lockup raid!':'Your lockup',LK.raid?'#e2412f':'#8a4fd0'])}
 // McGuire offers the three spots when you hold his corner, and lets you move later
-function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>Pick a spot. Your product moves through it and it makes you ${money(LK_DAY)} every day, up to ${money(LK_CAP)} before you have to empty it. Other crews will try to hit it, so keep an eye out.</p>`,
-  LKS.map(s=>B(s.n+(s.big?' (big unit)':'')+(cur==s.k?' (yours)':''),'lk'+s.k,cur?0:1)).join('')+(cur?B('Keep it where it is','rx',1):''));
- for(const s of LKS)$('lk'+s.k).onclick=()=>{const was=S.lockup;S.lockup=s.k;if(!was){S.lkCash=0;S.lkH=0;S.lkNext=12+Math.random()*12}if(LK.raid)lkRaidEnd();lkSave();lkShow();realSave();save();dlg('menu',false);snd(880,.15);toast(`Your lockup is on ${s.n}. It’s marked on your map.`,3200)};
+function lkChoose(show,B,head){const cur=S.lockup;show(`<h2>The Realist</h2>${head}<p>“It’s a little warehouse. You put people in it to grow weed, cut and bag coke, or cook meth. You pay for the supplies, they work it for ${LK_DAYS} days, you collect. Weed’s cheap and safe money, meth costs the most and pays the most.”</p><p>“Other crews will try to hit it. If they get in, they take the money and trash whatever batch you had going. Keep your eyes open. Pick your spot.”</p>`,
+  LKS.map(s=>B(s.n+(s.big?' (bigger)':'')+(cur==s.k?' (yours)':''),'lk'+s.k,cur?0:1)).join('')+(cur?B('Keep it where it is','rx',1):''));
+ for(const s of LKS)$('lk'+s.k).onclick=()=>{const was=S.lockup;S.lockup=s.k;if(!was){S.lkCash=0;S.lkH=0;S.lkNext=12+Math.random()*12}if(LK.raid)lkRaidEnd();lkSave();lkShow();realSave();save();dlg('menu',false);snd(880,.15);toast(`Your lockup is on ${s.n}. It’s marked on your map. Go buy your first batch.`,3600)};
  if(cur)$('rx').onclick=()=>dlg('menu',false)}
 //LK_END
 

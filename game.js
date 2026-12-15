@@ -2507,7 +2507,7 @@ function rvBuild(){rvClear();const n=nearRoad(RV0.x,RV0.z);if(!n)return;const[ax
 {const[x,z]=rlP(.6,14.4),f=addFoe(x,z,{x,z},grp,false);f.st='patrol';f.h=Math.atan2(bx2-x,bz2-z);f.loot=0;giveKnife(bossDress(f));foePlace(f);RV.boss0=f;RV.foes.push(f)}
  for(const[a,sv]of[[-1.6,15.6],[1.4,12.4]]){const[x,z]=rlP(a,sv),f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.h=hd+Math.PI/2;givePipe(f);foePlace(f);RV.foes.push(f);(RV.thugs=RV.thugs||[]).push(f)}
  RV.thugs=RV.foes.slice(1);RV.on=1;RV.st='wait';RV.far=0}
-function rvPath(c,minL,maxL){if(!NAV)navBuild();const s=navNear(c.x,c.z);if(s<0)return 0;for(let t=0;t<50;t++){const a=Math.random()*PI*2,r=minL+Math.random()*(maxL-minL),x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r,nr=nearRoad(x,z);if(!nr||nr[1]>2)continue;
+function rvPath(c,minL,maxL){if(!NAV)navBuild();const s=navNear(c.x,c.z);if(s<0)return 0;for(let t=0;t<120;t++){const a=Math.random()*PI*2,r=minL+Math.random()*(maxL-minL),x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r,nr=nearRoad(x,z);if(!nr||nr[1]>2)continue;
   const g=navNear(x,z);if(g<0||g==s)continue;const p=navPath(s,g);if(!p||p.length<3)continue;c.path=p;c.pi=1;return 1}return 0}
 function rvDrive(c,dt){if(!c.path)return;if(c.pi>=c.path.length){if(c.buy){c.gone=1;return}rvPath(c,700,1100);return}
  const n=c.path[c.pi],tx=NAV.P[2*n],tz=NAV.P[2*n+1],dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),st=c.v*dt;
@@ -2528,7 +2528,9 @@ function rvTick(dt){if(REAL.m!=3||S.rchain){if(RV.on&&(RV.st=='done'||REAL.m!=3)
   else if(d>500)rvClear();return}
  if(RV.st=='fight'){if(RV.thugs.every(f=>f.st=='ko')){RV.st='flee';const c=RV.c;c.v=15;rvPath(c,700,1100);toast('The boss is getting away! Chase him down and ram his car until it’s wrecked.',4200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}
   else if(d>500)rvClear();return}
- if(RV.st=='flee'){const c=RV.c,pd=Math.hypot(S.x-c.x,S.z-c.z);c.v=pd<30?18:15;RV.far=pd>400?RV.far+dt:0;if(RV.far>10){toast('The boss got away. Head back down to the river. He’ll be back to finish his deal.',4200);rvClear()}return}
+ if(RV.st=='flee'){const c=RV.c,pd=Math.hypot(S.x-c.x,S.z-c.z);c.v=pd<30?18:15;
+  // never sit still: if no getaway route was found, keep looking (wider each time) until he has one
+  if(!c.path||c.pi>=c.path.length){if(!rvPath(c,700,1100)&&!rvPath(c,300,1500))rvPath(c,120,2000)}RV.far=pd>400?RV.far+dt:0;if(RV.far>10){toast('The boss got away. Head back down to the river. He’ll be back to finish his deal.',4200);rvClear()}return}
  if(RV.st=='boss'){if(Math.hypot(S.x-RV.c.x,S.z-RV.c.z)>500){toast('The boss slipped away. Head back down to the river.',3600);rvClear()}}}
 function realTick(dt){try{kpTick()}catch(e){}rvTick(dt);m45Tick(dt);try{ratTick(dt)}catch(e){console.warn('rat',e)}
  if(!REAL.told&&realReady()&&S.mode!='title'&&performance.now()>15000){REAL.told=1;realSave();toast('The Realist has work for you. Swing by his place on Memorial Street.',5200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}

@@ -2768,8 +2768,9 @@ function pdOffer(){if(S.mode!='walk')return null;
 // inside: rear hallway (back door), sergeant's office, squad room with the holding cell, front lobby, evidence room behind a cage
 const PDW=[[-9,3,-6.8,3],[-5.2,3,4.2,3],[5.8,3,9,3],[-3,3,-3,-.2],[-3,-1.8,-3,-3],[-9,-3,-.8,-3],[.8,-3,9,-3],[-2,-3,-2,-4.2],[-2,-5.8,-2,-7]];
 const PDBARS=[[6,0,9,0],[6,0,6,-3]],PDCAGE=[-2,-4.2,-2,-5.8];
-const PDPATH=[[[-6.4,1.4],[-6.2,-.4],[-3,-1],[1,.1],[5,1.6],[5,4.3],[7.6,5.2],[5,4.3],[5,1.6],[1,.1],[-3,-1],[-6.2,-.4]],[[4.5,-5.95],[1.2,-5.6],[0,-2.1],[2.8,-.5],[0,-2.1],[1.2,-5.6]]];
-const PDWAIT=[[3.2,0,0,1.4,0,0,2.4,0,0,1.2,0,0],[2.8,.6,0,1.6,0,.6]];
+// officer 1 starts at the far east end of the back hallway and sweeps it past the back door, so the player has a few seconds to slip out of the hall before he gets there
+const PDPATH=[[[8.2,5.2],[1.2,5.0],[-4,5.1],[-6,4.1],[-6,2.2],[-6.4,1.4],[-6.2,-.4],[-3,-1],[1,.1],[5,1.6],[5,4.3]],[[4.5,-5.95],[1.2,-5.6],[0,-2.1],[2.8,-.5],[0,-2.1],[1.2,-5.6]]];
+const PDWAIT=[[2.2,1.8,0,0,0,3.2,0,0,1.4,0,0],[2.8,.6,0,1.6,0,.6]];
 function segX(a,b,c,d2,p,q,r,s){const den=(c-a)*(s-q)-(d2-b)*(r-p);if(Math.abs(den)<1e-9)return false;const t=((p-a)*(s-q)-(q-b)*(r-p))/den,u=((p-a)*(d2-b)-(q-b)*(c-a))/den;return t>0&&t<1&&u>0&&u<1}
 function pdBlocked(ax,az,bx,bz){for(const w of PDW)if(segX(ax,az,bx,bz,w[0],w[1],w[2],w[3]))return true;return false}
 function pdObs(){const o=[];const seg=(w)=>{const x=(w[0]+w[2])/2,z=(w[1]+w[3])/2;o.push(w[0]==w[2]?[x,z,.12,Math.abs(w[3]-w[1])/2]:[x,z,Math.abs(w[2]-w[0])/2,.12])};for(const w of PDW)seg(w);for(const w of PDBARS)seg(w);if(!PDV.open)seg(PDCAGE);
@@ -2808,7 +2809,7 @@ function pdEnter(){S.place='pd';S.mode='in';room.clear();const w=18,d=14,Hh=3.1,
  {const c2=new G(),c2f=tf(0,0,0,0);c2.box(c2f,8.7,2.7,-6.7,.3,.25,.3,'#2a2a2a');room.add(c2.mesh(mat))}
  PDV.furn=furn;Object.assign(PDV,{g:[],key:0,open:0,alarm:0,at:0,t:0,cdet:0,det:0,ring:0,camG,cone,ex:0,nag:0,yell:0});
  // two night-shift officers with flashlights
- for(let k=0;k<2;k++){const st=PDPATH[k][0],o=addFoe(st[0],st[1],{x:st[0],z:st[1]},{gang:{n:'Officer'},yelled:1},false,true,{n:'Officer',shirt:'#1e2d52',hat:'#101a33'});o.st='patrol';o.max=o.hp=90;o.dmg=16;o.spd=4.5;o.wind=.5;o.loot=0;o.wp=1;o.wait=0;o.det=0;o.k=k;giveBaton(o);
+ for(let k=0;k<2;k++){const st=PDPATH[k][0],o=addFoe(st[0],st[1],{x:st[0],z:st[1]},{gang:{n:'Officer'},yelled:1},false,true,{n:'Officer',shirt:'#1e2d52',hat:'#101a33'});o.st='patrol';o.max=o.hp=90;o.dmg=16;o.spd=4.5;o.wind=.5;o.loot=0;o.wp=1;o.wait=k==0?.6:0;o.h=k==0?-PI/2:o.h;o.det=0;o.k=k;giveBaton(o);
   const fl=new T.Mesh(new T.ConeGeometry(1.7,6,16,1,true),new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.09,depthWrite:false,side:T.DoubleSide}));fl.geometry.translate(0,-3,0);fl.geometry.rotateX(-PI/2);fl.position.y=1.35;o.m.o.add(fl);o.fl=fl;PDV.g.push(o)}
  RM={w,d,obs:pdObs(),seats:[],clerk:new T.Object3D(),cx:99,cz:99};
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;

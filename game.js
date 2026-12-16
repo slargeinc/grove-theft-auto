@@ -1769,7 +1769,7 @@ function hmSet(k){if(k==HM.cur)return;if(!AC){if(!k)return;audio();if(!AC)return
 function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;if(S.place=='pd'&&S.mode=='in')return PDV.alarm?'boss':'rat1';if(REAL.m==9&&CORN.st=='hold')return'boss';
  if(REAL.m==3&&RV.on&&!S.rchain&&(RV.st=='fight'||RV.st=='flee'||RV.st=='boss'))return'boss';
  if(REAL.m==5&&RAT.ty){if(RAT.met&&['meet','saw','choice','run','bolt'].includes(RAT.st))return'rat2';if(!RAT.met&&(RAT.st=='walk'||RAT.st=='run'))return'rat1'}
- if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job)return null;
+ if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job){const s=bhS();if(s&&s.job&&!bhReady(s)){const n=bhNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;return(near||S.hw||(MAR.boat&&S.car===MAR.boat)||(BG.on&&s.sc.includes(0)&&dusk()&&Math.hypot(BG.x-S.x,BG.z-S.z)<400))?'setup':null}return null}
  if(prepsDone()&&!H.dhot)return night()?'heist':null;
  const n=heistNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;
  if(!H.van)return(near||(S.car&&S.car.wv)||S.hw)?'setup':null;

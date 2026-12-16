@@ -459,6 +459,10 @@ function hopOffEnd(){S.mode='train';const n=trainPath.length/2,[x,z]=along(train
 // ---- cloud saves in Supabase: money, cars and deliveries follow your save code to any device
 let SB=null;function getSB(){const C=window.GTA_CONFIG;if(!SB&&C&&C.url&&C.key&&window.supabase)SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:10}}});return SB}
 const CLOUD={code:'',last:'',ok:false,t:null,user:null};
+// several game tabs in one browser share the same saved data: when one tab signs out (or in as someone else), every other tab stops and reloads,
+// so an old tab can't write the previous player's progress back into the new one
+function haltReload(){if(window.__halt)return;window.__halt=1;try{CLOUD.ok=false}catch(e){}location.reload()}
+addEventListener('storage',e=>{if(e.key==='gtaOwner'&&e.oldValue!==e.newValue&&!window.__myOut)haltReload()});
 // Player progress kept in this browser belongs to one player: it's packed away per account on sign-out and never carries over to a guest or another account. Settings (sound, radio, graphics) are shared.
 const PKEYS=['cg1','gtaCar','gtaCode','gtaDK','gtaDrugs','gtaFit','gtaGarage','gtaGear','gtaHeist','gtaHome','gtaInv','gtaLock','gtaRat','gtaReal2','gtaRealist','gtaSpawnT','gtaVault','gtaWanted','gtaName','cg_jeremy','cg_mon','cg_monbox','gtaBag','gtaKP','gtaKPd'];
 function progKeys(){const ks=[...PKEYS];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gtaRob_'))ks.push(k)}}catch(e){}return ks}
@@ -482,7 +486,7 @@ async function cloudStart(){try{const sb=getSB();if(!sb)return;$('cloud').style.
  try{const{data}=await sb.auth.getSession();CLOUD.user=data&&data.session?data.session.user:null}catch(e){}authUI();
  try{const own=localStorage.getItem('gtaOwner');if(CLOUD.user&&!own)localStorage.setItem('gtaOwner',CLOUD.user.id);else if(!CLOUD.user&&own){progStash(own);progWipe();location.reload();return}}catch(e){}
  if(location.hash.includes('access_token')){try{history.replaceState(null,'',location.pathname)}catch(e){}}
- sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null,was=CLOUD.user&&CLOUD.user.id;CLOUD.user=u;authUI();if(ev=='SIGNED_IN'&&u&&u.id!=was){CLOUD.ok=false;let own=null;try{own=localStorage.getItem('gtaOwner')}catch(e){}
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev=='SIGNED_OUT'&&!window.__myOut&&CLOUD.user){haltReload();return}const u=ses?ses.user:null,was=CLOUD.user&&CLOUD.user.id;CLOUD.user=u;authUI();if(ev=='SIGNED_IN'&&u&&u.id!=was){CLOUD.ok=false;let own=null;try{own=localStorage.getItem('gtaOwner')}catch(e){}
   if(own&&own!=u.id){progStash(own);progWipe();progRestore(u.id);location.reload();return}
   if(own==u.id){cloudLoad(CLOUD.code).then(ok=>{if(ok)toast('Signed in.',2500)});return}
   // playing as a guest: a brand-new account takes the guest's progress, an existing account replaces it
@@ -493,7 +497,7 @@ async function cloudStart(){try{const sb=getSB();if(!sb)return;$('cloud').style.
  $('sit').addEventListener('keydown',e=>e.stopPropagation());
  $('sic').onsubmit=async e=>{e.preventDefault();const email=$('sie').value.trim(),token=$('sit').value.replace(/\D/g,'');if(token.length<6){$('sim').textContent='Enter the 6-digit code from the email.';return}$('sim').textContent='Checking…';
   const{error}=await sb.auth.verifyOtp({email,token,type:'email'});if(error){$('sim').textContent='That code didn’t work. Check it, or send a new email.';return}$('sim').textContent='Signed in!';setTimeout(()=>dlg('signin',0),700)};
- $('acctout').onclick=async()=>{await cloudSave();const uid=CLOUD.user&&CLOUD.user.id;try{lkSave&&lkSave()}catch(e){}try{save()}catch(e){}progStash(uid);CLOUD.ok=false;await sb.auth.signOut();progWipe();location.reload()};
+ $('acctout').onclick=async()=>{await cloudSave();const uid=CLOUD.user&&CLOUD.user.id;try{lkSave&&lkSave()}catch(e){}try{save()}catch(e){}progStash(uid);CLOUD.ok=false;window.__myOut=1;window.__halt=1;await sb.auth.signOut();progWipe();location.reload()};
  $('codecopy').onclick=()=>{try{navigator.clipboard.writeText(CLOUD.code).then(()=>toast('Save code copied.',2000),()=>toast('Copy it by hand: '+CLOUD.code,5000))}catch(e){toast('Copy it by hand: '+CLOUD.code,5000)}};
  $('codef').onsubmit=async e=>{e.preventDefault();const v=$('codei').value.trim().toUpperCase();if(v.length<16){toast('That code looks too short.',2500);return}const old=CLOUD.code;CLOUD.code=v;CLOUD.ok=false;if(await cloudLoad(v)){try{localStorage.gtaCode=v}catch(e){}$('codev').textContent=v;$('codei').value='';toast('Save loaded. Welcome back, '+MP.nick+'!',3000);dlg('say',0)}else{CLOUD.code=old;CLOUD.ok=true;toast('Couldn’t load that code. Check it and try again.',3000)}};
  $('codei').addEventListener('keydown',e=>e.stopPropagation());
@@ -3350,7 +3354,7 @@ function step(dt){
   const dist=o.k=='bus'?13:7.6,ca=o.h+S.yaw+clamp(Math.atan2(o.sl||0,Math.max(4,Math.abs(o.v)))*.55,-.5,.5),hgt=2.9-S.pitch*6;cp.set(o.x-Math.sin(ca)*dist,0,o.z-Math.cos(ca)*dist);cp.y=Math.max(o.y+hgt,ground(cp.x,cp.z,o.y+3)+1);const k=Math.min(1,dt*9);if(cam.position.distanceTo(cp)>40)cam.position.copy(cp);else cam.position.lerp(cp,k);cam.lookAt(o.x,o.y+1.4,o.z);if(S.shake>0){cam.position.x+=(rnd()-.5)*S.shake;cam.position.y+=(rnd()-.5)*S.shake*.6;cam.position.z+=(rnd()-.5)*S.shake;S.shake=Math.max(0,S.shake-dt*1.6)}}
  if(S.job&&S.mode!='title'){S.job.left-=dt;if(beacon)beacon.visible=Math.hypot(S.x-S.job.x,S.z-S.job.z)>7}
  if(S.mode!='title'){police(dt);trainTick();S.t=(S.t+dt/60)%24;S.energy=Math.max(0,S.energy-dt*.04)}}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+function frame(now){if(window.__halt)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
  if(S.mode=='title'){tt0+=dt*.05;const a=tt0+2.2;cam.position.set(-60+Math.cos(a)*330,120,30+Math.sin(a)*330);cam.lookAt(-40,14,-40);S.x=-40;S.z=-20;S.y=15}else step(dt);
  npc(dt);mpFrame(dt);light();try{wxApply(dt);skyApply()}catch(e){if(!window.__wxErr){window.__wxErr=1;console.warn('weather',e)}}if(S.mode!='in')sky.position.copy(cam.position);(window.__camO&&window.__camO(cam),highCam(cam),gfxRender());
  if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=guestFilter(findAction());const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}

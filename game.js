@@ -3073,7 +3073,7 @@ const LKT={w:{n:'Weed',v:'grow weed',cost:600,pay:1050,col:'#7dff6a',d5:24,m5:2.
 const LKTIER={w:['Better grow lights','Hydroponic tables','Extra grow row','Air circulation','CO2 system and a second grower'],c:['Digital scales','Vacuum sealer','Third cutting table','Pill press','Brick press and a money counter'],m:['Fume hood','Steel reaction vessel','Glassware rack','Cooling tanks','Second cook']};
 const LK_TIER_COST=[1500,3000,5000,7000,9000];
 const LKB={cam:{n:'Security cameras',c:2500,d:'Early warning on raids and 60 extra seconds to get there.'},guard:{n:'Armed guard',c:4000,d:'Stands at your door and fights raiders with you.'},crew:{n:'Bigger crew',c:15000,d:'Run a second batch at the same time. It has to be a different product.'}};
-const LK_RAID_T=150;
+const LK_RAID_T=180;
 const LK={lt:null,raid:null,saveT:0,tags:{},glow:{}};
 (()=>{try{const v=JSON.parse(localStorage.gtaLock||'{}');S.lockup=v.k|0;S.lkCash=Math.max(0,+v.c||0);S.lkH=+v.h||0;S.lkNext=+v.nx||0;S.lkcTot=Math.max(0,+v.tc||0);
  S.lkB=Array.isArray(v.b)?v.b.filter(b=>b&&LKT[b.t]).map(b=>({t:b.t,l:Math.max(0,+b.l||0),d:+b.d||72,r:+b.r||0})):[];if(!v.b&&LKT[v.t]&&+v.l>0)S.lkB=[{t:v.t,l:+v.l,d:72,r:LKT[v.t].pay/72}];
@@ -3204,7 +3204,7 @@ function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// producti
   for(const b of S.lkB){if(!(b.l>0))continue;const use=Math.min(d,b.l);S.lkCash=(S.lkCash||0)+use*b.r;b.l-=use;if(b.l<=0){b.l=0;lkShow();toast(`Your ${LKT[b.t].n.toLowerCase()} batch at ${lkSpot(S.lockup).n} is finished. Collect the money and restock.`,4500);snd(660,.15)}}}
  // the raid clock only runs while something's producing: a fresh batch gets 12-24 minutes of play before the first chance of a raid
  if(!LK.raid&&!lkRun().length){if(!S.lkGr)S.lkGr=12+Math.random()*12;S.lkNext=S.lkH+S.lkGr}else S.lkGr=0;
- if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.5)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}
+ if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.4)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}
  if(LK.raid)lkRaidTick(dt);LK.saveT-=dt;if(LK.saveT<=0){LK.saveT=3;lkSave()}}
 function lkRaidStart(){const s=lkSpot(S.lockup);if(!s||s.dx==null)return;const gang=GANGS[1+(Math.random()*2|0)],grp={gang,yelled:0,mission:1},foes=[];
  const nx=Math.sin(s.r),nz=Math.cos(s.r);for(let i=0;i<4;i++){const fw=1.8+Math.random()*2.6,sd=(i-1.5)*1.6+(Math.random()-.5);let x=s.dx+nx*fw+nz*sd,z=s.dz+nz*fw-nx*sd;for(let k=0;k<8;k++){const q=hit(x,z,.45,ground(x,z));if(!q[2])break;x=q[0];z=q[1]}const f=addFoe(x,z,{x,z},grp,false);f.noCar=1;f.loot=0;const wf=[givePipe,giveKnife,null][Math.random()*3|0];if(wf)wf(f);foePlace(f);foes.push(f)}

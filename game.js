@@ -2720,12 +2720,12 @@ function bhMarinaTick(){const s=bhS(),want=MAR.on&&s&&s.job&&!s.boat;if(want&&!M
  if((!want||Math.hypot(S.x-MAR.xs,S.z-MAR.z)>420)&&MAR.foes.length){for(const f of MAR.foes)if(FOES.includes(f))foeRemove(f);MAR.foes=[]}
  const o=MAR.boat;if(o&&(!cars.includes(o)||o.wreck)){if(cars.includes(o)&&S.car!==o){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1)}if(S.car!==o){MAR.boat=null;MAR.took=0;if(o.wreck&&want)toast('The go-fast boat is wrecked. The marina will have another one tied up later.',3600)}}
  if(!want&&o&&S.car!==o&&cars.includes(o)){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null}
- if(o&&S.car===o&&!MAR.took){MAR.took=1;S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'“Hey! Get off that boat!” The marina called it in.');setTimeout(()=>toast('Bring the go-fast boat down to the Boat Docks. Lose the sheriff on the way.',3800),2600)}
+ if(o&&S.car===o&&!MAR.took){MAR.took=1;S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'“Hey! Get off that boat!” The marina called it in.');try{bfCgSpawn()}catch(e){}setTimeout(()=>toast('Bring the go-fast boat down to the Boat Docks. Lose the sheriff on the way.',3800),2600)}
  if(o&&S.car===o&&s&&!s.boat){const[bx,bz]=BDOCK.P(12,5);if(Math.hypot(o.x-bx,o.z-bz)<22&&Math.abs(o.v)<4){if(S.wanted){if(!MAR.nag||performance.now()-MAR.nag>5000){MAR.nag=performance.now();toast('Jeremy’s guy won’t take the boat with the sheriff after you. Lose them first.',3200)}}else{boatExit(o);world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null;MAR.took=0;bhDo('boat','Jeremy’s guy unties the go-fast boat and runs it to his boathouse. It’ll be waiting on the night.')}}}}
 // ---- what to do next (shows on the minimap, the beam and the HUD)
 function bhNext(){const s=bhS();if(!s||!s.job)return null;
  if(!s.boat){const o=MAR.boat;if(o&&S.car===o){const[x,z]=BDOCK.P(12,5);return{x,z,t:S.wanted?'Lose the sheriff, then bring the go-fast boat to the Boat Docks.':'Bring the go-fast boat to the Boat Docks.'}}return{x:MAR.xs-6,z:MAR.z,t:'Steal the go-fast boat from the Grove Marina upriver. Take a boat from the Boat Docks, or drive up the bank.'}}
- const i=s.sc.indexOf(0);if(i>=0){if(!dusk())return{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'Scout the barge after 8 PM. Sleep at home to skip ahead.'};if(!BG.on)return{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'Head down to the river. The barge comes through after dark.'};const p=bhScoutPos(i);return{x:p[0],z:p[2],t:`Get close to the barge and photograph ${BH_SC[i]}. A boat gets you closest.`}}
+ const i=s.sc.indexOf(0);if(i>=0){if(!dusk()){const e=crewHomeDoor();return e?{x:e.ox,z:e.oz,t:'The barge only comes through after dark. Scout it after 8 PM: sleep at home to skip ahead.'}:{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'The barge only comes through after dark. Scout it after 8 PM.'}}if(!BG.on)return{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'Head down to the river. The barge comes through after dark.'};const p=bhScoutPos(i);return{x:p[0],z:p[2],t:`Get close to the barge and photograph ${BH_SC[i]}. A boat gets you closest.`}}
  if(!s.cut)return WZ.box?{x:WZ.box.x,z:WZ.box.z,t:'Steal bolt cutters from the road crew’s job box on US 52. They’ll call the sheriff.'}:null;
  if(!s.hired)return{x:BH_OFF.dx,z:BH_OFF.dz,t:(S.t>=7&&S.t<18)?'Get hired on as a deckhand at the Ohio Valley Towing trailer by the Boat Docks.':'The towing office opens at 7 AM. Get hired on as a deckhand.'};
  if(!s.jam){const d=BH_DAN();return d?{x:d[0],z:d[1],t:'Pick up the camera jammer from Dan Harmon in the Family Dollar lot.'}:null}
@@ -2738,7 +2738,9 @@ function bhScoutOffer(){if(S.mode!='walk'&&S.mode!='drive')return null;const s=b
  return[`Photograph ${BH_SC[i]}`,()=>{bhFlash();const left=s.sc.filter(v=>!v).length-1;bhDo('sc'+i,left?`Photo of ${BH_SC[i]}. ${left} more to go.`:'That’s everything: the crew’s rounds, where the wheel is, and how the containers sit.')}]}
 function bhFlash(){snd(1500,.05,'square',.08);const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .4s';document.body.append(fl);setTimeout(()=>fl.style.opacity=0,30);setTimeout(()=>fl.remove(),500)}
 let bhT=0,bhToldBarge=0;
-function bhTick(dt){if(S.mode=='title')return;if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}
+let bhHint='',bhHintT=0;
+function bhTick(dt){if(S.mode=='title')return;if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}try{bfCgTick(dt)}catch(e){}
+ {bhHintT-=dt;const n=(!H.job&&!S.hLoot)?bhNext():null;if(n){const near=Math.hypot(n.x-S.x,n.z-S.z)<10;if(n.t!==bhHint||(near&&bhHintT<=0&&!(typeof open!='undefined'&&open))){if(n.t!==bhHint||near){toast(n.t,4500);bhHintT=9}bhHint=n.t}}else bhHint=''}
  if((bhT-=dt)>0)return;bhT=2;const s=bhS();
  // a scouting run: after dark, while photos are missing, the barge comes through whenever you're near the river
  if(s&&s.job&&s.boat&&s.sc.indexOf(0)>=0&&dusk()&&!BG.on){bargePath();let near=1e9;for(const p of BG.path)near=Math.min(near,Math.hypot(p[0]-S.x,p[1]-S.z));if(near<600){bargeStart(bargeNearS(S.x,S.z)-380);if(!bhToldBarge){bhToldBarge=1;toast('The barge is coming down the river. Get close and photograph it. It’s on your minimap.',4200)}}}}
@@ -2845,7 +2847,7 @@ function bfTick(dt){if(!BF.on)return;bfRecv();if(BF.pend&&!S.wanted&&!crewMember
  if(BF.helm===MP.sid&&FENCE.on&&BF.open){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}
  bfCraneTick(dt);
  if(BF.towing&&(S.car!==BF.towing||!cars.includes(BF.towing))){bfDropTow()}
- bfCgTick(dt)}
+}
 // the front barge on its own: drifting, or on the end of a tow line
 function bfMoveA(dt){const A=BG.A;
  if(BF.towing&&S.car===BF.towing){const b=BF.towing,K=KINDS[b.k],fx=Math.sin(b.h),fz=Math.cos(b.h),bx=b.x-fx*(K.l/2+7),bz=b.z-fz*(K.l/2+7),[sx,sz]=bgWorld(0,30,A),want=Math.atan2(bx-sx,bz-sz);A.h+=Math.atan2(Math.sin(want-A.h),Math.cos(want-A.h))*Math.min(1,dt*.7);A.x=bx-Math.sin(A.h)*90;A.z=bz-Math.cos(A.h)*90;A.v=0;return}

@@ -2440,7 +2440,7 @@ function kpSave(){try{localStorage.gtaKP=String(KP.st);localStorage.gtaKPd=JSON.
 const kpArmed=()=>(S.owned||[]).some(w=>WEAPONS[w]&&w!='fists'&&w!='none');
 const kpFreez=()=>ents.find(e=>e.id=='freez');
 const KP_DRUGS={w:['an ounce of weed','weed'],c:['a bag of coke','cocaine'],m:['a bag of meth','meth']};
-const KP_CD=600000;
+const KP_CD=480000;
 function kpFirst(){return KP.st<2}
 function kpMarks(){const gold='#ffb000';if(KP.d==1&&KP.spot)return[KP.spot[0],KP.spot[1],'Kingpin’s buyer',gold];const e=kpFreez();
  if(KP.d==2&&e)return[e.ox,e.oz,'Don Klaiber',gold];if(KP.st>=2||realMet()||REAL.m>0)return null;if(KP.st==1&&!kpArmed())return null;return e?[e.ox,e.oz,KP.st?'Don Klaiber':'Don “Kingpin” Klaiber',gold]:null}
@@ -2491,10 +2491,10 @@ function kpDealOffer(){if(KP.d!=1||!KPB.on||KPB.fight||S.mode!='walk'||!KP.spot|
 //KP_END
 const realMet=()=>{try{return !!(S.realist||localStorage.gtaRealist)}catch(e){return !!S.realist}};
 function realOffer(){if(REAL.x==null||S.mode!='walk'||Math.hypot(S.x-REAL.x,S.z-REAL.z)>2.8)return null;return['Talk to The Realist',realUI]}
-// mission state: REAL.m 0 = not offered, 1 = Carey Drive job, 2 = done (2-minute cooldown, then the river job), 3 = river deal job, 4 = done
+// mission state: REAL.m 0 = not offered, 1 = Carey Drive job, 2 = done (3-minute cooldown, then the river job), 3 = river deal job, 4 = done
 // S.rdrugs = McGuire's stolen supply on you, S.rchain = the Hollow Boys boss's chain, S.doob = doobies
 (()=>{try{const v=JSON.parse(localStorage.gtaReal2||'{}');REAL.m=v.m|0;S.rdrugs=Math.max(0,v.rd|0);REAL.rt=+v.rt||0;REAL.told=v.told|0;S.rchain=v.ch|0;S.doob=Math.max(0,v.db|0);S.evid=v.ev|0;S.evc=v.ec|0;S.cornWon=v.cw|0}catch(e){REAL.m=0;S.rdrugs=0;S.rchain=0;S.doob=0}})();
-const REAL_CD=120000;
+const REAL_CD=180000;
 const realRd=()=>REAL.m==3?(S.rchain?1:0):REAL.m==5?ratRd():REAL.m==7?(S.evid?(S.evc?2:1):0):REAL.m==9?(S.cornWon?1:0):S.rdrugs|0;
 function realCloud(st,load){if(!st||typeof st!='object')return;let ch=0;if((st.kp|0)>KP.st){KP.st=Math.min(2,st.kp|0);try{localStorage.gtaKP=String(KP.st)}catch(e){}}if(load&&(st.lk|0)>=1&&(st.lk|0)<=3&&(st.lk|0)!=S.lockup){S.lockup=st.lk|0;try{lkSave();lkShow()}catch(e){}}
  if(st.real&&!realMet()){S.realist=1;try{localStorage.gtaRealist='1'}catch(e){}if(!FIT.own.includes('shiesty')){FIT.own.push('shiesty');fitSave()}ch=1}
@@ -2762,13 +2762,14 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  <h3 style="margin:10px 0 4px">Teleport</h3><select id="atp" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:9px;border:2px solid #c9c2aa">${pl.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')}</select>
  <div>${B('ago','Go there','background:#2a5aa5;color:#fff')}${B('amap','Tap the map to teleport')}</div>
  <h3 style="margin:10px 0 4px">Player</h3><div>${B('aclr','Clear stars')}${B('aw1','1 star')}${B('aw3','3 stars')}${B('aheal','Full health + energy')}${B('adoob','+1 doobie')}</div>
+ <h3 style="margin:10px 0 4px">Cooldowns</h3><div>${B('acdr','Skip McGuire’s wait')}${B('acdk','Skip Kingpin’s wait')}</div>
  <h3 style="margin:10px 0 4px">World</h3><div>${B('at7','7 AM')}${B('at13','1 PM')}${B('at22','10 PM')}${['clear','rain','storm','snow'].map(w=>B('awx_'+w,w[0].toUpperCase()+w.slice(1))).join('')}${B('awx_auto','Weather: auto')}</div>
  <div class="act"><button id="ax" class="p">Done</button></div>`;
  stages.forEach(([r,m,t,k],i)=>$('as'+i).onclick=async()=>{await admStory(r,m,t,k==null?2:k);admUI()});
  $('ago').onclick=()=>{const p=pl[+$('atp').value];if(p)admTeleport(p[1],p[2],p[0])};
  $('amap').onclick=()=>{ADM.tp=1;dlg('menu',false);mapOpen();toast('Tap anywhere on the map to teleport there.',2600)};
  $('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
- $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
+ $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('acdr').onclick=()=>{REAL.rt=0;REAL.told=0;realSave();toast('McGuire’s next job is ready now.',1600)};$('acdk').onclick=()=>{KP.next=0;kpSave();toast('Kingpin has work for you now.',1600)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
  for(const t of[7,13,22])$('at'+t).onclick=()=>{S.t=t;hud();toast('Time set.',1200)};
  for(const w of['clear','rain','storm','snow','auto'])$('awx_'+w).onclick=()=>{window.__wx=w=='auto'?undefined:w;toast(w=='auto'?'Weather back to normal.':'Weather: '+w+'.',1400)};
  $('ax').onclick=()=>dlg('menu',false);dlg('menu',true)}

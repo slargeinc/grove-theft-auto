@@ -2688,7 +2688,7 @@ function bhSend(o){if(crewLeader()&&BH.job)o.bh={b:BH.boat,s:BH.sc.join(''),c:BH
 function bhRecvLead(){const L=leadPeer(),b=L&&L.presence&&L.presence.bh;if(!b){CR.bh=null;return}const sc=String(b.s||'000').split('').slice(0,3).map(v=>v=='1'?1:0);const was=CR.bh;CR.bh={job:1,boat:b.b?1:0,sc,cut:b.c?1:0,hired:b.h?1:0,jam:b.m?1:0};if(was){for(const k of['boat','cut','hired','jam'])if(was[k]&&!CR.bh[k])CR.bh[k]=1;was.sc.forEach((v,i)=>{if(v)CR.bh.sc[i]=1})}}
 // ---- places
 const BH_DAN=()=>typeof DAN!='undefined'&&DAN.sx!=null?[DAN.sx,DAN.sz]:null;
-const BH_OFF={x:-1044.5,z:226.5,r:0.98+PI}; // the towing company's office trailer, at the top of the river lot
+const BH_OFF={x:-1033.3,z:222.4,r:Math.atan2(-.555,-.832)}; // the towing company's office trailer, at the top of the river lot
 const MAR={x:0,z:-140,xs:0,on:0,boat:null,foes:[]};
 function bhBuild(){
  // the marina upriver: find where the east bank meets the water, run a dock out from it

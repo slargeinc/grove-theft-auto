@@ -2833,7 +2833,7 @@ function bfTowEnd(){if(!BF.on)return false;if(BG.A.det)return true;bfFail('The E
 // ---- the alarm
 function bfAlarm(why){if(!BF.on)return false;if(BF.al)return true;BF.al=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko')o.st='chase';BG_GRP.yelled=1;
  toast(`${why} The alarm’s up: the Coast Guard is on the way!`,4200);snd(220,.25,'sawtooth',.06);setTimeout(()=>snd(180,.35,'sawtooth',.06),300);
- S.hw=1;S.hwMark=1;setWanted(Math.max(2,S.wanted),'');bfCgSpawn();crewEv('bfa',1);hud();return true}
+ S.hw=1;S.hwMark=1;setWanted(Math.max(3,S.wanted),'');bfCgSpawn();crewEv('bfa',1);hud();return true}
 // ---- Coast Guard boats: they chase you on the water and box you in
 Object.assign(KINDS,{cgb:{w:2.5,l:7.4,v:29,n:'Coast Guard boat',boat:1,dr:.6}});SEATS.cgb=SEATS.boat;
 function bfCgSpawn(){if(BF.cg.length)return;const sN=bargeNearS(S.x,S.z),ds=sN<450?[400,650]:sN>BG.len-450?[-400,-650]:[-400,400];for(const d of ds){const[x,z]=bargeAt(clamp(sN+d,10,BG.len-10)),o=addCar('cgb','#f2f2f0',x,z,bargeHead(sN)+(d>0?PI:0),false);o.y=0;o.fuel=100;o.cg=1;o.v=0;
@@ -2950,7 +2950,7 @@ function bfEv(k,a,nm,lead){
  if(k=='bfo'){bfOpened(+a,true);if(+a==BF.idx)toast(`${nm} found the box: ${BF_TY[BF.ty][0]}! Cut the front barge loose.`,4200)}
  else if(k=='bfd'){bfDetach(false);toast(`${nm} cut the front barge loose. Get a tow line on it.`,3600)}
  else if(k=='bft'){BF.tow=a||'';if(a)bfTowed();if(a&&a!==MP.sid){BF.towing=null;toast(`${nm} has the front barge on a tow line.`,3000)}}
- else if(k=='bfa'){if(!BF.al){BF.al=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko')o.st='chase';toast('The alarm’s up! The Coast Guard is on the way.',3600);S.hw=1;S.hwMark=1;setWanted(Math.max(2,S.wanted),'');bfCgSpawn()}}
+ else if(k=='bfa'){if(!BF.al){BF.al=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko')o.st='chase';toast('The alarm’s up! The Coast Guard is on the way.',3600);S.hw=1;S.hwMark=1;setWanted(Math.max(3,S.wanted),'');bfCgSpawn()}}
  else if(k=='bfs'){bfSpotSet(+a,1);if(!BF.spotTold){BF.spotTold=1;toast(`${nm} is marking deckhands from the boat. Marked ones show red, through walls and on your minimap.`,3600)}}
  else if(k=='bfj'){BF.jamT=120;BF.jamCD=180;toast(`${nm} jammed the barge cameras.`,2400)}
  else if(k=='bfr'){BF.chkDue=0}

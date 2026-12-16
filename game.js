@@ -113,7 +113,7 @@ function build(){
  const RL=new G();for(const p of D.rails){const[q]=resample(p,6);strip(RL,q,1.7,'#8a8177',.12);strip(RL,q.map((c,i)=>c),.05,'#555',.2)}world.add(RL.mesh(roadMat,0));
  const RL2=new G();for(const p of D.rails){const[q]=resample(p,6);const o=s=>q.map((c,i)=>{const a=q[Math.max(0,i-1)],n=q[Math.min(q.length-1,i+1)],l=Math.hypot(n[0]-a[0],n[1]-a[1])||1;return[c[0]-(n[1]-a[1])/l*s,c[1]+(n[0]-a[0])/l*s]});strip(RL2,o(.72),.08,'#3d3a38',.3);strip(RL2,o(-.72),.08,'#3d3a38',.3)}world.add(RL2.mesh(paintMat,0));
  const CK=new G();for(const p of D.creeks){const[q]=resample(p,8);strip(CK,q,2,'#6d8c92',.06)}world.add(CK.mesh(areaMat,0));
- D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{(window.WALKS=window.WALKS||[]).push((x,z)=>{const lx=x-CH.x,lz=z-CH.z;if(Math.abs(lx)<2.3&&lz>=CH.wpz-.3&&lz<=CH.wz0)return CH.wy+.05;if(Math.abs(lx)<1.5&&lz>CH.wz0&&lz<CH.wz0+CH.steps*.32){const i=Math.floor((lz-CH.wz0)/.32);return CH.wy+.05-CH.wrise*(i+1)}return -1e9})}catch(e){}try{wzBuild()}catch(e){console.warn('wz',e)}try{vertivBuild()}catch(e){console.warn('vertiv',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();try{bikeShop()}catch(e){console.warn('bikes',e)}try{wadesBuild()}catch(e){console.warn('wades',e)}try{danBuild()}catch(e){console.warn('dan',e)}try{realBuild()}catch(e){console.warn('realist',e)}try{riverBuild()}catch(e){console.warn('river',e)}try{boatsInit()}catch(e){console.warn('boats',e)}try{bhBuild()}catch(e){console.warn('bh',e)}try{bfBuild()}catch(e){console.warn('fence',e)}trees();props();fields();cemPaths();cem.forEach(cemetery);
+ D.houses=D.houses.filter(h=>Math.hypot(h[0]-LOT.x,h[1]-LOT.z)>34&&Math.hypot(h[0]-WASH.x,h[1]-WASH.z)>16&&!RMH.some(a=>Math.abs(h[0]-a[0])<.6&&Math.abs(h[1]-a[1])<.6)&&Math.hypot(h[0]-HOME.x,h[1]-HOME.z)>1);houses();buildings();homeBuild();try{parkBuild()}catch(e){console.warn('park',e)}try{churchBuild()}catch(e){console.warn('church',e)}try{(window.WALKS=window.WALKS||[]).push((x,z)=>{const lx=x-CH.x,lz=z-CH.z;if(Math.abs(lx)<2.3&&lz>=CH.wpz-.3&&lz<=CH.wz0)return CH.wy+.05;if(Math.abs(lx)<1.5&&lz>CH.wz0&&lz<CH.wz0+CH.steps*.32){const i=Math.floor((lz-CH.wz0)/.32);return CH.wy+.05-CH.wrise*(i+1)}return -1e9})}catch(e){}try{wzBuild()}catch(e){console.warn('wz',e)}try{vertivBuild()}catch(e){console.warn('vertiv',e)}try{heistInit()}catch(e){console.warn('heist',e)}try{monitorBuild()}catch(e){console.warn('monitor',e)}carLot();try{bikeShop()}catch(e){console.warn('bikes',e)}try{wadesBuild()}catch(e){console.warn('wades',e)}try{danBuild()}catch(e){console.warn('dan',e)}try{realBuild()}catch(e){console.warn('realist',e)}try{riverBuild()}catch(e){console.warn('river',e)}try{boatsInit()}catch(e){console.warn('boats',e)}try{bhBuild()}catch(e){console.warn('bh',e)}try{bfBuild()}catch(e){console.warn('fence',e)}try{rampBuild()}catch(e){console.warn('ramp',e)}trees();props();fields();cemPaths();cem.forEach(cemetery);
 }
 const WALL=['#e9e6dd','#dcd6c4','#cfd6d8','#b9c4b4','#a54f3d','#8f4637','#e7dcb8','#9fb0bd','#f0eeea','#c7b79c','#7c8b78','#b0604a'],ROOF=['#4a4744','#5b4a41','#3d4247','#6b5a4c','#74423a','#505a52'];
 let targets=[];
@@ -2930,6 +2930,23 @@ function bfCraneTick(dt){const C=BF.crane;if(!C||!C.cm)return;const u=clamp((Dat
  const hx=u<.3?a.x:u<.7?lerp(a.x,b[0],(u-.3)/.4):b[0],hz=u<.3?a.z:u<.7?lerp(a.z,b[2],(u-.3)/.4):b[2],y0=u<.7?a.y:b[1];C.cm.position.set(hx,lerp(y0,13,ph),hz);
  if(u>=1&&!C.done){C.done=1;snd(120,.4,'square',.1);if(!crewMember())bfWin();}}
 //FINAL_END
+// ---- the ramp truck: a car hauler with its top deck jacked up into a 34-degree ramp, pointed across the creek mouth off Riverside Drive
+const RAMP={x:-997.3,z:205.5,to:[-1035.8,134.7],run:9,rise:6,w:4.2};
+function rampBuild(){const R0=RAMP,h=Math.atan2(R0.to[0]-R0.x,R0.to[1]-R0.z),c=Math.cos(h),s=Math.sin(h),L=(x,z)=>[R0.x+x*c+z*s,R0.z-x*s+z*c],foot=L(0,-R0.run/2),g0=ground(foot[0],foot[1])-.05;R0.h=h;R0.g0=g0;
+ const f=tf(R0.x,g0,R0.z,h),q=new G(),z0=-R0.run/2,z1=R0.run/2,yT=R0.rise,W=R0.w/2,Y=z=>(z-z0)/R0.run*yT;
+ // the steel ramp deck with rungs and side rails
+ q.quad(f(-W,Y(z0)+.06,z0),f(W,Y(z0)+.06,z0),f(W,yT+.06,z1),f(-W,yT+.06,z1),'#8d9196');
+ for(let z=z0+.4;z<z1;z+=.6)q.box(f,0,Y(z)+.04,z,W*2-.2,.06,.08,'#6d7176');
+ for(const sx of[-1,1]){q.quad(f(sx*W,Y(z0),z0),f(sx*W,Y(z0)+.35,z0),f(sx*W,yT+.35,z1),f(sx*W,yT,z1),'#c8202c');for(let z=z0+1;z<z1;z+=2)q.box(f,sx*(W-.1),0,z,.18,Y(z),.18,'#3a3f44')}
+ q.box(f,0,yT-.4,z1-.1,W*2,.45,.25,'#3a3f44');
+ // the hauler: chassis, wheels, the jacks under the deck, and the cab out front
+ q.box(f,0,.55,-1,2.4,.45,12,'#2a2c2f');for(const z of[-5.5,-4.2,-2.9,3.6])for(const sx of[-1,1])q.box(f,sx*1.15,0,z,.4,1,1,'#1b1b1b');
+ for(const sx of[-1,1])q.box(f,sx*1.3,1,z1-1.2,.35,yT-1.2,.35,'#d9a21b');
+ q.box(f,0,.4,z1+2.4,2.5,2.9,2.8,'#1f4e8a');q.box(f,0,2.2,z1+3.82,2.2,.8,.05,'#27343c');q.box(f,0,3.3,z1+1.4,2.3,.18,.6,'#c9ced3');for(const sx of[-1,1])q.box(f,sx*1.15,0,z1+2.6,.4,1,1,'#1b1b1b');
+ world.add(q.mesh(mat));const cb=L(0,z1+2.4);addOBB(cb[0],cb[1],h,1.3,1.5,g0-1,g0+3.4);
+ // drivable surface: climbs from the ground to the lip, then you're airborne
+ (window.WALKS=window.WALKS||[]).push((X,Z)=>{const dx=X-R0.x,dz=Z-R0.z,lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<W&&lz>z0&&lz<z1?g0+Y(lz)+.06:-1e9})}
+//RAMP_END
 // ---- mission 2: the Hollow Boys boss's drug deal on Pike Street, down by the river
 const RV0={x:-1057.4,z:238.5,hx:-1048.4,hz:231.6};
 const RV={on:0,st:'',cars:[],foes:[]};

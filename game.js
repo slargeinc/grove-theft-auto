@@ -2688,7 +2688,7 @@ function bhSend(o){if(crewLeader()&&BH.job)o.bh={b:BH.boat,s:BH.sc.join(''),c:BH
 function bhRecvLead(){const L=leadPeer(),b=L&&L.presence&&L.presence.bh;if(!b){CR.bh=null;return}const sc=String(b.s||'000').split('').slice(0,3).map(v=>v=='1'?1:0);const was=CR.bh;CR.bh={job:1,boat:b.b?1:0,sc,cut:b.c?1:0,hired:b.h?1:0,jam:b.m?1:0};if(was){for(const k of['boat','cut','hired','jam'])if(was[k]&&!CR.bh[k])CR.bh[k]=1;was.sc.forEach((v,i)=>{if(v)CR.bh.sc[i]=1})}}
 // ---- places
 const BH_DAN=()=>typeof DAN!='undefined'&&DAN.sx!=null?[DAN.sx,DAN.sz]:null;
-const BH_OFF={x:-1033.3,z:222.4,r:Math.atan2(-.555,-.832)}; // the towing company's office trailer, at the top of the river lot
+const BH_OFF={x:-911.9,z:267,r:Math.atan2(-.753,-.658)}; // the towing company's office trailer, at the top of the river lot
 const MAR={x:0,z:-140,xs:0,on:0,boat:null,foes:[]};
 function bhBuild(){
  // the marina upriver: find where the east bank meets the water, run a dock out from it
@@ -2699,7 +2699,7 @@ function bhBuild(){
   const sx=x+9,sz=z+4,gy=ground(sx,sz);q.box(f,sx,gy-.1,sz,4.2,2.8,3.2,'#6d7f86');q.box(f,sx,gy+2.7,sz,4.6,.2,3.6,'#3a3f44');q.box(f,sx-2.11,gy,sz,.06,2,1,'#3a2a1e');addOBB(sx,sz,0,2.1,1.6,gy-1,gy+3);
   world.add(q.mesh(mat));sign(world,['GROVE MARINA','PRIVATE DOCK'],sx-2.16,gy+2.1,sz-.9,-PI/2,1.6,.8,{bg:'#f2efe6',fg:'#1d3a5a'});MAR.on=1}catch(e){console.warn('marina',e)}
  // the office trailer
- try{const o=BH_OFF,q=new G(),y=ground(o.x,o.z),f=tf(o.x,y,o.z,o.r);q.box(f,0,-.3,0,3,3.1,9,'#e4e0d4');q.box(f,0,2.8,0,3.2,.12,9.2,'#8f8b83');q.box(f,1.52,0,1.5,.06,2.1,.95,'#5a3f2a');q.box(f,2,-.3,1.5,1,.5,1.3,'#9a958b');for(const z of[-3,-1,3.2])q.box(f,1.52,1.2,z,.05,.8,1.1,'#2a3a45');world.add(q.mesh(mat));addOBB(o.x,o.z,o.r,1.5,4.5,y-1,y+3);
+ try{const o=BH_OFF,q=new G(),f0=tf(o.x,0,o.z,o.r),cg=[[-1.5,-4.5],[1.5,-4.5],[-1.5,4.5],[1.5,4.5],[0,0]].map(([a,b])=>{const p=f0(a,0,b);return ground(p[0],p[2])}),y=Math.max(...cg)+.15,y0=Math.min(...cg)-.3,f=tf(o.x,y,o.z,o.r);q.box(f,0,y0-y,0,2.9,y-y0,8.9,'#8a857a');q.box(f,0,0,0,3,3,9,'#e4e0d4');q.box(f,2,y0-y,1.5,1,y-y0,1.3,'#9a958b');q.box(f,0,2.8,0,3.2,.12,9.2,'#8f8b83');q.box(f,1.52,0,1.5,.06,2.1,.95,'#5a3f2a');for(const z of[-3,-1,3.2])q.box(f,1.52,1.2,z,.05,.8,1.1,'#2a3a45');world.add(q.mesh(mat));addOBB(o.x,o.z,o.r,1.5,4.5,y0-1,y+3);
   const p=f(1.6,2.3,-1.4);sign(world,['OHIO VALLEY TOWING','NOW HIRING DECKHANDS'],p[0],p[1],p[2],o.r+PI/2,3.4,.8,{bg:'#1d3a5a',fg:'#f2efe6'});const d=f(2.4,0,1.5);o.dx=d[0];o.dz=d[2]}catch(e){console.warn('office',e)}}
 Object.assign(KINDS,{cig:{w:2.5,l:8.2,v:37,n:'go-fast boat',boat:1,dr:.6}});SEATS.cig=SEATS.boat;
 // the go-fast boat at the marina and the two marina guys who watch it, only while that setup is open

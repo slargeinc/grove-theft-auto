@@ -2778,7 +2778,9 @@ function bhScoutOffer(){if(S.mode!='walk'&&S.mode!='drive')return null;const s=b
 function bhFlash(){snd(1500,.05,'square',.08);const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .4s';document.body.append(fl);setTimeout(()=>fl.style.opacity=0,30);setTimeout(()=>fl.remove(),500)}
 let bhT=0,bhToldBarge=0;
 let bhHint='',bhHintT=0;
-function bhTick(dt){if(S.mode=='title')return;if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}try{bhTick2()}catch(e){console.warn('setups',e)}try{bfCgTick(dt)}catch(e){}try{swimCheck(dt)}catch(e){}
+// any time you're wanted and take to the river, the Coast Guard comes out (not just on the barge job)
+function cgOpenWorld(){if(typeof BF=='undefined'||BF.cg.length||!(S.wanted>0)||S.mode!='drive'||!S.car||!isBoat(S.car)||S.car.cg)return;const n=performance.now();if(cgOpenWorld.t&&n-cgOpenWorld.t<20000)return;cgOpenWorld.t=n;try{bargePath();bfCgSpawn();if(BF.cg.length){toast('The Coast Guard is coming for you on the river!',3000);snd(520,.2,'square',.05)}}catch(e){console.warn('cg',e)}}
+function bhTick(dt){if(S.mode=='title')return;try{cgOpenWorld()}catch(e){}if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}try{bhTick2()}catch(e){console.warn('setups',e)}try{bfCgTick(dt)}catch(e){}try{swimCheck(dt)}catch(e){}
  {bhHintT-=dt;const n=(!H.job&&!S.hLoot&&S.mode!='in')?bhNext():null;if(n){const near=Math.hypot(n.x-S.x,n.z-S.z)<10;if(n.t!==bhHint||(near&&bhHintT<=0&&!(typeof open!='undefined'&&open))){if(n.t!==bhHint||near){toast(n.t,4500);bhHintT=9}bhHint=n.t}}else bhHint=''}
  if((bhT-=dt)>0)return;bhT=2;const s=bhS();
  // a scouting run: after dark, while photos are missing, the barge comes through whenever you're near the river
@@ -3352,7 +3354,7 @@ function aidRecv(p,pr){const nm=clean(nameOf(p));
 {const ar=arrest;arrest=function(){try{const rs=myRiders();if(rs.length){AID.bz={n:Date.now()%1e9,to:rs.map(p=>p.presence.sid),at:Date.now()};MP.lastSent=''}}catch(e){}return ar.apply(this,arguments)}}
 //AID_END
 // ---- inventory: food to eat on the run, doobies, and anything you're carrying for a mission. I on a keyboard, or the button at the top of the Menu
-const INV_FOOD=12;
+const INV_FOOD=20;
 (()=>{const box=document.querySelector('#say .box');if(!box)return;const b=document.createElement('button');b.id='invb';b.type='button';b.textContent='🎒 Inventory';b.style.cssText='display:block;margin:0 0 12px;width:100%;min-height:48px;border-radius:9px;font-weight:800;font-size:16px;background:#2f4a6b;color:#fff';
  b.onclick=()=>{dlg('say',0);invUI()};const h=box.querySelector('h2');(h||box.firstChild).insertAdjacentElement(h?'afterend':'beforebegin',b);
  try{if(!$('sayx').onclick)$('sayx').onclick=()=>dlg('say',0);if(!$('sayf').onsubmit)$('sayf').onsubmit=e=>e.preventDefault()}catch(e){}})();

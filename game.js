@@ -860,7 +860,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(f.st=='ko'){f.t+=dt;if(!R&&f.t>40&&Math.hypot(f.x-S.x,f.z-S.z)>40)foeRemove(f);continue}if(f.st=='patrol'){foePlace(f);continue}
   const dx=PX-f.x,dz=PZ-f.z,d=Math.hypot(dx,dz)||.01,homeD=Math.hypot(f.x-f.post.x,f.z-f.post.z);
   if(!R&&!f.noCar&&S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-f.x,S.car.z-f.z)<KINDS[S.car.k].l*.42+.5){foeKO(f,true);continue}
-  if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)&&(R||losClear(f.x,f.z,PX,PZ,f.y))){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`,2400);snd(200,.2,'sawtooth',.05)}}
+  if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)&&(R||losClear(f.x,f.z,PX,PZ,f.y))){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.g.say||(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`),2400);snd(200,.2,'sawtooth',.05)}}
    else if(d<25)f.h+=Math.atan2(Math.sin(Math.atan2(dx,dz)-f.h),Math.cos(Math.atan2(dx,dz)-f.h))*Math.min(1,dt*2)}
   else if(f.st!='home'&&!R&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
   let mv=0,mx=0,mz=0;
@@ -2576,11 +2576,11 @@ function boatStep(o,dt,fx,fy){const K=KINDS[o.k],KV=K.v,th=o.wreck?0:fy;
  const tg=clamp(o.wreck?0:fx,-1,1),eff=clamp(Math.abs(o.v)/5,0,1)*(1.25-.45*Math.abs(o.v)/KV)*Math.sign(o.v||1),wt=-tg*(o.k=='jon'?1.2:1)*eff;o.w=lerp(o.w||0,wt,Math.min(1,dt*3));o.h+=o.w*dt;
  o.sl=(o.sl||0)-o.w*o.v*.3*dt;o.sl*=Math.exp(-dt*(keys.Space?.9:2.4));
  const s=Math.sin(o.h),c=Math.cos(o.h),ox=o.x,oz=o.z;o.x=clamp(o.x+(s*o.v+c*o.sl)*dt,g.x0+30,g.x0+(g.nx-1)*g.dx-30);o.z=clamp(o.z+(c*o.v-s*o.sl)*dt,g.z0+30,g.z0+(g.nz-1)*g.dx-30);
- let bump=false;const a=K.l*.42,s2=Math.sin(o.h),c2=Math.cos(o.h);for(const[q,u]of[[a,0],[-a,0],[0,K.w/2],[0,-K.w/2],[a*.6,K.w*.4],[a*.6,-K.w*.4]]){if(!boatWet(o.k,o.x+s2*q+c2*u,o.z+c2*q-s2*u)){bump=true;break}}
- if(bump){o.x=ox;o.z=oz}
+ let bump=false;const a=K.l*.42,dry=(x,z)=>{const s2=Math.sin(o.h),c2=Math.cos(o.h);let n=0;for(const[q,u]of[[a,0],[-a,0],[0,K.w/2],[0,-K.w/2],[a*.6,K.w*.4],[a*.6,-K.w*.4]])n+=Math.max(0,tri(x+s2*q+c2*u,z+c2*q-s2*u)+(K.dr||.5));return n},d1=dry(o.x,o.z);
+ if(d1>0&&d1>=dry(ox,oz)-1e-4){bump=true;o.x=ox;o.z=oz}
  for(const q of[a*.7,-a*.7]){const X=o.x+s*q,Z=o.z+c*q,[hx,hz,hh]=hit(X,Z,K.w/2,0);if(hh){o.x+=hx-X;o.z+=hz-Z;bump=true}}
  for(const p of cars){if(p==o||p.x==null)continue;const pen=carPen(o,K,p);if(pen&&Math.abs((p.y||0)-o.y)<3){o.x+=pen[0];o.z+=pen[1];bump=true;if(isBoat(p))p.v*=.5}}
- S.crT=Math.max(0,(S.crT||0)-dt);if(bump&&Math.abs(o.v)>9&&!S.crT){S.crT=.6;carHit(o,(Math.abs(o.v)-9)*1.2+2)}if(bump){if(Math.abs(o.v)>4)snd(60,.25,'triangle',.12);o.v*=Math.exp(-dt*10);o.sl*=Math.exp(-dt*12);if(Math.abs(o.v)<2&&th)o.v=th>0?-1.2:1.2}
+ S.crT=Math.max(0,(S.crT||0)-dt);if(bump&&Math.abs(o.v)>9&&!S.crT){S.crT=.6;carHit(o,(Math.abs(o.v)-9)*1.2+2)}if(bump){if(Math.abs(o.v)>4)snd(60,.25,'triangle',.12);o.v*=Math.exp(-dt*10);o.sl*=Math.exp(-dt*12);}
  boatPose(o,dt)}
 // getting out: step onto a dock or the bank if one is right there; otherwise swim for the nearest shore
 function boatLanding(o){let best=null,bd=1e9;for(let r=1.6;r<=7;r+=.6)for(let k=0;k<32;k++){const an=k/32*PI*2,X=o.x+Math.sin(an)*r,Z=o.z+Math.cos(an)*r,gy=ground(X,Z,2);if(gy<-.25||hit(X,Z,.35,gy)[2])continue;const d=Math.hypot(X-o.x,Z-o.z)+(gy>2?1.5:0);if(d<bd){bd=d;best=[X,Z,gy]}}return best}
@@ -2653,8 +2653,8 @@ function bargeEnd(quiet){if(BG.m)world.remove(BG.m);BG.m=null;for(const f of BG.
 function bargePose(){if(!BG.m)return;const t=performance.now()*.001;BG.m.position.set(BG.x,Math.sin(t*.6)*.03,BG.z);BG.m.rotation.set(0,BG.h,0)}
 // the deckhands: four of them walk loops around the walkways and the towboat
 const BG_LOOPS=[[[4.75,-15],[4.75,30],[-4.75,30],[-4.75,-15]],[[-4.75,-29.3],[-4.75,0],[4.75,0],[4.75,-29.3]],[[4.75,45],[4.75,75],[-4.75,75],[-4.75,45]],[[3.9,-34],[3.9,-51.5],[-3.9,-51.5],[-3.9,-34]]];
-const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'}};
-function bargeCrew(){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];BG_LOOPS.forEach((L,i)=>{const[x,z]=bgWorld(L[0][0],L[0][1]),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0};f.st='patrol';BG.foes.push(f)})}
+const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'},say:'Deckhand: “Hey! You can’t be on this barge!”'};
+function bargeCrew(){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];BG_LOOPS.forEach((L,i)=>{const[x,z]=bgWorld(L[0][0],L[0][1]),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.loot=0;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0};f.st='patrol';BG.foes.push(f)})}
 function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!FOES.includes(f))continue;const b=f.bg;
   if(f.st=='idle'&&!BG.alert){b.wait+=dt;if(b.wait>1.5){f.st='patrol';b.wait=0}}
   if(f.st=='patrol'){const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}
@@ -2703,8 +2703,8 @@ function bhBuild(){
   const p=f(1.6,2.3,-1.4);sign(world,['OHIO VALLEY TOWING','NOW HIRING DECKHANDS'],p[0],p[1],p[2],o.r+PI/2,3.4,.8,{bg:'#1d3a5a',fg:'#f2efe6'});const d=f(2.4,0,1.5);o.dx=d[0];o.dz=d[2]}catch(e){console.warn('office',e)}}
 Object.assign(KINDS,{cig:{w:2.5,l:8.2,v:37,n:'go-fast boat',boat:1,dr:.6}});SEATS.cig=SEATS.boat;
 // the go-fast boat at the marina and the two marina guys who watch it, only while that setup is open
-function bhMarinaTick(){const s=bhS(),want=MAR.on&&s&&s.job&&!s.boat;if(want&&!MAR.boat&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)>150){const o=addCar('cig','#c8202c',MAR.xs-10,MAR.z-2.95,-PI/2,false);o.y=0;o.fuel=100;o.bhFast=1;boatPose(o,0);MAR.boat=o}
- if(want&&MAR.boat&&!MAR.foes.length&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)<260&&!MAR.took){const grp={gang:{n:'Marina guys',shirt:'#3f6b8a',hat:'#d8d2c4'}};for(const[x,z]of[[MAR.xs+6,MAR.z+1.5],[MAR.xs-5,MAR.z]]){const f=addFoe(x,z,{x,z},grp,false);f.hp=f.max=75;givePipe(f);foeBar(f);MAR.foes.push(f)}}
+function bhMarinaTick(){const s=bhS(),want=MAR.on&&s&&s.job&&!s.boat;if(want&&!MAR.boat&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)>150){const o=addCar('cig','#c8202c',MAR.xs-14,MAR.z-3.1,-PI/2,false);o.y=0;o.fuel=100;o.bhFast=1;boatPose(o,0);MAR.boat=o}
+ if(want&&MAR.boat&&!MAR.foes.length&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)<260&&!MAR.took){const grp={gang:{n:'Marina guys',shirt:'#3f6b8a',hat:'#d8d2c4'},say:'Marina guy: “Hey! This is a private dock. Beat it.”'};for(const[x,z]of[[MAR.xs+6,MAR.z+1.5],[MAR.xs-5,MAR.z]]){const f=addFoe(x,z,{x,z},grp,false);f.hp=f.max=75;f.loot=0;givePipe(f);foeBar(f);MAR.foes.push(f)}}
  if((!want||Math.hypot(S.x-MAR.xs,S.z-MAR.z)>420)&&MAR.foes.length){for(const f of MAR.foes)if(FOES.includes(f))foeRemove(f);MAR.foes=[]}
  const o=MAR.boat;if(o&&(!cars.includes(o)||o.wreck)){if(cars.includes(o)&&S.car!==o){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1)}if(S.car!==o){MAR.boat=null;MAR.took=0;if(o.wreck&&want)toast('The go-fast boat is wrecked. The marina will have another one tied up later.',3600)}}
  if(!want&&o&&S.car!==o&&cars.includes(o)){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null}

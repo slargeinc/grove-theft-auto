@@ -2930,7 +2930,7 @@ function bfBegin(o){Object.assign(BF,{heat:0,arr:0,pend:0,towed:0,on:1,ap:o.ap,i
   if(o.ap=='loud'&&s&&s.armor){S.armor=ARMOR.amount;S.faN=(S.faN|0)+1;try{gearSave()}catch(e){}toast('You strap on a plate carrier from the Pine Crest stash. Full armor.',3000)}
   BF.bombs=o.ap=='loud'&&s&&s.bomb?10:0;if(ins)bfBedBuild()}
  BF.fireUsed=0;BF.fireT=0;BF.dockT=0;bfDockGuards(ins);
- if(ins&&BF.ins===MP.sid){if(S.car)exitCar();const[x,z]=bgWorld(3.9,-34);S.mode='walk';S.place=null;S.x=x;S.z=z;S.y=BGD;toast(`You’re aboard as the new deckhand. The box is ${BG.ids[BF.idx].id} on the front barge. Cut its lock before the coal dock.`,6000)}
+ if(ins&&BF.ins===MP.sid){if(S.car)exitCar();if(S.mode=='in'||S.place){try{leave()}catch(e){}try{for(const f of FOES.filter(f=>f.room))foeRemove(f);room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true}catch(e){}}const[x,z]=bgWorld(3.9,-34);S.mode='walk';S.place=null;S.x=x;S.z=z;S.y=BGD;toast(`You’re aboard as the new deckhand. The box is ${BG.ids[BF.idx].id} on the front barge. Cut its lock before the coal dock.`,6000)}
  bfBoatSpawn()}
 // the inside-man run: the tow swings over to the coal dock for its crew change
 function bfDockPath(){bargePath();const[mp]=BG.pMain||[BG.path];const sf=bargeNearS(FENCE.tx,FENCE.tz)-60,hd=FENCE.hd,c=Math.cos(hd),s=Math.sin(hd),px=FENCE.x-c*10.6-Math.sin(hd)*60,pz=FENCE.z+s*10.6-Math.cos(hd)*60,[ax,az]=bargeAt(sf),ox=px-ax,oz=pz-az;

@@ -622,6 +622,7 @@ function rideIn(sid,i,nm){if(S.wanted){}S.mode='ride';S.ride={sid,st:i,lost:0,nm
 function rideOut(force,msg){const r=S.ride;if(!r)return;const p=hostPose(r.sid),bail=!force&&p&&Math.abs(p.v)>9?Math.abs(p.v):0;
  if(p){const K=KINDS[p.k]||KINDS.sedan,q=seatsOf(p.k)[r.st]||[.3,0],sg=q[0]<0?-1:1,[x,z]=seatPos(p,r.st),s=Math.sin(p.h),c=Math.cos(p.h),w=K.w/2+.8;[S.x,S.z]=hit(x+c*sg*w,z-s*sg*w,.35,p.y);S.y=ground(S.x,S.z,p.y+1);S.yaw=p.h+PI}
  else{[S.x,S.z]=hit(S.x+1.5,S.z,.35,S.y);S.y=ground(S.x,S.z,S.y+1)}
+ if((p&&KINDS[p.k]&&KINDS[p.k].boat)||ground(S.x,S.z,S.y+2)<-.3){const L=boatLanding({x:S.x,z:S.z});if(L){S.x=L[0];S.z=L[1];S.y=L[2]}else{const sh=shoreNear(S.x,S.z);if(sh){S.x=sh[0];S.z=sh[1];S.y=ground(sh[0],sh[1])}msg=(msg?msg+' ':'')+'You swam to shore.'}}
  S.mode='walk';S.ride=null;S.pitch=0;MP.lastSent='';if(msg)toast(msg,3000);if(bail){playerHurt(Math.min(45,Math.round((bail-8)*1.3)));toast('You bailed out at speed!',2200)}hud()}
 function rideStep(dt){const r=S.ride,p=hostPose(r.sid);
  if(!p){const hp=peerBySid(r.sid);r.lost+=dt;if(hp&&hp.presence.g&&hp.presence.g.m!='d'){rideOut(true,`${r.nm} got out, so you did too.`);return}if(r.lost>3){rideOut(true,`You lost your ride with ${r.nm}.`);return}cam.position.set(S.x,S.y+1.6,S.z);cam.rotation.set(S.pitch,S.yaw,0);return}
@@ -2268,6 +2269,7 @@ function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performa
  else if(e.k=='vh'&&['cut','gko','safe','alarm'].includes(e.a)){const was=CR.vh[e.a];CR.vh[e.a]=1;if(S.place=='vhall'&&!was){crewVhSync();if(e.a=='gko')toast(`${nm} took out the guard.`,2200);else if(e.a=='cut')toast(`${nm} cut the camera feed.`,2200);else if(e.a=='safe')toast(`${nm} cracked the safe. Get out!`,2600)}}
  else if(e.k=='start'&&!lead&&(CR.vh={}))toast(`${nm} started the Village Hall job. Follow the yellow light.`,4000);
  else if(typeof e.k=='string'&&e.k.startsWith('bf'))bfEv(e.k,e.a,nm,lead);
+ else if(e.k=='bmk'||e.k=='bmt')bhMarEv(e.k,e.a,nm);
  else if(e.k=='bh'&&BH_MSG[e.a]){if(lead)bhSet(e.a);toast(`${nm} ${BH_MSG[e.a]}`,3200)}
  MP.lastSent=''}
 function crewRecv(p,pr){if(p.crS===undefined){p.crS=1;p.ciN=pr.ci?pr.ci.n:null;p.ceN=Array.isArray(pr.ce)&&pr.ce.length?pr.ce[pr.ce.length-1].n:0;return}
@@ -2701,7 +2703,7 @@ function bhRecvLead(){const L=leadPeer(),b=L&&L.presence&&L.presence.bh;if(!b){C
 // ---- places
 const BH_DAN=()=>typeof DAN!='undefined'&&DAN.sx!=null?[DAN.sx,DAN.sz]:null;
 const BH_OFF={x:-911.9,z:267,r:Math.atan2(-.753,-.658)}; // the towing company's office trailer, at the top of the river lot
-const MAR={x:0,z:-140,xs:0,on:0,boat:null,foes:[]};
+const MAR={x:0,z:-140,xs:0,on:0,boat:null,foes:[],ko:{},took2:0};
 function bhBuild(){
  // the marina upriver: find where the east bank meets the water, run a dock out from it
  try{const z=MAR.z;let x=bargeAt(bargeNearS(-1354,z))[0];while(tri(x,z)<.25&&x<-900)x+=1;MAR.xs=x;const q=new G(),f=tf(0,0,0,0),y=.62;
@@ -2715,16 +2717,19 @@ function bhBuild(){
   const p=f(1.6,2.3,-1.4);sign(world,['OHIO VALLEY TOWING','NOW HIRING DECKHANDS'],p[0],p[1],p[2],o.r+PI/2,3.4,.8,{bg:'#1d3a5a',fg:'#f2efe6'});const d=f(2.4,0,1.5);o.dx=d[0];o.dz=d[2]}catch(e){console.warn('office',e)}}
 Object.assign(KINDS,{cig:{w:2.5,l:8.2,v:37,n:'go-fast boat',boat:1,dr:.6}});SEATS.cig=SEATS.boat;
 // the go-fast boat at the marina and the two marina guys who watch it, only while that setup is open
-function bhMarinaTick(){const s=bhS(),want=MAR.on&&s&&s.job&&!s.boat;if(want&&!MAR.boat&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)>150){const o=addCar('cig','#c8202c',MAR.xs-14,MAR.z-3.1,-PI/2,false);o.y=0;o.fuel=100;o.bhFast=1;boatPose(o,0);MAR.boat=o}
- if(want&&MAR.boat&&!MAR.foes.length&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)<260&&!MAR.took){const grp={gang:{n:'Marina guys',shirt:'#3f6b8a',hat:'#d8d2c4'},say:'Marina guy: “Hey! This is a private dock. Beat it.”'};for(const[x,z]of[[MAR.xs+6,MAR.z+1.5],[MAR.xs-5,MAR.z]]){const f=addFoe(x,z,{x,z},grp,false);f.hp=f.max=75;f.loot=0;givePipe(f);foeBar(f);MAR.foes.push(f)}}
- if((!want||Math.hypot(S.x-MAR.xs,S.z-MAR.z)>420)&&MAR.foes.length){for(const f of MAR.foes)if(FOES.includes(f))foeRemove(f);MAR.foes=[]}
- const o=MAR.boat;if(o&&(!cars.includes(o)||o.wreck)){if(cars.includes(o)&&S.car!==o){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1)}if(S.car!==o){MAR.boat=null;MAR.took=0;if(o.wreck&&want)toast('The go-fast boat is wrecked. The marina will have another one tied up later.',3600)}}
+function bhMarinaTick(){const s=bhS(),want=MAR.on&&s&&s.job&&!s.boat;if(!want){MAR.ko={};MAR.took2=0}
+ // crew sync: knockouts and the theft itself
+ for(const f of MAR.foes)if(f.st=='ko'&&!f.koSent){f.koSent=1;MAR.ko[f.mi]=1;if(!f.koRemote&&crewOn())crewEv('bmk',f.mi)}
+ if(want&&!MAR.boat&&!MAR.took2&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)>150){const o=addCar('cig','#c8202c',MAR.xs-14,MAR.z-3.1,-PI/2,false);o.y=0;o.fuel=100;o.bhFast=1;boatPose(o,0);MAR.boat=o}
+ if(want&&MAR.boat&&!MAR.foes.length&&!MAR.foesDone&&Math.hypot(S.x-MAR.xs,S.z-MAR.z)<260&&!MAR.took){MAR.foesDone=1;const grp={gang:{n:'Marina guys',shirt:'#3f6b8a',hat:'#d8d2c4'},say:'Marina guy: “Hey! This is a private dock. Beat it.”'};[[MAR.xs+6,MAR.z+1.5],[MAR.xs-5,MAR.z]].forEach(([x,z],i)=>{if(MAR.ko[i])return;const f=addFoe(x,z,{x,z},grp,false);f.mi=i;f.hp=f.max=75;f.loot=0;givePipe(f);foeBar(f);MAR.foes.push(f)})}
+ if((!want||Math.hypot(S.x-MAR.xs,S.z-MAR.z)>420)&&(MAR.foes.length||MAR.foesDone)){for(const f of MAR.foes)if(FOES.includes(f))foeRemove(f);MAR.foes=[];MAR.foesDone=0}
+ const o=MAR.boat;if(o&&(!cars.includes(o)||o.wreck)){if(cars.includes(o)&&S.car!==o){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1)}if(S.car!==o){MAR.boat=null;if(MAR.took&&crewOn())crewEv('bmt',0);MAR.took=0;if(o.wreck&&want)toast('The go-fast boat is wrecked. The marina will have another one tied up later.',3600)}}
  if(!want&&o&&S.car!==o&&cars.includes(o)){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null}
- if(o&&S.car===o&&!MAR.took){MAR.took=1;S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'“Hey! Get off that boat!” The marina called it in.');try{bfCgSpawn()}catch(e){}setTimeout(()=>toast('Bring the go-fast boat down to the Boat Docks. Lose the sheriff on the way.',3800),2600)}
+ if(o&&S.car===o&&!MAR.took){MAR.took=1;if(crewOn())crewEv('bmt',1);S.hw=1;S.hwMark=1;setWanted(Math.max(1,S.wanted),'“Hey! Get off that boat!” The marina called it in.');try{bfCgSpawn()}catch(e){}setTimeout(()=>toast('Bring the go-fast boat down to the Boat Docks. Lose the sheriff on the way.',3800),2600)}
  if(o&&S.car===o&&s&&!s.boat){const[bx,bz]=BDOCK.P(12,5);if(Math.hypot(o.x-bx,o.z-bz)<22&&Math.abs(o.v)<4){if(S.wanted){if(!MAR.nag||performance.now()-MAR.nag>5000){MAR.nag=performance.now();toast('Jeremy’s guy won’t take the boat with the sheriff after you. Lose them first.',3200)}}else{boatExit(o);world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null;MAR.took=0;bhDo('boat','Jeremy’s guy unties the go-fast boat and runs it to his boathouse. It’ll be waiting on the night.')}}}}
 // ---- what to do next (shows on the minimap, the beam and the HUD)
 function bhNext(){if(BF.on)return bfNext();const s=bhS();if(!s||!s.job)return null;
- if(!s.boat){const o=MAR.boat;if(o&&S.car===o){const[x,z]=BDOCK.P(12,5);return{x,z,t:S.wanted?'Lose the sheriff, then bring the go-fast boat to the Boat Docks.':'Bring the go-fast boat to the Boat Docks.'}}return{x:MAR.xs-6,z:MAR.z,t:'Steal the go-fast boat from the Grove Marina upriver. Take a boat from the Boat Docks, or drive up the bank.'}}
+ if(!s.boat){if(MAR.took2){const[x,z]=BDOCK.P(12,5);return{x,z,t:'Your crew has the go-fast boat. Cover them and meet at the Boat Docks.'}}const o=MAR.boat;if(o&&S.car===o){const[x,z]=BDOCK.P(12,5);return{x,z,t:S.wanted?'Lose the sheriff, then bring the go-fast boat to the Boat Docks.':'Bring the go-fast boat to the Boat Docks.'}}return{x:MAR.xs-6,z:MAR.z,t:'Steal the go-fast boat from the Grove Marina upriver. Take a boat from the Boat Docks, or drive up the bank.'}}
  const i=s.sc.indexOf(0);if(i>=0){if(!dusk()){const e=crewHomeDoor();return e?{x:e.ox,z:e.oz,t:'The barge only comes through after dark. Scout it after 8 PM: sleep at home to skip ahead.'}:{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'The barge only comes through after dark. Scout it after 8 PM.'}}if(!BG.on)return{x:BDOCK.P(20,0)[0],z:BDOCK.P(20,0)[1],t:'Head down to the river. The barge comes through after dark.'};const p=bhScoutPos(i);return{x:p[0],z:p[2],t:`Get close to the barge and photograph ${BH_SC[i]}. A boat gets you closest.`}}
  if(!s.cut)return WZ.box?{x:WZ.box.x,z:WZ.box.z,t:'Steal bolt cutters from the road crew’s job box on US 52. They’ll call the sheriff.'}:null;
  if(!s.hired)return{x:BH_OFF.dx,z:BH_OFF.dz,t:(S.t>=7&&S.t<18)?'Get hired on as a deckhand at the Ohio Valley Towing trailer by the Boat Docks.':'The towing office opens at 7 AM. Get hired on as a deckhand.'};
@@ -2739,7 +2744,7 @@ function bhScoutOffer(){if(S.mode!='walk'&&S.mode!='drive')return null;const s=b
 function bhFlash(){snd(1500,.05,'square',.08);const fl=document.createElement('div');fl.style.cssText='position:fixed;inset:0;background:#fff;opacity:.85;z-index:50;pointer-events:none;transition:opacity .4s';document.body.append(fl);setTimeout(()=>fl.style.opacity=0,30);setTimeout(()=>fl.remove(),500)}
 let bhT=0,bhToldBarge=0;
 let bhHint='',bhHintT=0;
-function bhTick(dt){if(S.mode=='title')return;if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}try{bfCgTick(dt)}catch(e){}
+function bhTick(dt){if(S.mode=='title')return;if(crewMember())bhRecvLead();else CR.bh=null;try{bhMarinaTick()}catch(e){console.warn('marina',e)}try{bfCgTick(dt)}catch(e){}try{swimCheck(dt)}catch(e){}
  {bhHintT-=dt;const n=(!H.job&&!S.hLoot&&S.mode!='in')?bhNext():null;if(n){const near=Math.hypot(n.x-S.x,n.z-S.z)<10;if(n.t!==bhHint||(near&&bhHintT<=0&&!(typeof open!='undefined'&&open))){if(n.t!==bhHint||near){toast(n.t,4500);bhHintT=9}bhHint=n.t}}else bhHint=''}
  if((bhT-=dt)>0)return;bhT=2;const s=bhS();
  // a scouting run: after dark, while photos are missing, the barge comes through whenever you're near the river
@@ -2770,6 +2775,10 @@ function bhBoard(){const s=bhS(),ck=v=>v?'<b style="color:#2e8b3e">✓</b>':'<b 
   ${row(s.jam,'Get a camera jammer','Dan Harmon, Family Dollar lot','Jeremy ordered one. It blinds the barge cameras for a while.')}
   ${row(0,'The barge','After 10 PM','<b>Quiet:</b> jam the cameras, sneak aboard by boat, cut locks until you find the box on the front barge, cut that barge loose and tow it to the fence at the old coal dock. <b>Loud:</b> storm it, find the box, take the pilothouse key off a deckhand and steer the whole tow to the fence. <b>Inside man:</b> one of you rides along as a deckhand and opens the box; the rest run the fence’s crane when the Ella Mae stops at the coal dock.')}${bhReady(s)?(crewMember()?'<p><b>Your crew leader starts the barge job from their planning board.</b></p>':BF.on?'<p><b>The job is on.</b></p>':`<div class="act"><button id="bfq" class="p">Start: Quiet</button><button id="bfl">Start: Loud</button><button id="bfi">Start: Inside man</button></div>${bfCanStart()?`<p style="font-size:14px;opacity:.8">${bfCanStart()}</p>`:''}`):''}
   ${n?`<p><b>Next:</b> ${n.t}</p>`:''}<div class="act"><button id="hx" class="p">Got it</button></div>`;$('hx').onclick=()=>dlg('menu',false);{const b=$('bfq');if(b){b.onclick=()=>bfStart('quiet');$('bfl').onclick=()=>bfStart('loud');$('bfi').onclick=()=>bfStart('inside')}}dlg('menu',true)}
+function bhMarEv(k,a,nm){if(k=='bmk'){MAR.ko[a]=1;const f=MAR.foes.find(f=>f.mi==+a&&f.st!='ko');if(f){f.koRemote=1;foeKO(f)}}
+ else if(k=='bmt'){if(+a){MAR.took2=1;const o=MAR.boat;if(o&&S.car!==o&&cars.includes(o)){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1);MAR.boat=null}toast(`${nm} stole the go-fast boat! The Coast Guard is after them.`,3600)}else MAR.took2=0}}
+// someone stuck in the water (a ride ended mid-river, a bad landing): swim for shore after a moment
+let wetT=0;function swimCheck(dt){if(S.mode!='walk'||S.place){wetT=0;return}const g=ground(S.x,S.z,S.y+1);if(g<-.8&&!bgOnDeck(S.x,S.z)){wetT+=dt;if(wetT>1){wetT=0;const sh=shoreNear(S.x,S.z);if(sh){S.x=sh[0];S.z=sh[1];S.y=ground(sh[0],sh[1]);toast('You swam to shore.',2200);snd(140,.4,'sine',.08)}}}else wetT=0}
 //BH_END
 // ---- the barge job's final night: Quiet, Loud or Inside man
 var BF={ins:'',key:0,helm:'',thr:0,crane:0,blown:0,on:0,ap:'quiet',idx:12,ty:'gold',open:0,det:0,tow:'',towing:null,al:0,jamT:0,jamCD:0,chkT:0,chkDue:0,fightT:0,camT:0,cg:[],aboard:0,cut:{},boat:null,t0:0,s0:0};

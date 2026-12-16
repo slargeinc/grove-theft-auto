@@ -400,7 +400,7 @@ function spawnCop(){let best=null;for(let t=0;t<40;t++){const a=Math.random()*PI
 function roadblock(){const c=S.car;if(!c||Math.abs(c.v)<8)return;const s1=Math.sin(c.h),c1=Math.cos(c.h),X=c.x+s1*140,Z=c.z+c1*140,n=nearRoad(X,Z);if(!n||n[1]>3)return;const[ax,az,bx,bz,w]=n[0],[,u]=segD(X,Z,ax,az,bx,bz),px=lerp(ax,bx,u),pz=lerp(az,bz,u),rh=Math.atan2(bx-ax,bz-az)+PI/2,nx=Math.sin(rh),nz=Math.cos(rh);
  for(const o of[-1.6,1.6]){const m=copMesh();world.add(m);const r={k:'sedan',m,x:px+nx*o*1.4,z:pz+nz*o*1.4,y:0,h:rh+(o>0?.25:-.25),v:0,cop:1,block:1,life:40};r.y=ground(r.x,r.z);cops.push(r);place(r)}toast('Roadblock ahead!',2200)}
 function clearCops(){S.search=0;S.lsT=0;S.spotted=0;S.respT=0;S.seen=false;S.seeT=0;for(const c of cops)world.remove(c.m);cops.length=0;S.wanted=0;S.evade=0;hud()}
-function arrest(){try{if(BF.on&&!crewMember()){bfClean();crewEv('bff',1);setTimeout(()=>toast('The barge job fell apart. Your setups are still good: try it again another night.',5000),3500)}}catch(e){}try{if(S.evid){S.evid=0;S.evc=0;realSave();setTimeout(()=>toast('The sheriff took McGuire’s bag. It’s going back in the evidence locker.',4000),2600)}cornFail('You got busted.')}catch(e){}const onJob=S.hLoot>0&&H.job,hw=(!!S.hw||onJob)&&!S.crimeOther,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
+function arrest(){try{if(typeof bfOnBarge=='function'&&BF.on&&bfOnBarge()){S.bust=0;BF.cgHold=0;return}}catch(e){}try{if(BF.on&&!crewMember()){bfClean();crewEv('bff',1);setTimeout(()=>toast('The barge job fell apart. Your setups are still good: try it again another night.',5000),3500)}}catch(e){}try{if(S.evid){S.evid=0;S.evc=0;realSave();setTimeout(()=>toast('The sheriff took McGuire’s bag. It’s going back in the evidence locker.',4000),2600)}cornFail('You got busted.')}catch(e){}const onJob=S.hLoot>0&&H.job,hw=(!!S.hw||onJob)&&!S.crimeOther,took=hw?'':gearConfiscate(),fine=hw?0:Math.min(2000,Math.max(Math.min(S.money,20),Math.round(S.money*.2)));S.money-=fine;S.heistCash=0;S.hLoot=0;S.hot=0;try{if(onJob){H.van=1;H.drill=1;H.dhot=0;H.cs=H.cs.map(()=>1);heistSave();try{invEnd();respClear()}catch(e){}setTimeout(()=>{if(H.job&&!VAN.o)vanSpawn()},800)}else if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;if(S.drugs){S.drugs=0;drugSave()}if(S.rdrugs){S.rdrugs=0;realSave()}save();if(S.mode=='drive'){const o=S.car;o.v=0;S.mode='walk';S.car=null}if(S.mode=='train')S.mode='walk';if(S.mode=='ride'){S.mode='walk';S.ride=null}clearCops();
  S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;for(let i=0;i<3;i++)setTimeout(()=>snd(600,.2,'square',.05),i*260);
  $('heistb').innerHTML=`<h2>Busted</h2><p>${onJob&&hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. The money from the job is gone. Your setups are still done, so you only have to pull the break-in again: the van is back at your place and Jeremy slipped you another drill.':hw?'The Lawrence County Sheriff caught you, but they couldn’t pin the job on you, so there’s no fine and you keep your gear. Anything you were carrying from the job is gone.'+(H.job?' Pick it back up from your planning board or talk to Jeremy.':''):`The Lawrence County Sheriff caught you and fined you ${money(fine)}.`}${took} You’re out front of the Village Hall.</p><div class="act"><button id="hgo" class="p">Okay</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false);hud()}
 let siren=null,sg=null;function sirenOn(v){if(!AC)return;if(!siren){try{siren=AC.createOscillator();siren.type='square';const lp=AC.createBiquadFilter();lp.frequency.value=1800;sg=AC.createGain();sg.gain.value=0;siren.connect(lp).connect(sg).connect(AC.destination);siren.start()}catch(e){return}}sg.gain.value=v;siren.frequency.value=650+Math.sin(performance.now()*.006)*170}
@@ -865,7 +865,7 @@ function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.co
   if(!R&&!f.noCar&&S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-f.x,S.car.z-f.z)<KINDS[S.car.k].l*.42+.5){foeKO(f,true);continue}
   if(f.st=='idle'){if(here&&d<12&&(R||Math.abs(S.y-f.y)<4)&&(R||losClear(f.x,f.z,PX,PZ,f.y))){f.st='chase';if(!f.g.yelled){f.g.yelled=1;toast(f.g.say||(f.guard?'Guard: “Step away from the truck!”':`${f.g.gang.n}: “Wrong street, buddy.”`),2400);snd(200,.2,'sawtooth',.05)}}
    else if(d<25)f.h+=Math.atan2(Math.sin(Math.atan2(dx,dz)-f.h),Math.cos(Math.atan2(dx,dz)-f.h))*Math.min(1,dt*2)}
-  else if(f.st!='home'&&!R&&(!onFoot||d>28||homeD>36)){f.st='home';f.m.bang.visible=false}
+  else if(f.st!='home'&&!R&&(!onFoot||d>(f.leash?220:28)||(!f.leash&&homeD>36))){f.st='home';f.m.bang.visible=false}
   let mv=0,mx=0,mz=0;
   if(f.st=='home'){const hx=f.post.x-f.x,hz=f.post.z-f.z,hd=Math.hypot(hx,hz);if(hd<.7){f.st='idle';f.hp=f.max;foeBar(f)}else{mv=f.rush?4.3:2.6;mx=hx/hd;mz=hz/hd;f.h=Math.atan2(hx,hz)}}
   else if(f.st!='idle'){fight=true;f.h=Math.atan2(dx,dz)}
@@ -2687,7 +2687,8 @@ const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'},say:'Deckhand:
 function bargeCrew(extra){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];const n=extra===true?5:extra||4;(n>=6?BG_LOOPS:BG_LOOPS.slice(1,1+n)).forEach((L,i)=>{const p=L.every(q=>q[1]>30)?'A':'T',[x,z]=bgWorld(L[0][0],L[0][1],bgF(p)),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.loot=0;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0,p};f.st='patrol';BG.foes.push(f)})}
 function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!FOES.includes(f))continue;const b=f.bg,F=bgF(b.p);
   if(f.st=='idle'&&!BG.alert){b.wait+=dt;if(b.wait>1.5){f.st='patrol';b.wait=0}}
-  if(f.st=='patrol'&&f.dis&&bgDisStep(f,b,F,dt)){}
+  if(typeof bfLoudCrew=='function'&&bfLoudCrew(f,b,F,dt)){}
+  else if(f.st=='patrol'&&f.dis&&bgDisStep(f,b,F,dt)){}
   else if(f.st=='patrol'){const looking=(f.sus||0)>.45;const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(!looking){if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}}
    const[x,z]=bgWorld(b.lp[0],b.lp[1],F);f.x=x;f.z=z;f.y=BGD;
    // a deckhand who's half-noticed something stops and stares at it
@@ -2952,16 +2953,37 @@ function bfCgSpawn(){if(BF.cg.length)return;const sN=bargeNearS(S.x,S.z),ds=sN<4
   const q=new G(),f=tf(0,0,0,0);q.box(f,0,.12,-.2,K_W(o)*1.002,.28,KINDS.cgb.l*.98,'#e8611a');o.m.add(q.mesh(mat));const lb=new G();lb.box(f,-.3,1.45,.25,.5,.16,.3,'#ff2a2a');lb.box(f,.3,1.45,.25,.5,.16,.3,'#2a5bff');const lm=lb.mesh(new T.MeshBasicMaterial({vertexColors:true}),0);o.m.add(lm);o.lb=lm;boatPose(o,0);BF.cg.push(o)}}
 const K_W=o=>KINDS[o.k].w;
 function bfCgRemove(o){if(o===S.car)exitCar();const i=cars.indexOf(o);if(i>=0){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(i,1)}}
-function cgSiren(){if(typeof BF=='undefined'||!BF.cg.length)return 0;let d=1e9;for(const c of BF.cg)d=Math.min(d,Math.hypot(c.x-S.x,c.z-S.z));return d<240?.028*(1-d/240):0}
+function cgSiren(){if(typeof BF=='undefined'||!BF.cg.length)return 0;let d=1e9;for(const c of BF.cg)d=Math.min(d,Math.hypot(c.x-S.x,c.z-S.z));return d<240?.028*(1-d/240)*(S.mode=='helm'?.07:bfOnBarge()?.3:1):0}
+function bfOnBarge(){return S.mode=='helm'||(typeof BF!='undefined'&&BF.on&&S.mode=='walk'&&S.y>BGD-1.5&&bgOnDeck(S.x,S.z))}
 function cgSees(){if(!BF.cg.length)return false;for(const c of BF.cg)if(Math.hypot(c.x-S.x,c.z-S.z)<160)return true;return false}
 function bfCgTick(dt){if(!BF.cg.length)return;if(!S.wanted&&!BF.on||(!S.wanted&&BF.al&&BF.cgT>8)){for(const c of BF.cg)bfCgRemove(c);BF.cg=[];return}BF.cgT=(BF.cgT||0)+(S.wanted?0:dt);
  const tx=S.x,tz=S.z;let close=false;
  for(const c of BF.cg){if(c===S.car)continue;const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz),K=KINDS.cgb;let dh=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));c.h+=clamp(dh,-1.3*dt,1.3*dt);
-  const sp=d>40?K.v:Math.max(2,d*.5);c.v=lerp(c.v||0,sp,Math.min(1,dt*.8));const nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
+  const onB=bfOnBarge(),stand=S.mode=='helm'?65:onB?30:0,sp=d>40+stand?K.v:onB?Math.max(0,(d-stand)*.5):Math.max(2,d*.5);c.v=lerp(c.v||0,sp,Math.min(1,dt*.8));const nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
   if(boatWet('cgb',nx+Math.sin(c.h)*4,nz+Math.cos(c.h)*4)&&!hit(nx,nz,1.2,0)[2]){c.x=nx;c.z=nz}else{c.h+=1.4*dt;c.v*=.6}
   if(c.lb)c.lb.visible=(performance.now()/250|0)%2==0;if(d<9)close=true}
  // boxed in: stopped (or on foot) right next to a Coast Guard boat
- const slow=S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3);BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
+ const slow=!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
+// ---- Loud, once the alarm's up: every deckhand goes for the nearest crew member who's on the barge
+function bfLoudOn(){return BF.on&&BF.ap=='loud'&&BF.al}
+function bfLoudTarget(f){let best=null,bd=1e9;if(bfAboard()){bd=Math.hypot(S.x-f.x,S.z-f.z);best='me'}
+ for(const p of(crewOn()?crewPeers():[])){const o=p&&p.obj;if(!o||o.car||o.x==null)continue;if(!bgOnDeck(o.x,o.z)||Math.abs((o.y||0)-BGD)>2)continue;const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<bd){bd=d;best=o}}return best}
+// deckhands get around the containers by the side walkways and the gaps between the stacks
+const BF_CROSS=[-51.5,-34,-29.3,-15,0,15,29,31,45,60,75,89.3];
+function bfRoute(b,lx,lz){const p=b.lp,W=4.75,sd=v=>v>=0?1:-1;
+ if(Math.hypot(lx-p[0],lz-p[1])<4||(Math.abs(p[0])>4.2&&Math.abs(lx)>4.2&&sd(p[0])==sd(lx)))return[lx,lz];
+ if(Math.abs(p[0])<=4.2){const onX=BF_CROSS.some(c=>Math.abs(c-p[1])<.6);if(onX)return[sd(lx)*W,p[1]];let c=BF_CROSS[0];for(const q of BF_CROSS)if(Math.abs(q-p[1])<Math.abs(c-p[1]))c=q;return[p[0],c]}
+ let c=BF_CROSS[0];for(const q of BF_CROSS)if(Math.abs(q-p[1])+Math.abs(q-lz)<Math.abs(c-p[1])+Math.abs(c-lz))c=q;
+ return Math.abs(p[1]-c)>.3?[p[0],c]:[sd(lx)*W,c]}
+// called for each deckhand every frame: true means this function moved him
+function bfLoudCrew(f,b,F,dt){f.peerT=null;if(!bfLoudOn()||f.st=='ko'){f.leash=0;return false}if(f.st=='wind'||f.st=='recover'||f.st=='stun')return false;const tg=bfLoudTarget(f);
+ if(!tg){f.leash=0;return false}f.leash=1;const me=tg==='me',tx=me?S.x:tg.x,tz=me?S.z:tg.z;
+ if(f.st=='chase'&&me&&Math.hypot(tx-f.x,tz-f.z)<7)return false;
+ if(me&&Math.hypot(tx-f.x,tz-f.z)<4){f.st='chase';f.dis=null;return false}
+ if(f.st!='patrol'){f.st='patrol';const l0=bgLocal(f.x,f.z,F);b.lp[0]=l0[0];b.lp[1]=l0[1]}f.dis=null;f.m.bang.visible=false;f.sus=0;
+ const[lx,lz]=bgLocal(tx,tz,F),wp=bfRoute(b,lx,lz),dx=wp[0]-b.lp[0],dz=wp[1]-b.lp[1],d=Math.hypot(dx,dz),stop=me?0:1.6;
+ if(d>.05&&!(Math.hypot(lx-b.lp[0],lz-b.lp[1])<stop)){const st=Math.min(d,(f.spd||4.4)*1.3*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}
+ const w=bgWorld(b.lp[0],b.lp[1],F);f.x=w[0];f.z=w[1];f.y=BGD;f.h=d>.05?Math.atan2(dx,dz)+F.h:Math.atan2(tx-f.x,tz-f.z);f.peerT=me?null:tg;return true}
 // ---- cameras, the jammer, the radio check-in, and fights that run long
 function bfInside(){return BF.on&&BF.ap=='inside'&&BF.ins===MP.sid&&!BF.blown&&!BF.al}
 function bfAboard(){return S.mode=='walk'&&S.y>BGD-.7&&bgOnDeck(S.x,S.z)}
@@ -3095,14 +3117,14 @@ function bfNext(){if(!BF.on)return null;const[ax,az]=bgWorld(0,60,BG.A);{const n
 // ---- Loud: the pilothouse key, then the wheel
 function bfFreeMove(dt){const T0=BG.T;if(BF.helm===MP.sid){const v=BF.thr,dh=-(BF.steer||0)*dt*.09*clamp(Math.abs(v)/3,0,1);T0.h+=dh;const nx=T0.x+Math.sin(T0.h)*v*dt,nz=T0.z+Math.cos(T0.h)*v*dt,bow=bgWorld(0,v>=0?93:-57,{x:nx,z:nz,h:T0.h});if(tri(bow[0],bow[1])<-2.2){T0.x=nx;T0.z=nz}else{BF.thr=0;if(!BF.agT||performance.now()-BF.agT>4000){BF.agT=performance.now();snd(60,.5,'sine',.15);toast('The tow scrapes bottom. Back off into deeper water.',2600)}}}
  else{const r=BF.remT;if(r&&performance.now()-r.t<4000){T0.x=lerp(T0.x,r.x,Math.min(1,dt*3));T0.z=lerp(T0.z,r.z,Math.min(1,dt*3));T0.h+=Math.atan2(Math.sin(r.h-T0.h),Math.cos(r.h-T0.h))*Math.min(1,dt*3)}}}
-function bfHelmStep(dt,fx,fy){BF.thr=clamp((BF.thr||0)+fy*dt*1.2,-2,7.5);BF.steer=clamp(fx,-1,1);const T0=BG.T,[px,pz]=bgWorld(0,-42.5);S.x=px;S.z=pz;S.y=BGD+5.2;
+function bfHelmStep(dt,fx,fy){BF.thr=clamp((BF.thr||0)+fy*dt*3,-3,BG.v*2);BF.steer=clamp(fx,-1,1);const T0=BG.T,[px,pz]=bgWorld(0,-42.5);S.x=px;S.z=pz;S.y=BGD+5.2;
  const ca=T0.h+S.yaw,dist=58;cp.set(T0.x-Math.sin(ca)*dist,BGD+24-S.pitch*20,T0.z-Math.cos(ca)*dist);const k=Math.min(1,dt*4);if(cam.position.distanceTo(cp)>80)cam.position.copy(cp);else cam.position.lerp(cp,k);const[lx,lz]=bgWorld(0,30);cam.lookAt(lx,BGD+2,lz);S.lk=Math.max(0,(S.lk||0)-dt);if(!S.lk){S.yaw*=Math.exp(-dt*2);S.pitch*=Math.exp(-dt*2)}
  if(!bfHelmStep.t||performance.now()-bfHelmStep.t>500){bfHelmStep.t=performance.now();const e=$('spd');if(e)e.textContent=Math.round(Math.abs(BF.thr)*2.237)}}
 function bfOffer2(){
  if(BF.ap=='inside'&&S.mode=='walk'&&FENCE.dumpA&&!BF.fireUsed&&Math.hypot(S.x-FENCE.dumpA[0],S.z-FENCE.dumpA[1])<2.4)return['Set the dumpster on fire',bfFire];
  if(S.mode=='helm')return['Leave the wheel',()=>{const[x,z]=bgWorld(0,-36.6);S.mode='walk';S.x=x;S.z=z;S.y=BGD;S.yaw=BG.T.h+PI;BF.thr=Math.max(0,BF.thr);toast('You step out of the pilothouse. The tow keeps drifting on.',2600)}];
  if(BF.ap=='loud'&&S.mode=='walk'){for(const f of BG.foes)if(f.bkey&&f.st=='ko'&&FOES.includes(f)&&Math.hypot(f.x-S.x,f.z-S.z)<2.2)return['Take the pilothouse key',()=>{BF.key=1;f.bkey=0;crewEv('bfk',1);snd(1300,.1,'square',.06);toast('A brass key on a lanyard: PILOT HOUSE. Up the stairs on the towboat.',3600)}];
-  if(bfAboard()&&bgPartAt(S.x,S.z)=='T'){const[lx,lz]=bgLocal(S.x,S.z);if(Math.abs(lx)<2.2&&lz>-37.8&&lz<-35)return['Take the wheel',()=>{if(!BF.key){toast('The pilothouse is locked. One of the deckhands has the key.',3000);return}if(BF.helm&&BF.helm!==MP.sid){toast('Somebody in your crew already has the wheel.',2400);return}BF.helm=MP.sid;BG.free=1;BG.helm=MP.sid;BF.thr=BG.holding?0:BG.v;S.mode='helm';crewEv('bfh',MP.sid);snd(500,.2);toast(BF.open?'You’ve got the wheel. W and S for the throttle, A and D to steer. Take it to the fence at the old coal dock.':'You’ve got the wheel. Somebody still has to find the box, but steer for the fence at the old coal dock.',5000)}]}}
+  if(bfAboard()&&bgPartAt(S.x,S.z)=='T'){const[lx,lz]=bgLocal(S.x,S.z);if(Math.abs(lx)<2.2&&lz>-37.8&&lz<-35)return['Take the wheel',()=>{if(!BF.key){toast('The pilothouse is locked. One of the deckhands has the key.',3000);return}if(BF.helm&&BF.helm!==MP.sid){toast('Somebody in your crew already has the wheel.',2400);return}BF.helm=MP.sid;BG.free=1;BG.helm=MP.sid;BF.thr=BG.holding?0:BG.v*2;S.mode='helm';crewEv('bfh',MP.sid);snd(500,.2);toast(BF.open?'You’ve got the wheel. W and S for the throttle, A and D to steer. Take it to the fence at the old coal dock.':'You’ve got the wheel. Somebody still has to find the box, but steer for the fence at the old coal dock.',5000)}]}}
  if(BF.ap=='inside'&&S.mode=='walk'&&FENCE.crane&&Math.hypot(S.x-FENCE.crane[0],S.z-FENCE.crane[1])<3){if(BF.crane)return null;return['Run the crane',()=>{if(bfDockUp()){toast('The dock guards are still up. They’ll shut the crane down. Take them out first.',3000);return}if(!BG.holding){toast('Wait for the Ella Mae to tie up at the dock.',2600);return}if(!BF.open){toast(`The inside man hasn’t opened ${BG.ids[BF.idx].id} yet.`,3000);return}const t=Date.now();crewEv('bfc',t);bfCraneGo(t,true)}]}
  return null}
 function bfNext2(ax,az){

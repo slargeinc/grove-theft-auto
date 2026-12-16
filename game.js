@@ -412,7 +412,7 @@ function navPath(a,b){const{P,A}=NAV,N=A.length,gS=new Float64Array(N).fill(1e18
  const push=e=>{h.push(e);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},pop=()=>{const t=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;for(;;){const L=2*i+1,R=L+1;let m=i;if(L<h.length&&h[L][0]<h[m][0])m=L;if(R<h.length&&h[R][0]<h[m][0])m=R;if(m==i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t};
  h.length=0;push([0,a]);while(h.length&&it++<40000){const[,u]=pop();if(u==b)break;const e=A[u];for(let j=0;j<e.length;j+=2){const v=e[j],nd=gS[u]+e[j+1];if(nd<gS[v]){gS[v]=nd;pr[v]=u;push([nd+Math.hypot(P[2*v]-bx,P[2*v+1]-bz),v])}}}
  if(pr[b]<0&&a!=b)return null;const out=[];for(let v=b;v>=0&&v!=a;v=pr[v])out.push(v);return out.reverse()}
-function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted){S.hw=0;S.crimeOther=0;try{if(H.dhot){H.dhot=0;heistSave();toast('You got away with the drill.',2600)}}catch(e){}}S.ramCD=Math.max(0,(S.ramCD||0)-dt);
+function police(dt){if(S.mode=='title')return;try{if(rideDelegated()){sirenOn(0);return}}catch(e){}if(!NAV)navBuild();if(!S.wanted){S.hw=0;S.crimeOther=0;try{if(H.dhot){H.dhot=0;heistSave();toast('You got away with the drill.',2600)}}catch(e){}}S.ramCD=Math.max(0,(S.ramCD||0)-dt);
  if(S.wanted>0){const want=S.wanted+(S.wanted>=3?1:0);copSpawnT-=dt;if(cops.filter(c=>!c.block).length<want&&copSpawnT<=0){spawnCop();copSpawnT=4}
   if(!S.search&&S.wanted>=2&&S.mode=='drive'){rbT-=dt;if(rbT<=0){roadblock();rbT=S.wanted>=3?18:30}}
   S.seeT=(S.seeT||0)-dt;if(S.seeT<=0){S.seeT=.25;S.seen=cops.some(copSees)}
@@ -437,7 +437,7 @@ function police(dt){if(S.mode=='title')return;if(!NAV)navBuild();if(!S.wanted){S
   for(let i=cops.length-1;i>=0;i--){const c=cops[i];if(c.block){c.life-=dt;if(c.life<0)c.dead=1}if(c.dead){world.remove(c.m);cops.splice(i,1)}}
   const lit=(performance.now()/180|0)%2;for(const c of cops){const l=c.m.userData.lights;if(l)l.visible=!!lit||c.block}
   // busted: slow or on foot with a deputy right there
-  const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&!(S.car&&!S.car.wreck)){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return}}else S.bust=0;
+  const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&S.mode!='ride'&&!(S.car&&!S.car.wreck)){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return}}else S.bust=0;
   // losing them
   sirenT-=dt;sirenOn(near<160?(S.search?.012:.025)*(1-near/160):0)}
  else if(cops.length){for(const c of cops)world.remove(c.m);cops.length=0;sirenOn(0)}else sirenOn(0)}
@@ -583,7 +583,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  const moved=L&&((o.ty&&(!MP.lty||Math.hypot(o.ty[0]-MP.lty[0],o.ty[1]-MP.lty[1])>1.2))||Math.hypot(g.x-L.x-(L.vx*(now-MP.ls)/1000),g.z-L.z-(L.vz*(now-MP.ls)/1000))>.6||Math.abs(Math.atan2(Math.sin(g.h-L.h),Math.cos(g.h-L.h)))>.12||(g.m=='i'&&L.m=='i'&&Math.hypot(g.ix-(L.ix??g.ix),g.iz-(L.iz??g.iz))>.25)||(vx==0&&vz==0)!=(L.vx==0&&L.vz==0));
  const gap=now-(MP.ls||0),rid=g.m=='r';
  const fight=g.m=='w'&&o.pv&&[...MP.peers.values()].some(p=>p.obj&&p.presence&&p.presence.pv&&Math.hypot(p.obj.x-S.x,p.obj.z-S.z)<15);
- if(big||(!rid&&moved&&gap>(fight?90:180))||(!rid&&!still&&gap>500)||gap>5000||(o.cp&&gap>200)||(!!o.cp!=!!MP.hadCp)){MP.hadCp=!!o.cp;MP.lg=g;MP.lf=o.who.f;MP.lpv=o.pv;MP.ldr=o.dr;MP.lhp=o.hp;MP.lw=o.w;MP.ln=o.n;MP.lm=MP.msg&&MP.msg.t;MP.lastSent='x';MP.ls=now;MP.lty=o.ty;try{MP.room.presence(o)}catch(e){}}}
+ if(big||(!rid&&moved&&gap>(fight?90:180))||(!rid&&!still&&gap>500)||gap>5000||(o.cp&&gap>200)||(!!o.cp!=!!MP.hadCp)||(o.wn|0)!=(MP.lwn|0)||!!o.af!=!!MP.laf||!!o.bz!=!!MP.lbz){MP.hadCp=!!o.cp;MP.lwn=o.wn|0;MP.laf=!!o.af;MP.lbz=!!o.bz;MP.lg=g;MP.lf=o.who.f;MP.lpv=o.pv;MP.ldr=o.dr;MP.lhp=o.hp;MP.lw=o.w;MP.ln=o.n;MP.lm=MP.msg&&MP.msg.t;MP.lastSent='x';MP.ls=now;MP.lty=o.ty;try{MP.room.presence(o)}catch(e){}}}
 function mpFrame(dt){if(!MP.room)return;let n=0;const now=Date.now();for(const[id,p]of MP.peers){if(now-p.seen>12000){drop(id);continue}const g=p.presence&&p.presence.g;if(!g||typeof g.x!='number'||!isFinite(g.x+g.z+g.y+g.h))continue;n++;
   if(!p.obj){const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0',gr=new T.Group(),body=person(col,'#2b2320');gr.add(body);const nm=nameOf(p),lb=label(nm,'#00693e');lb.position.y=2.45;gr.add(lb);world.add(gr);p.obj={g:gr,lb,nm,car:null,ck:'',x:g.x,y:g.y,z:g.z,h:g.h,bub:null,bt:0,mt:p.presence.msg&&p.presence.msg.t||-1}}
   const o=p.obj,nm=nameOf(p);{const w=p.presence.who,fk=(w&&typeof w.f=='string'?w.f:'')+'|'+(w&&w.c);if(o.fk!==fk){const old=o.g.children[0],nb=fitBody(fitParse(w&&w.f,typeof w?.c=='string'&&/^#[0-9a-f]{6}$/i.test(w.c)?w.c:'#2b6cb0'));nb.visible=old.visible;nb.position.copy(old.position);nb.rotation.copy(old.rotation);old.parent=null;nb.parent=o.g;o.g.children[0]=nb;o.fk=fk;if(o.car)riderFit(o.car,fitParse(w&&w.f,(typeof w?.c=='string'&&/^#[0-9a-f]{6}$/i.test(w.c)?w.c:'#2b6cb0')))}}if(nm!=o.nm){o.g.remove(o.lb);o.lb=label(nm,'#00693e');o.lb.position.y=o.car?3.2:2.45;o.g.add(o.lb);o.nm=nm}
@@ -989,7 +989,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();try{radTick(dt)}catch(e){console.warn('radio',e)}if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{realTick(dt)}catch(e){console.warn('realist',e)}try{invTick(dt);crewTick(dt);crewVhTick();try{crewClockTick(dt);copGhosts(dt)}catch(e){console.warn('sync',e)}heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();try{radTick(dt)}catch(e){console.warn('radio',e)}if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{realTick(dt)}catch(e){console.warn('realist',e)}try{invTick(dt);crewTick(dt);crewVhTick();try{crewClockTick(dt);aidTick(dt);copGhosts(dt)}catch(e){console.warn('sync',e)}heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();
@@ -1007,8 +1007,8 @@ function pvpPunch(){if(!MP.room)return false;const fx=-Math.sin(S.yaw),fz=-Math.
  if(!pvpOn()){if(performance.now()-lastPvpNag>2500){lastPvpNag=performance.now();toast('Turn PvP on (P, or in the chat window) to fight other players.',2600)}return true}
  if(!best.presence.pv){if(performance.now()-lastPvpNag>2500){lastPvpNag=performance.now();toast(`${nm} has PvP off.`,2000)}return true}
  MP.hitN=(MP.hitN||0)+1;MP.hit={to:best.presence.sid,n:MP.hitN,at:Date.now(),w:S.weapon};MP.lastSent='';try{mpSend()}catch(e){}S.punchT=Math.max(.6,wpn().cd);snd(wpn().sound||120,.12,'square',.1);return true}
-function pvpSendExtra(o){try{visitSend(o)}catch(e){}if(GP.n)o.gp=GP.n;try{crewSend(o)}catch(e){}o.pv=pvpOn()?1:0;o.hp=Math.round(S.hp);o.w=S.weapon;o.dr=S.drugs>0?1:0;if(MP.hit)o.hit=MP.hit;if(MP.hc)o.hc=MP.hc;if(MP.hz)o.hz=MP.hz;if(MP.hj)o.hj=MP.hj;if(MP.drop)o.drop=MP.drop;if(MP.took)o.took=MP.took}
-function pvpRecv(p,o,nm){const pr=p.presence;if(!pr)return;try{visitRecv(p,pr)}catch(e){console.warn('visit',e)}try{heistRecv(p,pr)}catch(e){}try{peerPopTick(o,pr,1/60)}catch(e){}try{crewRecv(p,pr)}catch(e){console.warn('crew',e)}
+function pvpSendExtra(o){try{visitSend(o)}catch(e){}try{aidSend(o)}catch(e){}if(GP.n)o.gp=GP.n;try{crewSend(o)}catch(e){}o.pv=pvpOn()?1:0;o.hp=Math.round(S.hp);o.w=S.weapon;o.dr=S.drugs>0?1:0;if(MP.hit)o.hit=MP.hit;if(MP.hc)o.hc=MP.hc;if(MP.hz)o.hz=MP.hz;if(MP.hj)o.hj=MP.hj;if(MP.drop)o.drop=MP.drop;if(MP.took)o.took=MP.took}
+function pvpRecv(p,o,nm){const pr=p.presence;if(!pr)return;try{visitRecv(p,pr)}catch(e){console.warn('visit',e)}try{aidRecv(p,pr)}catch(e){console.warn('aid',e)}try{heistRecv(p,pr)}catch(e){}try{peerPopTick(o,pr,1/60)}catch(e){}try{crewRecv(p,pr)}catch(e){console.warn('crew',e)}
  if(!o.pvS){o.pvS=label('PvP','#c0181b');o.pvS.scale.multiplyScalar(.42);o.g.add(o.pvS);o.pbang=label('!','#c0181b');o.pbang.scale.multiplyScalar(.36);o.pbang.visible=false;o.g.add(o.pbang)}
  o.pvS.visible=!!pr.pv&&!!pr.g&&pr.g.m=='w';o.pvS.position.y=o.lb.position.y+.58;o.pbang.position.y=o.lb.position.y-.5;
  const h=pr.hit;if(o.hitN===undefined)o.hitN=h?h.n:null;else if(h&&h.n!==o.hitN){o.hitN=h.n;if(h.to==MP.sid)pvpIncoming(p,o,nm)}
@@ -2550,7 +2550,7 @@ function crewClockTick(dt){if(!crewMember())return;const L=leadPeer();if(!L||!L.
 // ---- your crew sees your cop cars and roadblocks (and you see theirs), lights flashing; your car bumps into them like real cars
 const GHC=[],GHM=new Map();
 function copGhosts(dt){const seen=new Set(),now=performance.now(),lit=(now/180|0)%2;GHC.length=0;
- if(typeof MP!='undefined'&&MP.peers&&crewOn())for(const p of MP.peers.values()){const pr=p.presence;if(!pr||!pr.sid||!crewHas(p)||!Array.isArray(pr.cp))continue;seen.add(pr.sid);let L=GHM.get(pr.sid);if(!L){L=[];GHM.set(pr.sid,L)}
+ if(typeof MP!='undefined'&&MP.peers&&(crewOn()||S.mode=='ride'))for(const p of MP.peers.values()){const pr=p.presence;if(!pr||!pr.sid||!Array.isArray(pr.cp)||!(crewHas(p)||(S.mode=='ride'&&S.ride&&S.ride.sid===pr.sid)))continue;seen.add(pr.sid);let L=GHM.get(pr.sid);if(!L){L=[];GHM.set(pr.sid,L)}
   const want=pr.cp.slice(0,8);while(L.length>want.length){const g=L.pop();world.remove(g.m)}while(L.length<want.length){const m=copMesh();world.add(m);L.push({m,k:'sedan',x:want[L.length][0],z:want[L.length][1],h:want[L.length][2],y:0,ghost:1})}
   for(let i=0;i<want.length;i++){const g=L[i],[x,z,h,b]=want[i],k=Math.min(1,dt*8);if(Math.hypot(x-g.x,z-g.z)>40){g.x=x;g.z=z;g.h=h}else{g.x+=(x-g.x)*k;g.z+=(z-g.z)*k;g.h+=Math.atan2(Math.sin(h-g.h),Math.cos(h-g.h))*k}g.y=ground(g.x,g.z);place(g);const l=g.m.userData.lights;if(l)l.visible=!!lit||!!b;GHC.push(g)}}
  for(const[sid,L]of GHM)if(!seen.has(sid)){for(const g of L)world.remove(g.m);GHM.delete(sid)}}
@@ -2599,6 +2599,42 @@ function visitRecv(p,pr){const nm=clean(nameOf(p));
   if(!pr.va.ok){toast(`${P.nm} didn’t let you in.`,2600);return}const s=P.kind=='lockup'?lkSpot(P.key):null;
   if(S.mode!='walk'||S.wanted){toast(`${P.nm} let you in, but you’d already left the door.`,2600);return}VIS.key=P.key;visitEnter(pr,P.kind,P.key,pr.va.look)}}
 //VISIT_END
+// ---- getaway drivers: picking up someone with stars is aiding a fugitive
+// once the passenger's cops see who's driving, the driver gets the same stars. While they ride together there's ONE chase,
+// run by the driver's game (that's where the car is): the passenger's own cops stand down and they see the driver's instead.
+// The cops have to ram the car until it's wrecked before they can arrest anyone; bust the driver and the passengers go down too.
+const AID={n:0,seen:{},bz:0,bzSeen:{}};
+const copWant=()=>S.wanted+(S.wanted>=3?1:0); // 1 star: 1 cop, 2: 2, 3: 4
+function copAt(x,z,h){const m=copMesh();world.add(m);const c={k:'sedan',m,x,z,y:ground(x,z),h:h||0,v:0,stuck:0,rev:0,cop:1};cops.push(c);place(c);return c}
+// keep only the closest cops for one chase; the farther extras peel off
+function copTrim(){const want=copWant(),L=cops.filter(c=>!c.block).sort((a,b)=>Math.hypot(a.x-S.x,a.z-S.z)-Math.hypot(b.x-S.x,b.z-S.z));for(const c of L.slice(want)){world.remove(c.m);cops.splice(cops.indexOf(c),1)}}
+const cpSnap=()=>cops.filter(c=>!c.block).slice(0,8).map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),+c.h.toFixed(2),0]);
+function myRiders(){const o=[];try{if(S.mode!='drive'||!MP.peers)return o;for(const p of MP.peers.values()){const g=p.presence&&p.presence.g;if(g&&g.m=='r'&&g.rd===MP.sid)o.push(p)}}catch(e){}return o}
+function rideHost(){try{return S.mode=='ride'&&S.ride?peerBySid(S.ride.sid):null}catch(e){return null}}
+// the passenger hands the chase to the driver once the driver is wanted too
+function rideDelegated(){const h=rideHost();return !!(h&&h.presence&&(h.presence.wn|0)>0&&S.wanted>0)}
+function aidSend(o){o.wn=S.wanted|0;o.sr=S.search?1:0;if(!o.cp&&cops.length&&(myRiders().length||S.mode=='ride'))o.cp=cops.slice(0,8).map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),+c.h.toFixed(2),c.block?1:0]);
+ if(AID.req&&Date.now()-AID.req.at<20000)o.af=AID.req;if(AID.bz&&Date.now()-AID.bz.at<20000)o.bz=AID.bz}
+function aidTick(dt){if(S.mode=='title')return;const h=rideHost();
+ if(h&&AID.dl&&Array.isArray(h.presence.cp))AID.lastCp=h.presence.cp.filter(c=>!c[3]);
+ // split up: the passenger gets their own copy of the chase, starting from where the driver's cops are
+ if(!h&&AID.dl&&S.wanted>0){AID.dl=0;AID.handed=0;const L=(AID.lastCp||[]).slice().sort((a,b)=>Math.hypot(a[0]-S.x,a[1]-S.z)-Math.hypot(b[0]-S.x,b[1]-S.z)).slice(0,copWant());for(const q of L)copAt(q[0],q[1],q[2]);S.spotted=1;S.seen=true;S.lsT=0;S.lkx=S.x;S.lkz=S.z;if(L.length)toast('You split up. The sheriff has a car on you too.',2600)}
+ if(h&&rideDelegated()&&!AID.handed&&cops.length){AID.handed=1;AID.req={n:++AID.n,w:S.wanted,to:h.presence.sid,at:Date.now(),cp:cpSnap()};MP.lastSent=''}if(!h)AID.handed=0;
+ // passenger: our cops just saw who's driving us -> tell the driver
+ if(h&&S.wanted>0&&S.seen&&((h.presence.wn|0)<S.wanted)&&(!AID.req||Date.now()-AID.req.at>4000)){AID.req={n:++AID.n,w:S.wanted,to:h.presence.sid,at:Date.now()};MP.lastSent=''}
+ // passenger with a wanted driver: no chase of our own, our stars follow the driver's
+ if(h&&AID.dl&&(h.presence.wn|0)==0&&S.wanted>0){AID.dl=0;clearCops();snd(880,.2);toast(`You and ${clean(nameOf(h))} lost the sheriff together.`,3200)}if(!h)AID.dl=0;
+ if(S.mode=='drive'&&S.wanted>0&&myRiders().some(p=>(p.presence.wn|0)>0))copTrim();
+ if(h&&rideDelegated()){AID.dl=1;if(cops.length){for(const c of cops)world.remove(c.m);cops.length=0}const w=h.presence.wn|0;if(S.wanted!=w){S.wanted=w;hud()}S.search=!!h.presence.sr;S.spotted=1;S.lkx=S.x;S.lkz=S.z;S.lsT=0;S.bust=0;
+  if(!AID.told){AID.told=1;toast(`The sheriff saw who’s driving. ${clean(nameOf(h))} is wanted too. One chase now: stay in the car or split up.`,4200)}}else AID.told=0}
+function aidRecv(p,pr){const nm=clean(nameOf(p));
+ // driver: a passenger's cops saw us driving them
+ if(pr.af&&pr.af.to===MP.sid&&!AID.seen[pr.sid+':'+pr.af.n]){AID.seen[pr.sid+':'+pr.af.n]=1;const g=pr.g;if(S.mode=='drive'&&g&&g.m=='r'&&g.rd===MP.sid){const w=Math.max(1,Math.min(3,pr.af.w|0));if(w>S.wanted){S.crimeOther=1;setWanted(w,`You’re driving a fugitive. The sheriff is after you too.`);S.spotted=1;S.seen=true;S.lkx=S.x;S.lkz=S.z;S.lsT=0}
+   const cp=Array.isArray(pr.af.cp)?pr.af.cp:Array.isArray(pr.cp)?pr.cp:[];for(const q of cp.slice(0,8))if(!q[3]&&isFinite(q[0]+q[1])&&!cops.some(c=>Math.hypot(c.x-q[0],c.z-q[1])<8))copAt(+q[0],+q[1],+q[2]||0);copTrim()}}
+ // passenger: the driver got busted, and so did everyone in the car
+ if(pr.bz&&Array.isArray(pr.bz.to)&&pr.bz.to.includes(MP.sid)&&!AID.bzSeen[pr.sid+':'+pr.bz.n]){AID.bzSeen[pr.sid+':'+pr.bz.n]=1;if(S.mode=='ride'&&S.ride&&S.ride.sid===pr.sid&&S.wanted>0){rideOut(true);setTimeout(()=>{toast(`The sheriff pulled ${nm} and everyone in the car.`,3000);arrest()},50)}}}
+{const ar=arrest;arrest=function(){try{const rs=myRiders();if(rs.length){AID.bz={n:Date.now()%1e9,to:rs.map(p=>p.presence.sid),at:Date.now()};MP.lastSent=''}}catch(e){}return ar.apply(this,arguments)}}
+//AID_END
 // ---- inventory: food to eat on the run, doobies, and anything you're carrying for a mission. I on a keyboard, or the button at the top of the Menu
 const INV_FOOD=12;
 (()=>{const box=document.querySelector('#say .box');if(!box)return;const b=document.createElement('button');b.id='invb';b.type='button';b.textContent='🎒 Inventory';b.style.cssText='display:block;margin:0 0 12px;width:100%;min-height:48px;border-radius:9px;font-weight:800;font-size:16px;background:#2f4a6b;color:#fff';

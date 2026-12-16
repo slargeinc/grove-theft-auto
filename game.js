@@ -2650,7 +2650,7 @@ function bargeMesh(){const oT=new T.Group(),oA=new T.Group(),qT=new G(),qA=new G
  for(const s of[-1,1])B(s*2.2,BGD-1.2,-30.6,1,4.2,1,'#2a2c2f');for(const s of[-1,1])B(s*4.5,BGD,-36,.12,.9,10,'#c9ced3');
  // the pilothouse door (the wheel is inside, up top) and the deck cameras on poles
  B(0,BGD+5.2,-40.25,1,2,.08,'#5a3f2a');Bq(qA,0,BGD,89.4,.14,3.6,.14,'#5a5f63');
- sign(oT,['ELLA MAE'],0,BGD+3.3,-54.08,PI,3.2,.6,{bg:'#e9e6df',fg:'#1d2a3a'});
+ sign(oT,['ELLA MAE'],0,.35,-54.1,PI,3.2,.6,{bg:'#e9e6df',fg:'#1d2a3a'});
  oT.add(qT.mesh(mat),Wn.mesh(winMat,0));oA.add(qA.mesh(mat));
  const LM=(c)=>new T.MeshBasicMaterial({color:c}),lt=(o,x,y,z,c,s)=>{const m=new T.Mesh(new T.BoxGeometry(s,s,s),LM(c));m.position.set(x,y,z);o.add(m);return m};
  lt(oT,-2.7,BGD+6.9,-40.4,0xff2a2a,.25);lt(oT,2.7,BGD+6.9,-40.4,0x2aff5a,.25);lt(oT,0,BGD+9.6,-43,0xffffff,.22);lt(oA,0,BGD+.8,89.9,0xfff2c0,.3);
@@ -2805,7 +2805,7 @@ function bfBegin(o){Object.assign(BF,{arr:0,pend:0,towed:0,on:1,ap:o.ap,idx:o.id
 function bfDockPath(){bargePath();const[mp]=BG.pMain||[BG.path];const sf=bargeNearS(FENCE.tx,FENCE.tz)-60,hd=FENCE.hd,c=Math.cos(hd),s=Math.sin(hd),px=FENCE.x-c*10.6-Math.sin(hd)*60,pz=FENCE.z+s*10.6-Math.cos(hd)*60,[ax,az]=bargeAt(sf),ox=px-ax,oz=pz-az;
  let L=0,bi=0,bd=1e9;const np=mp.map((p,i)=>{if(i)L+=Math.hypot(p[0]-mp[i-1][0],p[1]-mp[i-1][1]);const d=L-sf;if(Math.abs(d)<bd){bd=Math.abs(d);bi=i}const w=Math.abs(d)<320?Math.pow(Math.cos(PI*d/640),2):0;return[p[0]+ox*w,p[1]+oz*w]});
  let Ld=0;for(let i=1;i<=bi;i++)Ld+=Math.hypot(np[i][0]-np[i-1][0],np[i][1]-np[i-1][1]);const[ex,ez]=[np[bi][0]-px,np[bi][1]-pz];np.sd=Ld;return np}
-function bfBoatSpawn(){if(BF.boat&&cars.includes(BF.boat))return;const[x,z]=BDOCK.P(27.5,0),o=addCar('cig','#c8202c',x,z,BDOCK.r,false);o.y=0;o.fuel=100;boatPose(o,0);BF.boat=o}
+function bfBoatSpawn(){if(BF.boat&&cars.includes(BF.boat))return;const[x,z]=BDOCK.P(23.9,0),o=addCar('cig','#c8202c',x,z,BDOCK.r+PI/2,false);o.y=0;o.fuel=100;boatPose(o,0);BF.boat=o}
 function bfClean(){if(BF.crane&&BF.crane.cm)world.remove(BF.crane.cm);BF.crane=0;bargeEnd(true);bgUsePath(null);if(S.mode=='helm'){const[x,z]=bgWorld(0,-36.6);S.mode='walk';S.x=x;S.z=z}BF.helm='';BF.ins='';for(const c of BF.cg)bfCgRemove(c);BF.cg=[];if(BF.boat&&cars.includes(BF.boat)&&S.car!==BF.boat){world.remove(BF.boat.m);if(BF.boat.m.wake)world.remove(BF.boat.m.wake);cars.splice(cars.indexOf(BF.boat),1)}BF.boat=null;BF.towing=null;BF.on=0}
 function bfFail(why){if(!BF.on)return;bfClean();if(!crewMember())crewEv('bff',1);$('heistb').innerHTML=`<h2>The barge job fell apart</h2><p>${why}</p><p>Your setups are all still good. Start the barge job again from your planning board another night.</p><div class="act"><button id="bfx" class="p">Okay</button></div>`;dlg('heist',true);$('bfx').onclick=()=>dlg('heist',false);hud()}
 function bfTowEnd(){if(!BF.on)return false;if(BG.A.det)return true;bfFail('The Ella Mae made it past Coal Grove with the box still on board.');return false}

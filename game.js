@@ -3865,7 +3865,7 @@ function lkLeave(){room.visible=false;room.clear();LK.W=null;LK.fl=null;S.mode='
 function lkOffer(){if(!S.lockup||S.mode!='walk')return null;const s=lkSpot(S.lockup);if(!s||s.dx==null||Math.hypot(S.x-s.dx,S.z-s.dz)>2.6)return null;
  if(LK.raid)return['Your lockup is being hit',()=>toast('Take care of the crew hitting your lockup first.',2200)];return visitDoor('lockup',S.lockup,['Go into your lockup',()=>{S.host=null;lkEnter()}])}
 // ---- production and raids
-function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&!(typeof H!='undefined'&&H.job)&&!S.hLoot&&S.place!='vhall'&&lkRun().length>0}catch(e){return false}}
+function lkCanRaid(){try{return S.mode!='title'&&!S.place&&(S.mode=='walk'||S.mode=='drive')&&!S.wanted&&!(RV&&RV.on)&&CORN.st!='hold'&&REAL.m!=5&&!(typeof H!='undefined'&&H.job)&&!S.hLoot&&!(typeof BF!='undefined'&&BF.on)&&!(typeof bhS=='function'&&(()=>{const b=bhS();return b&&b.job})())&&S.place!='vhall'&&lkRun().length>0}catch(e){return false}}
 function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// production runs on time actually played (1 game hour per real minute, the clock's normal speed), so sleeping or waiting to skip the clock doesn't speed up batches
  let d=Math.min(Math.max(0,dt),.5)/60;LK.lt=S.t;
  if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;

@@ -3202,6 +3202,8 @@ function lkTick(dt){if(!S.lockup||S.mode=='title'){LK.lt=null;return}// producti
  let d=Math.min(Math.max(0,dt),.5)/60;LK.lt=S.t;
  if(d>0){S.lkH=(S.lkH||0)+d;if(!S.lkNext)S.lkNext=S.lkH+12+Math.random()*12;
   for(const b of S.lkB){if(!(b.l>0))continue;const use=Math.min(d,b.l);S.lkCash=(S.lkCash||0)+use*b.r;b.l-=use;if(b.l<=0){b.l=0;lkShow();toast(`Your ${LKT[b.t].n.toLowerCase()} batch at ${lkSpot(S.lockup).n} is finished. Collect the money and restock.`,4500);snd(660,.15)}}}
+ // the raid clock only runs while something's producing: a fresh batch gets 12-24 minutes of play before the first chance of a raid
+ if(!LK.raid&&!lkRun().length){if(!S.lkGr)S.lkGr=12+Math.random()*12;S.lkNext=S.lkH+S.lkGr}else S.lkGr=0;
  if(!LK.raid&&S.lkH>=S.lkNext&&S.lkNext){if(lkCanRaid()){if(Math.random()<.5)lkRaidStart();S.lkNext=S.lkH+18+Math.random()*16}else S.lkNext=S.lkH+1}
  if(LK.raid)lkRaidTick(dt);LK.saveT-=dt;if(LK.saveT<=0){LK.saveT=3;lkSave()}}
 function lkRaidStart(){const s=lkSpot(S.lockup);if(!s||s.dx==null)return;const gang=GANGS[1+(Math.random()*2|0)],grp={gang,yelled:0,mission:1},foes=[];

@@ -333,7 +333,7 @@ function findAction(){if(S.mode=='ride')return['Get out',()=>rideOut()];if(S.mod
  if(S.mode=='in'){if(S.place=='home'){const ba=boardAction();if(ba)return ba;const ha=homeAction();if(ha)return ha}if(S.place=='church'){const ca=churchAction();if(ca)return ca}if(S.place=='monitor'){const ma=monAction();if(ma)return ma}if(S.place=='home2')return home2Action();if(S.place=='wades'){const wa=wadesAction();if(wa)return wa}if(S.place=='vhall'){const va=vhAction();if(va)return va}if(S.place=='pd'){const pa=pdAction();if(pa)return pa}if(S.place=='lockup'){const la=lkInAction();if(la)return la}if(S.place&&S.place.startsWith('h_')){const la=liteAction();if(la)return la}{const ka=kpAction();if(ka)return ka}const e=RM;if(S.iz>e.d/2-1.9&&Math.abs(S.ix)<1.6)return['Go outside',leave];if(Math.abs(S.iz-e.cz)<2.2&&Math.abs(S.ix-e.cx)<4.2)return['Order',()=>orderUI(S.place)];if(S.bag.length)for(const s of e.seats)if(Math.hypot(S.ix-s[0],S.iz-s[1])<1.5)return['Sit and eat',eat];return null}
  if(S.mode=='drive'){if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<14&&Math.abs(S.car.v)<3)return['Get out to deliver',exitCar];if(Math.abs(S.car.v)<2.5){for(const p of pumps)if(Math.hypot(S.x-p.x,S.z-p.z)<15&&S.x>-1000)return['Pump gas',fill];for(const e of ents)if(['wendys','freez','lj'].includes(e.id)&&Math.hypot(S.x-e.tx,S.z-e.tz)<(e.id=='freez'?6.5:11))return['Drive-thru',()=>orderUI(e.id)];}return null}
  if(S.job&&Math.hypot(S.x-S.job.x,S.z-S.job.z)<4.5)return['Deliver pizza',()=>{const tip=S.job.left>0?3+S.job.left*.06:0,pay=6+S.job.d*.006+tip;S.money+=pay;S.done++;S.job=null;beacon.visible=false;save();snd(990,.2);toast(S.done%3?`Delivered! You made ${money(pay)}${tip?'':', but it was cold. No tip.'}`:`Delivery number ${S.done}. You made ${money(pay)}.`);hud()}];
- {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const po=pdOffer();if(po)return po}{const fz=fitzOffer();if(fz)return fz}{const lo=lkOffer();if(lo)return lo}{const lv=lkVisitOffer();if(lv)return lv}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
+ {const da=danOffer();if(da)return da}{const ty=ratOffer();if(ty)return ty}{const po=pdOffer();if(po)return po}{const fz=fitzOffer();if(fz)return fz}{const kd=kpDealOffer();if(kd)return kd}{const lo=lkOffer();if(lo)return lo}{const lv=lkVisitOffer();if(lv)return lv}{const rl=realOffer();if(rl)return rl}{const ho=heistOffer();if(ho)return ho}{const co=crimeOffer();if(co)return co}{const ro=rideOffer();if(ro)return ro}if(scooterNear(4.3))return['Talk to Jenny',scooterSay];for(const e of ents)if(Math.hypot(S.x-e.x,S.z-e.z)<2.9){if(e.id=='pantry')return['Try the door',()=>toast('Village Pantry is closed.')];{const el=entLabel(e.id);if(el)return el}if(P[e.id].k=='window')return['Order at window',()=>orderUI(e.id)];return['Go inside',()=>{if(S.wanted){toast('The sheriff is on you. Lose them first.',2500);return}enter(e.id)}]}
  for(const c of traffic)if(c.m.visible&&Math.hypot(c.x-S.x,c.z-S.z)<4.4)return[`Take this ${KINDS[c.k].n}`,()=>steal(c)];
  for(const c of cars)if(c.forSale&&Math.hypot(c.x-S.x,c.z-S.z)<3.6)return[`Buy ${KINDS[c.k].n} ($${c.price.toLocaleString()})`,()=>buyUI(c)];
  let b=null,bd=3.6;for(const c of cars){if(c.forSale)continue;const d=Math.hypot(c.x-S.x,c.z-S.z)-(c.k=='bus'?2.5:0);if(d<bd){bd=d;b=c}}if(b&&b.wreck)return[`Wrecked ${KINDS[b.k].n}`,()=>toast(b.mine?'It\u2019s wrecked. Open My cars to get a fresh one.':'It\u2019s wrecked. Find another ride.',2800)];if(b)return[`Drive ${KINDS[b.k].n}`,()=>{S.mode='drive';S.car=b;S.yaw=0;S.pitch=0;b.v=0;hud()}];
@@ -460,7 +460,7 @@ function hopOffEnd(){S.mode='train';const n=trainPath.length/2,[x,z]=along(train
 let SB=null;function getSB(){const C=window.GTA_CONFIG;if(!SB&&C&&C.url&&C.key&&window.supabase)SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'},realtime:{params:{eventsPerSecond:10}}});return SB}
 const CLOUD={code:'',last:'',ok:false,t:null,user:null};
 // Player progress kept in this browser belongs to one player: it's packed away per account on sign-out and never carries over to a guest or another account. Settings (sound, radio, graphics) are shared.
-const PKEYS=['cg1','gtaCar','gtaCode','gtaDK','gtaDrugs','gtaFit','gtaGarage','gtaGear','gtaHeist','gtaHome','gtaInv','gtaLock','gtaRat','gtaReal2','gtaRealist','gtaSpawnT','gtaVault','gtaWanted','gtaName','cg_jeremy','cg_mon','cg_monbox','gtaBag','gtaKP'];
+const PKEYS=['cg1','gtaCar','gtaCode','gtaDK','gtaDrugs','gtaFit','gtaGarage','gtaGear','gtaHeist','gtaHome','gtaInv','gtaLock','gtaRat','gtaReal2','gtaRealist','gtaSpawnT','gtaVault','gtaWanted','gtaName','cg_jeremy','cg_mon','cg_monbox','gtaBag','gtaKP','gtaKPd'];
 function progKeys(){const ks=[...PKEYS];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('gtaRob_'))ks.push(k)}}catch(e){}return ks}
 function progStash(uid){if(!uid)return;try{const o={};for(const k of progKeys()){const v=localStorage.getItem(k);if(v!=null)o[k]=v}localStorage.setItem('gtaAcct_'+uid,JSON.stringify(o))}catch(e){}}
 function progWipe(){try{for(const k of progKeys())localStorage.removeItem(k);localStorage.removeItem('gtaOwner')}catch(e){}}
@@ -2424,26 +2424,65 @@ function realBuild(){let b=null,bd=1e9;for(const h of D.houses){const d=Math.hyp
  const g=new T.Group();g.add(fitBody({top:'tank',neck:'chain',pants:'jean_b',shoes:'snk_w',hc:'#e9d78c',spk:1}));
  const tag=label(`${REAL.n} · ${REAL.t}`,'#3a2a12');tag.scale.multiplyScalar(.5);tag.position.y=2.15;g.add(tag);
  g.position.set(x,ground(x,z),z);g.rotation.y=Math.atan2(rx,rz);world.add(g);REAL.g=g;addOBB(x,z,0,.3,.3,ground(x,z)-1,ground(x,z)+2)}
-// ---- Don "Kingpin" Klaiber: posted up in a booth at the Freez-Ett. New players see him first; he sends them for a weapon, then points them to The Realist
-// KP.st 0 = haven't met him, 1 = met, needs a weapon, 2 = he sent you to The Realist
-const KP={st:0,told:0,armed:0};
+// ---- Don "Kingpin" Klaiber: posted up in a booth at the Freez-Ett. New players see him first.
+// He sends you for a weapon, then hands you product for a first deal ($200 when you report back), then points you to The Realist.
+// After that he has a deal every 10 minutes (of real time) at a random spot in town, for $500.
+// KP.st 0 = haven't met him, 1 = met (weapon, then first deal), 2 = first deal paid and he sent you to The Realist
+// KP.d  0 = no deal out, 1 = carrying his product to a buyer, 2 = deal done, go get paid.  KP.n = deals finished
+const KP={st:0,told:0,armed:0,d:0,n:0,next:0,dr:'',spot:null};
 try{KP.st=Math.min(2,Math.max(0,+localStorage.gtaKP|0))}catch(e){}
-function kpSave(){try{localStorage.gtaKP=String(KP.st)}catch(e){}try{cloudSoon()}catch(e){}}
+try{const v=JSON.parse(localStorage.gtaKPd||'{}');KP.d=v.d|0;KP.n=v.n|0;KP.next=+v.next||0;KP.dr=v.dr||'';KP.spot=Array.isArray(v.spot)&&v.spot.length==3?v.spot:null;KP.bad=v.bad|0;if(KP.d==1&&!KP.spot)KP.d=0}catch(e){}
+function kpSave(){try{localStorage.gtaKP=String(KP.st);localStorage.gtaKPd=JSON.stringify({d:KP.d,n:KP.n,next:KP.next,dr:KP.dr,spot:KP.spot,bad:KP.bad|0})}catch(e){}try{cloudSoon()}catch(e){}}
 const kpArmed=()=>(S.owned||[]).some(w=>WEAPONS[w]&&w!='fists'&&w!='none');
 const kpFreez=()=>ents.find(e=>e.id=='freez');
-function kpMarks(){if(KP.st>=2||realMet()||REAL.m>0)return null;if(KP.st==1&&!kpArmed())return null;const e=kpFreez();return e?[e.ox,e.oz,KP.st?'Don Klaiber':'Don “Kingpin” Klaiber','#ffb000']:null}
-function kpTick(){if(S.mode=='title')return;if(KP.st<2&&(realMet()||REAL.m>0)){KP.st=2;kpSave()}
+const KP_DRUGS={w:['an ounce of weed','weed'],c:['a bag of coke','cocaine'],m:['a bag of meth','meth']};
+const KP_CD=600000;
+function kpFirst(){return KP.st<2}
+function kpMarks(){const gold='#ffb000';if(KP.d==1&&KP.spot)return[KP.spot[0],KP.spot[1],'Kingpin’s buyer',gold];const e=kpFreez();
+ if(KP.d==2&&e)return[e.ox,e.oz,'Don Klaiber',gold];if(KP.st>=2||realMet()||REAL.m>0)return null;if(KP.st==1&&!kpArmed())return null;return e?[e.ox,e.oz,KP.st?'Don Klaiber':'Don “Kingpin” Klaiber',gold]:null}
+function kpTick(){if(S.mode=='title')return;if(KP.st<2&&(realMet()||REAL.m>0)&&KP.d==0){KP.st=2;kpSave()}
  if(KP.st==0&&!KP.told&&performance.now()>6000){KP.told=1;setTimeout(()=>toast('Someone wants to meet you: Don “Kingpin” Klaiber, at the Freez-Ett. He’s marked on your map.',5200),1500)}
- if(KP.st==1){const a=kpArmed();if(a&&!KP.armed){KP.armed=1;snd(660,.12);toast('You’re armed now. Head back to the Freez-Ett and see Kingpin.',4200)}if(!a)KP.armed=0}}
+ if(KP.st==1&&KP.d==0){const a=kpArmed();if(a&&!KP.armed){KP.armed=1;snd(660,.12);toast('You’re armed now. Head back to the Freez-Ett and see Kingpin.',4200)}if(!a)KP.armed=0}}
 function kpPlace(){const p=person('#1b1b1d','#8a8a88');const t=label('Don “Kingpin” Klaiber','#14201a');t.scale.multiplyScalar(.4);t.position.y=2.2;p.add(t);p.position.set(-3.05,0,2.65);p.rotation.y=PI*.15;room.add(p);KP.m=p;RM.obs.push([-3.05,2.65,.3,.3])}
 function kpAction(){if(S.place!='freez'||!KP.m||Math.hypot(S.ix+3.05,S.iz-2.65)>1.9)return null;return['Talk to Don “Kingpin” Klaiber',kpUI]}
+// a deal spot: the side of a road somewhere in town, away from the Freez-Ett
+function kpPickSpot(){const e=kpFreez(),ex=e?e.ox:0,ez=e?e.oz:0;for(let t=0;t<400;t++){const x=(Math.random()*2-1)*1100,z=(Math.random()*2-1)*1000,n=nearRoad(x,z);if(!n||n[1]>3)continue;const[ax,az,bx,bz]=n[0],L=Math.hypot(bx-ax,bz-az)||1,[,u]=segD(x,z,ax,az,bx,bz),px=lerp(ax,bx,u)+(bz-az)/L*6,pz=lerp(az,bz,u)-(bx-ax)/L*6;
+  const d=Math.hypot(px-ex,pz-ez);if(d<250||d>1100)continue;if(t<300&&!n[0][5])continue;const g=ground(px,pz);if(g<1||hit(px,pz,2.5,g)[2])continue;let ok=1;for(let a=0;a<6&&ok;a++)if(hit(px+Math.cos(a)*4,pz+Math.sin(a)*4,.5,g)[2])ok=0;if(!ok)continue;return[+px.toFixed(1),+pz.toFixed(1),String(n[0][5]||'the side of the road')]}return null}
+function kpStart(){const keys=Object.keys(KP_DRUGS),dr=keys[Math.random()*keys.length|0],sp=kpPickSpot();if(!sp){toast('“Hold up, my buyer went quiet. Try me again in a minute.”',2600);return false}KP.d=1;KP.dr=dr;KP.spot=sp;KP.bad=0;kpSave();kpClear();return true}
 function kpUI(){const H='<h2>Don “Kingpin” Klaiber</h2>',B=(t,id,p)=>`<button id="${id}"${p?' class="p"':''}>${t}</button>`,show=(h,b)=>{$('menub').innerHTML=H+h+`<div class="act">${b}</div>`;dlg('menu',true)},close=id=>{$(id).onclick=()=>dlg('menu',false)};
- const sendToReal=()=>{show(`<p>He looks at what you’re carrying and nods slow. “Now you look like you mean it.”</p><p>“Listen. There’s a man named McGuire. Everybody calls him The Realist. He runs the streets around here. Nothing moves in Coal Grove without him hearing about it.”</p><p>“You want to make real money, working for him is where you start. His place is on Memorial Street. I marked it for you. Tell him Kingpin sent you.”</p>`,B('I’m on it','kx',1));
-  KP.st=2;kpSave();snd(660,.12);setTimeout(()=>snd(880,.2),160);$('kx').onclick=()=>{dlg('menu',false);toast('The Realist’s place on Memorial Street is marked on your map.',4200)}};
+ const dn=()=>KP_DRUGS[KP.dr]||KP_DRUGS.w,where=()=>KP.spot?KP.spot[2]:'the spot';
+ const giveFirst=()=>{if(!kpStart())return;show(`<p>He looks at what you’re carrying and nods slow. “Now you look like you mean it.”</p><p>“Before I put you on with anybody, I gotta see you can move product.” He slides you ${dn()[0]} under the table. “Got a buyer waiting over on ${where()}. Hand it off, and come back here. I’ll pay you two hundred.”</p><p>“And keep your eyes open. Not everybody out there is happy with what they get.”</p>`,B('I got it','kx',1));
+  snd(660,.12);$('kx').onclick=()=>{dlg('menu',false);toast(`Take the ${dn()[1]} to the buyer on ${where()}. It’s marked on your map, and it’s in your inventory.`,4600)}};
+ // paying out a finished deal
+ if(KP.d==2){const first=KP.st<2,pay=first?200:500;S.money+=pay;save();hud();KP.d=0;KP.n=(KP.n|0)+1;KP.next=Date.now()+KP_CD;KP.dr='';KP.spot=null;snd(990,.2);setTimeout(()=>snd(1320,.25),140);
+  if(first){KP.st=2;kpSave();show(`<p>He counts out ${money(pay)} and pushes it across the table. “${KP.bad?'Heard it got ugly out there. You handled it. That’s what I need to see.':'Clean. That’s what I like.'}”</p><p>“Listen. There’s a man named McGuire. Everybody calls him The Realist. He runs the streets around here. Nothing moves in Coal Grove without him hearing about it.”</p><p>“You want to make real money, working for him is where you start. His place is on Memorial Street. I marked it for you. Tell him Kingpin sent you.”</p><p>“And when you need some extra, swing back by. I’ll have more work.”</p>`,B('I’m on it','kx',1));
+   $('kx').onclick=()=>{dlg('menu',false);toast('The Realist’s place on Memorial Street is marked on your map.',4200)};return}
+  kpSave();show(`<p>He slides ${money(pay)} across the table. “${KP.bad?'They tried you, huh? Their loss.':'Smooth. Good work.'}” He goes back to his footlong. “Give it a little while. I’ll have something else.”</p>`,B('Bet','kx',1));close('kx');return}
+ if(KP.d==1){show(`<p>“My buyer’s still waiting on ${where()}. Go.”</p>`,B('On my way','kx',1));close('kx');return}
  if(KP.st==0){show(`<p>He looks up from his footlong and sizes you up. “Hold up. You ain’t from around here. I can tell.”</p><p>“That’s alright. New faces got an opportunity in this town, if they’re smart about it. I might have something for you. Something that makes real cash.”</p><p>“But I don’t send nobody out there empty-handed. Go make yourself some money first. Deliver pizzas for Giovanni’s, or hit a few gas stations. Then pick up a weapon. A pipe, a knife, I don’t care. The Family Dollar keeps them in the hardware aisle.”</p><p>“Come back when you’re carrying. Then we talk.”</p>`,kpArmed()?B('I’m already carrying','kn',1):B('Got it','kx',1));
-  KP.st=1;kpSave();if($('kn'))$('kn').onclick=sendToReal;else $('kx').onclick=()=>{dlg('menu',false);toast('Make some cash (Giovanni’s deliveries or gas station robberies), then buy a weapon at the Family Dollar.',5200)};return}
- if(KP.st==1){if(kpArmed())return sendToReal();show(`<p>“You’re still walking around with nothing in your hands? Get some cash, get a weapon. Pizzas, gas stations, whatever it takes. The Family Dollar’s got the hardware.”</p>`,B('On my way','kx',1));close('kx');return}
- show(realMet()?`<p>“Heard you’ve been putting in work for The Realist. Keep your head down and your eyes open.”</p>`:`<p>“What are you still doing here? The Realist’s on Memorial Street. Tell him Kingpin sent you.”</p>`,B('Later','kx',1));close('kx')}
+  KP.st=1;kpSave();if($('kn'))$('kn').onclick=giveFirst;else $('kx').onclick=()=>{dlg('menu',false);toast('Make some cash (Giovanni’s deliveries or gas station robberies), then buy a weapon at the Family Dollar.',5200)};return}
+ if(KP.st==1){if(kpArmed())return giveFirst();show(`<p>“You’re still walking around with nothing in your hands? Get some cash, get a weapon. Pizzas, gas stations, whatever it takes. The Family Dollar’s got the hardware.”</p>`,B('On my way','kx',1));close('kx');return}
+ // repeat deals, every 10 minutes
+ const tip=realMet()?'':'<p>“And you still ain’t been to see The Realist? Memorial Street. Tell him Kingpin sent you.”</p>';
+ if(Date.now()>=KP.next){show(`<p>“You looking for work? I got a buyer waiting. Five hundred when it’s done.”</p><p>“These boys are heavier than the last ones, so if it goes bad, it goes bad. Bring something.”</p>${tip}`,B('I’m in','ky',1)+B('Not right now','kx'));close('kx');
+  $('ky').onclick=()=>{if(!kpStart())return;dlg('menu',false);snd(660,.12);toast(`Take the ${dn()[1]} to the buyer on ${where()}. It’s marked on your map.`,4200)};return}
+ show(`<p>“Nothing right now. Come back in a little while.”</p>${tip}`,B('Later','kx',1));close('kx')}
+// ---- the deal itself: buyers wait at the spot; 70% it goes smooth, 30% they say your stuff is garbage and jump you
+const KPB={on:0,buyers:[],foes:[],fight:0};
+function kpClear(){for(const b of KPB.buyers)world.remove(b);for(const f of KPB.foes)if(FOES.includes(f))foeRemove(f);KPB.buyers=[];KPB.foes=[];KPB.on=0;KPB.fight=0}
+function giveBat(f){f.wpn='bat';f.dmg=20;const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.74,.38,.07,.07,.5,'#8a5a32');q.box(ff,0,-.74,.78,.1,.1,.34,'#a06a3c');q.box(ff,0,-.74,.08,.08,.08,.1,'#1e1e1e');f.m.arm.add(q.mesh(mat));return f}
+function kpDealTick(dt){if(KP.d!=1||!KP.spot||S.mode=='title'){if(KPB.on&&!KPB.fight)kpClear();return}const[x,z]=KP.spot,d=Math.hypot(S.x-x,S.z-z);
+ if(!KPB.on&&d<90){KPB.on=1;const n=KP.n>0?3:2;for(let i=0;i<n;i++){const a=i/n*PI*2,px=x+Math.cos(a)*1.4,pz=z+Math.sin(a)*1.4,p=person(['#3b3b3b','#5a2e2e','#2e3f5a'][i%3],'#1d1a18');p.position.set(px,ground(px,pz),pz);p.rotation.y=Math.atan2(S.x-px,S.z-pz);if(i==0){const t=label('Buyer','#14201a');t.scale.multiplyScalar(.42);t.position.y=2.2;p.add(t)}world.add(p);KPB.buyers.push(p)}}
+ if(KPB.on&&!KPB.fight&&d>260)kpClear();
+ if(KPB.on&&!KPB.fight)for(const p of KPB.buyers)p.rotation.y=Math.atan2(S.x-p.position.x,S.z-p.position.z);
+ if(KPB.fight){const live=KPB.foes.filter(f=>f.st!='ko');if(!live.length){KPB.fight=0;KPB.foes=[];KP.d=2;kpSave();snd(990,.2);toast('They’re done. Head back to the Freez-Ett and tell Kingpin.',4200)}else if(d>300){kpClear();toast('You left the deal. The buyers are still out there waiting.',3000)}}}
+function kpDealOffer(){if(KP.d!=1||!KPB.on||KPB.fight||S.mode!='walk'||!KP.spot||Math.hypot(S.x-KP.spot[0],S.z-KP.spot[1])>3.4)return null;
+ return['Make the deal',()=>{const dn=(KP_DRUGS[KP.dr]||KP_DRUGS.w)[1];
+  if(Math.random()<.7){kpClear();KP.d=2;kpSave();snd(880,.12);setTimeout(()=>snd(1180,.15),140);toast(`The buyer checks the ${dn}, nods, and walks off. Smooth. Go back and tell Kingpin.`,4200);return}
+  const line=['“This is laced! You tryna kill somebody?”','“This is cheap garbage. Kingpin really sent you with this?”','“Bro, this stepped on. You must think we stupid.”'][Math.random()*3|0];
+  const pos=KPB.buyers.map(p=>[p.position.x,p.position.z]);for(const b of KPB.buyers)world.remove(b);KPB.buyers=[];KPB.fight=1;KP.bad=1;
+  const grp={gang:{n:'Buyers',shirt:'#4a4f57',hat:'#1d1a18'},yelled:1,mission:1};for(const[px,pz]of pos){const f=addFoe(px,pz,{x:px,z:pz},grp,false);f.loot=0;f.st='chase';if(KP.n>0)giveBat(f);foePlace(f);KPB.foes.push(f)}
+  snd(200,.25,'sawtooth',.06);toast(`${line} They’re coming at you!`,4200)}]}
 //KP_END
 const realMet=()=>{try{return !!(S.realist||localStorage.gtaRealist)}catch(e){return !!S.realist}};
 function realOffer(){if(REAL.x==null||S.mode!='walk'||Math.hypot(S.x-REAL.x,S.z-REAL.z)>2.8)return null;return['Talk to The Realist',realUI]}
@@ -2463,7 +2502,7 @@ function realSave(){try{localStorage.gtaReal2=JSON.stringify({m:REAL.m,rd:S.rdru
 const realH=()=>GH&&GH.find(h=>Math.hypot(h.x-301.1,h.z-481.2)<1);
 const realReady=()=>[2,4,6,8].includes(REAL.m)&&Date.now()>=(REAL.rt||0);
 // where the mission markers go: [x, z, label, color]
-function realMarks(){const o=[],gold='#ffb000';{const k=kpMarks();if(k){o.push(k);return o}if(KP.st==1&&!realMet()&&!(REAL.m>0))return o;if(KP.st>=2&&!realMet()&&!(REAL.m>0)&&REAL.x!=null){o.push([REAL.x,REAL.z,'The Realist',gold]);return o}}
+function realMarks(){const o=[],gold='#ffb000';{const k=kpMarks();if(k&&KP.st<2){o.push(k);return o}if(k)o.push(k);if(KP.st==1&&!realMet()&&!(REAL.m>0))return o;if(KP.st>=2&&!realMet()&&!(REAL.m>0)&&REAL.x!=null){o.push([REAL.x,REAL.z,'The Realist',gold]);return o}}
  if(REAL.m==1){const h=realH();if(S.rdrugs)o.push([REAL.x,REAL.z,'The Realist',gold]);else if(h)o.push([h.px,h.pz,'Hollow Boys',gold])}
  else if(realReady())o.push([REAL.x,REAL.z,'The Realist',gold]);else if(REAL.m==7)o.push(S.evid?[REAL.x,REAL.z,'The Realist',gold]:[PD_BD.x,PD_BD.z,'Police station',gold]);else if(REAL.m==9)o.push(S.cornWon||CORN.st=='won'?[REAL.x,REAL.z,'The Realist',gold]:[CSPOT.x,CSPOT.z,'McGuire’s corner',gold]);
  else if(REAL.m==5)for(const q of ratMarks())o.push(q);
@@ -2532,7 +2571,7 @@ function rvTick(dt){if(REAL.m!=3||S.rchain){if(RV.on&&(RV.st=='done'||REAL.m!=3)
   // never sit still: if no getaway route was found, keep looking (wider each time) until he has one
   if(!c.path||c.pi>=c.path.length){if(!rvPath(c,700,1100)&&!rvPath(c,300,1500))rvPath(c,120,2000)}RV.far=pd>400?RV.far+dt:0;if(RV.far>10){toast('The boss got away. Head back down to the river. He’ll be back to finish his deal.',4200);rvClear()}return}
  if(RV.st=='boss'){if(Math.hypot(S.x-RV.c.x,S.z-RV.c.z)>500){toast('The boss slipped away. Head back down to the river.',3600);rvClear()}}}
-function realTick(dt){try{kpTick()}catch(e){}rvTick(dt);m45Tick(dt);try{ratTick(dt)}catch(e){console.warn('rat',e)}
+function realTick(dt){try{kpTick();kpDealTick(dt)}catch(e){console.warn('kingpin',e)}rvTick(dt);m45Tick(dt);try{ratTick(dt)}catch(e){console.warn('rat',e)}
  if(!REAL.told&&realReady()&&S.mode!='title'&&performance.now()>15000){REAL.told=1;realSave();toast('The Realist has work for you. Swing by his place on Memorial Street.',5200);snd(660,.15);setTimeout(()=>snd(880,.2),180)}
  {const ab=$('admb');if(ab)ab.style.display=isAdmin()?'':'none'}
  }
@@ -2640,7 +2679,7 @@ const INV_FOOD=12;
 (()=>{const box=document.querySelector('#say .box');if(!box)return;const b=document.createElement('button');b.id='invb';b.type='button';b.textContent='🎒 Inventory';b.style.cssText='display:block;margin:0 0 12px;width:100%;min-height:48px;border-radius:9px;font-weight:800;font-size:16px;background:#2f4a6b;color:#fff';
  b.onclick=()=>{dlg('say',0);invUI()};const h=box.querySelector('h2');(h||box.firstChild).insertAdjacentElement(h?'afterend':'beforebegin',b);
  try{if(!$('sayx').onclick)$('sayx').onclick=()=>dlg('say',0);if(!$('sayf').onsubmit)$('sayf').onsubmit=e=>e.preventDefault()}catch(e){}})();
-function invItems(){const m=[];if(S.rdrugs)m.push(['📦',`McGuire’s supply ×${S.rdrugs}`,'Bring it back to The Realist on Memorial Street.']);if(S.rchain)m.push(['⛓️','Hollow Boys boss’s gold chain','Bring it to The Realist.']);
+function invItems(){const m=[];if(KP.d==1&&KP.spot)m.push(['📦',`Kingpin’s ${(KP_DRUGS[KP.dr]||KP_DRUGS.w)[1]}`,`Take it to the buyer on ${KP.spot[2]}.`]);if(S.rdrugs)m.push(['📦',`McGuire’s supply ×${S.rdrugs}`,'Bring it back to The Realist on Memorial Street.']);if(S.rchain)m.push(['⛓️','Hollow Boys boss’s gold chain','Bring it to The Realist.']);
  if(S.evid)m.push(['💼','McGuire’s bag from the evidence locker','A stack of cash and a beat-up ledger. Get it to The Realist.']);try{if(S.place=='pd'&&PDV.key&&!S.evid)m.push(['💳','Police keycard','Opens the evidence cage.'])}catch(e){}
  if(S.hLoot)m.push(['💰',`Village Hall cash bag (${money(S.hLoot)})`,'Get it to the drop.']);if(S.heistCash)m.push(['💰',`Boxcar loot (${money(S.heistCash)})`,'Jump off the train to keep it.']);if(S.hot)m.push(['🔥',`Hot cash (${money(S.hot)})`,'Lose the sheriff to keep it.']);if(S.drugs)m.push(['📦',`Product to sell ×${S.drugs}`,'']);return m}
 function invUI(){if(S.mode=='title')return;const draw=()=>{const groups=[];for(let i=0;i<S.bag.length;i++){const b=S.bag[i],g=groups.find(g=>g.n==b[0]);if(g)g.c++;else groups.push({n:b[0],e:b[2],i,c:1})}
@@ -2702,7 +2741,7 @@ function admPlaces(){const o=[];const add=(n,x,z)=>{if(x!=null&&isFinite(x))o.pu
  {const v=ents.find(e=>e.id=='vhall');if(v)add('Village Hall',v.ox,v.oz)}{const d=homeDoor&&homeDoor();if(d)add('Your house',d.ox,d.oz)}
  add('Dan Harmon (Family Dollar)',DAN.sx+2,DAN.sz+2);add("Wade's",WADE.x+Math.sin(WADE.r)*-26,WADE.z+Math.cos(WADE.r)*-26);
  for(const s of spots.slice().sort((a,b)=>a.n.localeCompare(b.n)))add(s.n,s.x,s.z);return o}
-async function admStory(real,rm,label,kp=2){KP.st=kp;KP.told=0;KP.armed=0;try{localStorage.gtaKP=String(kp)}catch(e){}REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=[2,4,6,8].includes(rm)?1:0;S.evid=0;S.evc=0;S.cornWon=0;try{cornClear();CORN.st=rm==9?'go':''}catch(e){}try{rvClear()}catch(e){}try{RAT.out='';ratClear()}catch(e){}
+async function admStory(real,rm,label,kp=2){KP.st=kp;KP.told=0;KP.armed=0;KP.d=0;KP.next=0;KP.n=kp>=2?1:0;try{kpClear()}catch(e){}try{localStorage.removeItem('gtaKPd')}catch(e){}try{localStorage.gtaKP=String(kp)}catch(e){}REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=[2,4,6,8].includes(rm)?1:0;S.evid=0;S.evc=0;S.cornWon=0;try{cornClear();CORN.st=rm==9?'go':''}catch(e){}try{rvClear()}catch(e){}try{RAT.out='';ratClear()}catch(e){}
  if(real){S.realist=1;try{localStorage.gtaRealist='1'}catch(e){}if(!FIT.own.includes('shiesty')){FIT.own.push('shiesty');fitSave()}}
  else{S.realist=0;try{localStorage.removeItem('gtaRealist')}catch(e){}FIT.own=FIT.own.filter(i=>i!='shiesty');if(FIT.wear.face=='shiesty')delete FIT.wear.face;fitSave()}
  {const h=realH();if(h&&rm<=1){for(const f of h.members)if(FOES.includes(f))foeRemove(f);h.members=[];h.up=false;h.clearedAt=0}}

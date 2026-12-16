@@ -54,6 +54,7 @@ function hit(x,z,r,y){ // push circle out of static colliders
   if(o.r!=null){const c=Math.cos(o.r),s=Math.sin(o.r),dx=px-o.x,dz=pz-o.z,lx=dx*c-dz*s,lz=dx*s+dz*c,ex=o.w+r-Math.abs(lx),ez=o.d+r-Math.abs(lz);if(ex>0&&ez>0){h=true;let nx=lx,nz=lz;if(ex<ez)nx+=Math.sign(lx||1)*ex;else nz+=Math.sign(lz||1)*ez;px=o.x+nx*c+nz*s;pz=o.z-nx*s+nz*c}}
   else{const p=o.p,n=p.length/2;let ins=false,bd=1e9,bx=0,bz=0;for(let i=0,j=n-1;i<n;j=i++){const xi=p[2*i],zi=p[2*i+1],xj=p[2*j],zj=p[2*j+1];if((zi>pz)!=(zj>pz)&&px<(xj-xi)*(pz-zi)/(zj-zi)+xi)ins=!ins;const[d,t]=segD(px,pz,xj,zj,xi,zi);if(d<bd){bd=d;bx=xj+(xi-xj)*t;bz=zj+(zi-zj)*t}}
    if(ins||bd<r){h=true;const e=bd||.01,k=ins?-(r+bd)/e:(r-bd)/e;px+=(px-bx)*k;pz+=(pz-bz)*k}}}
+ if(typeof BG!='undefined'&&BG&&BG.on){const q=bargeHit(px,pz,r,y);if(q){px=q[0];pz=q[1];h=true}}
  return[px,pz,h]}
 const addOBB=(x,z,r,w,d,y0,y1)=>{const q=Math.hypot(w,d)+1;cell(colG,24,x-q,z-q,x+q,z+q,{x,z,r,w,d,y0,y1})};
 const inP=(p,x,z)=>{let c=false;for(let i=0,n=p.length/2,j=n-1;i<n;j=i++)if((p[2*i+1]>z)!=(p[2*j+1]>z)&&x<(p[2*j]-p[2*i])*(z-p[2*i+1])/(p[2*j+1]-p[2*i+1])+p[2*i])c=!c;return c};
@@ -537,7 +538,7 @@ function drawMap(){base=document.createElement('canvas');base.width=(g.nx-1)*g.d
  x.lineCap=x.lineJoin='round';for(const pass of[0,1])for(const r of D.roads){const m=r.t.startsWith('motorway'),s=r.t=='secondary'||r.t=='primary';x.strokeStyle=m?'#e58a7b':s?'#ffe27a':'#fff';if(!!(m||s)!=!!pass)continue;x.lineWidth=m?13:s?13:r.t=='service'||r.t=='pedestrian'?4:9;path(r.p);x.stroke()}
  x.fillStyle='#c2b5a3';for(const h of D.houses)x.fillRect(h[0]-4,h[1]-4,8,8);x.fillStyle='#8d6e5a';for(const b of D.b){path(b.p);x.fill()}}
 const mx=$('mini').getContext('2d');
-function mini(){const s=1.15;mx.setTransform(1,0,0,1,0,0);mx.fillStyle='#b9cf9a';mx.fillRect(0,0,236,236);mx.save();mx.translate(118,118);const yaw=S.mode=='drive'?S.car.h+PI:S.mode=='ride'?(S.rh||0)+PI:S.mode=='in'?0:S.yaw;mx.rotate(yaw);mx.scale(s/MS*.55,s/MS*.55);mx.translate(-(S.x-g.x0)*MS,-(S.z-g.z0)*MS);mx.drawImage(base,0,0);const dot=(X,Z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc((X-g.x0)*MS,(Z-g.z0)*MS,r,0,7);mx.fill()};for(const c of cars)dot(c.x,c.z,c.mine?'#c8202c':'#444',c.mine?6:3.5);for(const c of cops)dot(c.x,c.z,(performance.now()/200|0)%2?'#2a5bff':'#ff2a2a',6);if(GH)for(const h of GH)if(!h.clearedAt)dot(h.px,h.pz,'#7a1fa2',7);if(REAL.m>=2)for(const st of STASHES)dot(st.x,st.z,'#1f8a3a',6);{const on=(performance.now()/350|0)%2;for(const[qx,qz,,mc]of realMarks()){const dx=qx-S.x,dz=qz-S.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#14201a',12);dot(S.x+dx*k,S.z+dz*k,on?mc:'#fff',9)}}if(TRK)dot(TRK.x,TRK.z,'#ffc61a',9);if(train[2]&&train[2].visible)dot(train[2].position.x,train[2].position.z,'#f08a00',7);for(const p of MP.peers.values())if(p.obj&&p.presence.g.m!='i'){if(p.presence.dr)dot(p.obj.x,p.obj.z,(performance.now()/300|0)%2?'#ff3b1f':'#ffb000',15);dot(p.obj.x,p.obj.z,'#1d5fd0',8)}for(const e of ents)dot(e.x,e.z,'#00693e',6);if(WP){let dx=WP.x-S.x,dz=WP.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#14201a',12);dot(S.x+dx*k,S.z+dz*k,'#ffd84a',9)}if(S.job){let dx=S.job.x-S.x,dz=S.job.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#ffb000',9)}if(S.pin){let dx=S.pin.x-S.x,dz=S.pin.z-S.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#fff',13);dot(S.x+dx*k,S.z+dz*k,'#14201a',11);dot(S.x+dx*k,S.z+dz*k,'#ffd84a',8)}mx.restore();mx.fillStyle='#14201a';mx.beginPath();mx.moveTo(118,104);mx.lineTo(128,130);mx.lineTo(118,124);mx.lineTo(108,130);mx.fill()}
+function mini(){const s=1.15;mx.setTransform(1,0,0,1,0,0);mx.fillStyle='#b9cf9a';mx.fillRect(0,0,236,236);mx.save();mx.translate(118,118);const yaw=S.mode=='drive'?S.car.h+PI:S.mode=='ride'?(S.rh||0)+PI:S.mode=='in'?0:S.yaw;mx.rotate(yaw);mx.scale(s/MS*.55,s/MS*.55);mx.translate(-(S.x-g.x0)*MS,-(S.z-g.z0)*MS);mx.drawImage(base,0,0);const dot=(X,Z,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc((X-g.x0)*MS,(Z-g.z0)*MS,r,0,7);mx.fill()};for(const c of cars)dot(c.x,c.z,c.mine?'#c8202c':'#444',c.mine?6:3.5);if(BG.on)dot(BG.x,BG.z,'#8a5a2b',9);for(const c of cops)dot(c.x,c.z,(performance.now()/200|0)%2?'#2a5bff':'#ff2a2a',6);if(GH)for(const h of GH)if(!h.clearedAt)dot(h.px,h.pz,'#7a1fa2',7);if(REAL.m>=2)for(const st of STASHES)dot(st.x,st.z,'#1f8a3a',6);{const on=(performance.now()/350|0)%2;for(const[qx,qz,,mc]of realMarks()){const dx=qx-S.x,dz=qz-S.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#14201a',12);dot(S.x+dx*k,S.z+dz*k,on?mc:'#fff',9)}}if(TRK)dot(TRK.x,TRK.z,'#ffc61a',9);if(train[2]&&train[2].visible)dot(train[2].position.x,train[2].position.z,'#f08a00',7);for(const p of MP.peers.values())if(p.obj&&p.presence.g.m!='i'){if(p.presence.dr)dot(p.obj.x,p.obj.z,(performance.now()/300|0)%2?'#ff3b1f':'#ffb000',15);dot(p.obj.x,p.obj.z,'#1d5fd0',8)}for(const e of ents)dot(e.x,e.z,'#00693e',6);if(WP){let dx=WP.x-S.x,dz=WP.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#14201a',12);dot(S.x+dx*k,S.z+dz*k,'#ffd84a',9)}if(S.job){let dx=S.job.x-S.x,dz=S.job.z-S.z,l=Math.hypot(dx,dz),k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#ffb000',9)}if(S.pin){let dx=S.pin.x-S.x,dz=S.pin.z-S.z,l=Math.hypot(dx,dz)||1,k=Math.min(1,165/l);dot(S.x+dx*k,S.z+dz*k,'#fff',13);dot(S.x+dx*k,S.z+dz*k,'#14201a',11);dot(S.x+dx*k,S.z+dz*k,'#ffd84a',8)}mx.restore();mx.fillStyle='#14201a';mx.beginPath();mx.moveTo(118,104);mx.lineTo(128,130);mx.lineTo(118,124);mx.lineTo(108,130);mx.fill()}
 const VW={x:-1330,z:-1190,w:3030,h:2272.5};let spots=[];
 function mapOpen(){if(S.mode=='title')return;const c=$('mapc'),x=c.getContext('2d');x.drawImage(base,(VW.x-g.x0)*MS,(VW.z-g.z0)*MS,VW.w*MS,VW.h*MS,0,0,1200,900);const k=1200/VW.w;x.textAlign='center';for(const s of spots){const X=(s.x-VW.x)*k,Y=(s.z-VW.z)*k;x.fillStyle='#00693e';x.beginPath();x.arc(X,Y,9,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke()}x.font='700 17px Overpass,Arial,sans-serif';x.lineJoin='round';for(const s of spots){const X=(s.x-VW.x)*k,Y=(s.z-VW.z)*k;if(X<-40||X>1240||Y<0||Y>920)continue;x.lineWidth=4;x.strokeStyle='#fffc';x.strokeText(s.n,X,Y-15);x.fillStyle='#14201a';x.fillText(s.n,X,Y-15)}x.lineWidth=4;x.strokeStyle='#fff';if(S.job){x.fillStyle='#ffb000';x.beginPath();x.arc((S.job.x-VW.x)*k,(S.job.z-VW.z)*k,15,0,7);x.fill();x.stroke()}const fr=$('friends');fr.replaceChildren();for(const p of MP.peers.values()){if(!p.obj)continue;if(p.presence.dr){x.fillStyle='#ff3b1f';x.beginPath();x.arc((p.obj.x-VW.x)*k,(p.obj.z-VW.z)*k,24,0,7);x.fill()}x.fillStyle='#1d5fd0';x.beginPath();x.arc((p.obj.x-VW.x)*k,(p.obj.z-VW.z)*k,13,0,7);x.fill();x.stroke();const b=document.createElement('span');b.style.cssText='display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border-radius:8px;background:#dfe9fb;color:#14306b;font-weight:700;font-size:14px';b.textContent='● '+nameOf(p)+(p.presence.dr?' (carrying drugs)':'');fr.append(b)}try{realMap(x,k)}catch(e){}if(S.pin){const X=(S.pin.x-VW.x)*k,Y=(S.pin.z-VW.z)*k;x.fillStyle='#14201a';x.beginPath();x.arc(X,Y,17,0,7);x.fill();x.fillStyle='#ffd84a';x.beginPath();x.arc(X,Y,13,0,7);x.fill();x.fillStyle='#14201a';x.fillRect(X-1.5,Y-26,3,14)}youBlip(x,k);pinMapUI();dlg('map',true)}
 // the player's own blip on the big map: a red arrow pointing where you face, labelled YOU; pinned to the edge if you're off the map
@@ -993,7 +994,7 @@ function crimeOffer(){for(let i=0;i<LOOT.length;i++){const L=LOOT[i];if(Math.hyp
  for(const st of STASHES)if(Math.hypot(st.x-S.x,st.z-S.z)<3.2)return[st.n,()=>stashUI(st)];
  if(TRK&&TRK.st=='down'){const[rx,rz]=truckRear();if(Math.hypot(rx-S.x,rz-S.z)<3.4)return['Crack the back doors',crackTruck]}
  return null}
-function crimeTick(dt){rbTick();try{radTick(dt)}catch(e){console.warn('radio',e)}if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();try{boatsTick(dt)}catch(e){}wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{realTick(dt)}catch(e){console.warn('realist',e)}try{invTick(dt);crewTick(dt);crewVhTick();try{crewClockTick(dt);aidTick(dt);copGhosts(dt)}catch(e){console.warn('sync',e)}heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
+function crimeTick(dt){rbTick();try{radTick(dt)}catch(e){console.warn('radio',e)}if(S.mode=='title')return;if(!STASH&&D&&D.b)stashInit();gangTick();bikeTick();try{boatsTick(dt)}catch(e){}try{bargeTick(dt)}catch(e){console.warn('barge',e)}wreckTick(dt);try{peerEngines(dt);ambTick(dt)}catch(e){}truckTick(dt);foeTick(dt);stamTick(dt);alarmTick(dt);hotTick(dt);try{realTick(dt)}catch(e){console.warn('realist',e)}try{invTick(dt);crewTick(dt);crewVhTick();try{crewClockTick(dt);aidTick(dt);copGhosts(dt)}catch(e){console.warn('sync',e)}heistTick(dt);vtTick(dt);wzTick(dt);hmUpdate(dt)}catch(e){console.warn('heist',e)}}
 
 // ---- Player vs player punching: on/off switch, forced on while carrying drugs ----
 S.pvp=(()=>{try{return localStorage.gtaPvp=='1'}catch(e){return false}})();
@@ -2595,6 +2596,80 @@ function boatsTick(dt){for(const c of cars)if(isBoat(c)&&c!==S.car)boatPose(c,dt
  for(const sl of BSLOT){const o=sl.o2,D=BDOCK,[x,z]=D.P(sl.s,sl.o+Math.sign(sl.o)*KINDS[sl.k].w/2);if(o&&cars.includes(o)&&!o.wreck&&Math.hypot(o.x-x,o.z-z)<30)continue;if(Math.hypot(S.x-x,S.z-z)<90)continue;
   if(o&&cars.includes(o)&&o!==S.car&&!(o.mine)&&Math.hypot(S.x-o.x,S.z-o.z)>90){world.remove(o.m);if(o.m.wake)world.remove(o.m.wake);cars.splice(cars.indexOf(o),1)}else if(o&&cars.includes(o)&&!o.wreck)continue;boatSpawn(sl)}}
 //BOAT_END
+// ---- the barge: a towboat pushing two container barges down the Ohio on a one-night run. Walkable decks that carry you along, solid hulls and containers, and a deckhand crew on patrol
+// local frame: +z is downriver (the bow), +x to the right side looking forward. Barge B is z -30..30, barge A 30..90, the towboat -54..-30
+var BG={on:0,x:0,z:0,h:0,s:0,path:null,len:0,m:null,foes:[],ids:[],v:4.6};
+const BGD=1.5; // deck height above the water
+const BG_SEGS=[[-5.35,5.35,-30,90],[-4.75,4.75,-54,-30]];
+const BG_ROWS=[-22.5,-7.5,7.5,22.5,37.5,52.5,67.5,82.5],BG_COLS=[-2.9,0,2.9];
+const BG_OBS=(()=>{const o=[{x:0,z:30,w:5.35,d:60,y0:-3,y1:1,hull:1},{x:0,z:-42,w:4.75,d:12,y0:-3,y1:1,hull:1},{x:0,z:-43.5,w:3,d:6,y0:BGD-.2,y1:BGD+9},{x:-2.2,z:-30.6,w:.5,d:.5,y0:BGD-.2,y1:BGD+3},{x:2.2,z:-30.6,w:.5,d:.5,y0:BGD-.2,y1:BGD+3}];
+ for(const z of BG_ROWS)for(const x of BG_COLS)o.push({x,z,w:1.22,d:6.1,y0:BGD-.2,y1:BGD+2.6,box:1});return o})();
+const BG_COL=['#a33b2b','#2f5d8a','#3b6b3a','#c98a2b','#6b6f74','#8a3d6b','#b5562c','#2d6f73'];
+// the river's middle, worked out from the terrain: a line from the north end of the map down to the south
+function bargePath(){if(BG.path)return BG.path;const p=[];for(let z=-440;z<=1440;z+=20){let best=null,run=0,st=0;for(let x=g.x0+30;x<g.x0+(g.nx-1)*g.dx-30;x+=6){if(tri(x,z)<-3){if(!run)st=x;run++}else{if(run&&(!best||run>best[1]))best=[st,run];run=0}}if(run&&(!best||run>best[1]))best=[st,run];if(best&&best[1]>20)p.push([best[0]+best[1]*3,z])}
+ // smooth it
+ for(let k=0;k<3;k++)for(let i=1;i<p.length-1;i++)p[i][0]=(p[i-1][0]+p[i][0]*2+p[i+1][0])/4;
+ const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));BG.path=p;BG.L=L;BG.len=L[L.length-1];return p}
+function bargeAt(s){const p=bargePath(),L=BG.L;s=clamp(s,0,BG.len);let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/((L[i]-L[i-1])||1);return[lerp(p[i-1][0],p[i][0],t),lerp(p[i-1][1],p[i][1],t)]}
+function bargeHead(s){const a=bargeAt(s-45),b=bargeAt(s+45);return Math.atan2(b[0]-a[0],b[1]-a[1])}
+const bgLocal=(x,z)=>{const dx=x-BG.x,dz=z-BG.z,c=Math.cos(BG.h),s=Math.sin(BG.h);return[dx*c-dz*s,dx*s+dz*c]};
+const bgWorld=(lx,lz)=>{const c=Math.cos(BG.h),s=Math.sin(BG.h);return[BG.x+lx*c+lz*s,BG.z-lx*s+lz*c]};
+function bgOnDeck(x,z){if(!BG.on)return false;const[lx,lz]=bgLocal(x,z);return BG_SEGS.some(q=>lx>q[0]&&lx<q[1]&&lz>q[2]&&lz<q[3])}
+(window.WALKS=window.WALKS||[]).push((x,z)=>bgOnDeck(x,z)?BGD:-1e9);
+// pushes a circle out of the hulls and containers (called from hit())
+function bargeHit(px,pz,r,y){if(!BG.on||Math.hypot(px-BG.x,pz-(BG.z))>140)return null;let[lx,lz]=bgLocal(px,pz),h=false;
+ for(const o of BG_OBS){if(o.y1<y+.3||o.y0>y+1.7)continue;const ex=o.w+r-Math.abs(lx-o.x),ez=o.d+r-Math.abs(lz-o.z);if(ex>0&&ez>0){h=true;if(ex<ez)lx+=Math.sign(lx-o.x||1)*ex;else lz+=Math.sign(lz-o.z||1)*ez}}
+ if(!h)return null;const[X,Z]=bgWorld(lx,lz);return[X,Z]}
+// is the line between two deck points blocked by a container?
+function bgSight(ax,az,bx,bz){const[a1,a2]=bgLocal(ax,az),[b1,b2]=bgLocal(bx,bz),n=Math.ceil(Math.hypot(b1-a1,b2-a2)/.8);for(let i=1;i<n;i++){const t=i/n,x=lerp(a1,b1,t),z=lerp(a2,b2,t);for(const o of BG_OBS)if(o.box&&Math.abs(x-o.x)<o.w&&Math.abs(z-o.z)<o.d)return false}return true}
+function bgTex(id,col){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,256,64);x.fillStyle='#f2efe6';x.font='700 34px Overpass,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(id,128,34);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function bargeMesh(){const o=new T.Group(),q=new G(),Wn=new G(),f=tf(0,0,0,0),B=(x,y,z,w,h,d,c)=>q.box(f,x,y,z,w,h,d,c);
+ // two barges: rusty hulls, a deck, a low rim around the edge
+ for(const zc of[0,60]){B(0,-1.3,zc,10.7,1.3+BGD-.08,59.6,'#4a3326');B(0,BGD-.12,zc,10.7,.12,59.6,'#6b5d4e');for(const s of[-1,1])B(s*5.25,BGD,zc,.2,.32,59.6,'#3d2b20');B(0,BGD,zc+29.7,10.7,.32,.2,'#3d2b20');
+  for(const s of[-1,1])for(let z=zc-27;z<=zc+27;z+=9)B(s*5.2,BGD+.32,z,.3,.25,.3,'#d8d2c4')}
+ // the containers, eight rows of three, each with a number on both sides
+ BG.ids=[];let k=0;for(const z of BG_ROWS)for(const x of BG_COLS){const c=BG_COL[(k*5+3)%BG_COL.length],id=['CGRU','OVMU','TRLU','HDMU'][k%4]+' '+(4100+((k*37)%89))+'-'+(k%9);BG.ids.push({id,x,z,c});
+  B(x,BGD,z,2.44,2.6,12.2,c);for(let r=-5.6;r<=5.6;r+=.8)for(const s of[-1,1])B(x+s*1.23,BGD+.1,z+r,.04,2.4,.18,c);B(x,BGD+2.6,z,2.36,.04,12.1,'#5a5f63');for(const e of[-1,1]){B(x,BGD+.05,z+e*6.1,2.44,2.5,.06,'#3a3f44');B(x-.55,BGD+.2,z+e*6.13,.05,2.2,.05,'#9aa0a6');B(x+.55,BGD+.2,z+e*6.13,.05,2.2,.05,'#9aa0a6')}
+  const tx=bgTex(id,c);for(const s of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(4.2,1.05),new T.MeshLambertMaterial({map:tx}));m.position.set(x+s*1.285,BGD+1.75,z);m.rotation.y=s*PI/2;o.add(m)}k++}
+ // the towboat: white hull with a red stripe, a three-deck house, the pilothouse on top, two stacks and push knees at the bow
+ B(0,-1.2,-42,9.5,1.2+BGD-.08,24,'#e9e6df');B(0,BGD-.12,-42,9.5,.12,24,'#7d8086');for(const s of[-1,1])B(s*4.76,BGD-.6,-42,.06,.35,24,'#a8231d');B(0,BGD-.6,-54.02,9.5,.35,.06,'#a8231d');
+ B(0,BGD,-43.5,6,2.7,12,'#f1efe9');B(0,BGD+2.7,-44.5,5.2,2.5,8,'#f1efe9');B(0,BGD+5.2,-42.5,4.6,2.6,4.4,'#f1efe9');B(0,BGD+7.8,-42.5,5.2,.15,5,'#3a3f44');
+ for(const z of[-48,-45,-42,-39])for(const s of[-1,1])Wn.box(f,s*3.02,BGD+1.2,z,.05,.9,1.4,'#2a3a45');for(const z of[-47,-44.5,-42])for(const s of[-1,1])Wn.box(f,s*2.62,BGD+3.8,z,.05,.8,1.4,'#2a3a45');
+ Wn.box(f,0,BGD+6.2,-40.28,4,1.2,.05,'#2a3a45');for(const s of[-1,1])Wn.box(f,s*2.32,BGD+6.2,-42.5,.05,1.2,3.6,'#2a3a45');
+ for(const s of[-1,1]){B(s*1.4,BGD+5.2,-48,.7,3.6,.7,'#1d1f22');B(s*1.4,BGD+8.8,-48,.76,.3,.76,'#a8231d')}
+ for(const s of[-1,1])B(s*2.2,BGD-1.2,-30.6,1,4.2,1,'#2a2c2f');for(const s of[-1,1])B(s*4.5,BGD,-36,.12,.9,10,'#c9ced3');
+ const sg=sign(o,['ELLA MAE'],0,BGD+3.3,-54.08,PI,3.2,.6,{bg:'#e9e6df',fg:'#1d2a3a'});
+ o.add(q.mesh(mat),Wn.mesh(winMat,0));
+ // running lights: red on the left, green on the right, white mast light, and deck floods
+ const LM=(c)=>new T.MeshBasicMaterial({color:c}),lt=(x,y,z,c,s)=>{const m=new T.Mesh(new T.BoxGeometry(s,s,s),LM(c));m.position.set(x,y,z);o.add(m);return m};
+ lt(-2.7,BGD+6.9,-40.4,0xff2a2a,.25);lt(2.7,BGD+6.9,-40.4,0x2aff5a,.25);lt(0,BGD+9.6,-43,0xffffff,.22);lt(0,BGD+.8,89.9,0xfff2c0,.3);
+ B(0,BGD+7.95,-43,.12,1.6,.12,'#c9ced3');
+ return o}
+function bargeStart(s0){bargeEnd(true);bargePath();if(BG.path.length<10)return false;BG.s=clamp(s0||0,0,BG.len-200);const[x,z]=bargeAt(BG.s);BG.x=x;BG.z=z;BG.h=bargeHead(BG.s);BG.m=bargeMesh();world.add(BG.m);BG.on=1;bargePose();bargeCrew();return true}
+function bargeEnd(quiet){if(BG.m)world.remove(BG.m);BG.m=null;for(const f of BG.foes)if(FOES.includes(f))foeRemove(f);BG.foes=[];if(BG.on&&!quiet&&S.mode=='walk'&&bgOnDeck(S.x,S.z)){const p=shoreNear(S.x,S.z);if(p){S.x=p[0];S.z=p[1];S.y=ground(p[0],p[1])}toast('The barge tied up downriver. You slipped off and swam to shore.',3500)}BG.on=0}
+function bargePose(){if(!BG.m)return;const t=performance.now()*.001;BG.m.position.set(BG.x,Math.sin(t*.6)*.03,BG.z);BG.m.rotation.set(0,BG.h,0)}
+// the deckhands: four of them walk loops around the walkways and the towboat
+const BG_LOOPS=[[[4.75,-15],[4.75,30],[-4.75,30],[-4.75,-15]],[[-4.75,-29.3],[-4.75,0],[4.75,0],[4.75,-29.3]],[[4.75,45],[4.75,75],[-4.75,75],[-4.75,45]],[[3.9,-34],[3.9,-51.5],[-3.9,-51.5],[-3.9,-34]]];
+const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'}};
+function bargeCrew(){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];BG_LOOPS.forEach((L,i)=>{const[x,z]=bgWorld(L[0][0],L[0][1]),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0};f.st='patrol';BG.foes.push(f)})}
+function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!FOES.includes(f))continue;const b=f.bg;
+  if(f.st=='idle'&&!BG.alert){b.wait+=dt;if(b.wait>1.5){f.st='patrol';b.wait=0}}
+  if(f.st=='patrol'){const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}
+   const[x,z]=bgWorld(b.lp[0],b.lp[1]);f.x=x;f.z=z;f.y=BGD;f.h=Math.atan2(dx,dz)+BG.h;
+   // spotting: close by, or ahead of them with nothing in the way
+   if(onFoot&&Math.abs(S.y-BGD)<2.5){const px=S.x-f.x,pz=S.z-f.z,pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);if((pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z))bargeAlarm(f)}}}
+  // their post rides along with the barge
+  const[px,pz]=bgWorld(b.lp[0],b.lp[1]);f.post={x:px,z:pz}}}
+function bargeAlarm(f){if(BG.alert)return;BG.alert=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko'){o.st='chase'}BG_GRP.yelled=1;toast('Deckhand: “Hey! Somebody’s on the barge!”',2600);snd(220,.25,'sawtooth',.06);setTimeout(()=>{BG.alert=0},20000)}
+function bargeTick(dt){if(!BG.on)return;const ox=BG.x,oz=BG.z,oh=BG.h;BG.s+=BG.v*dt;if(BG.s>=BG.len-5){bargeEnd();return}const[x,z]=bargeAt(BG.s);BG.x=x;BG.z=z;const nh=bargeHead(BG.s);let dh=Math.atan2(Math.sin(nh-BG.h),Math.cos(nh-BG.h));BG.h+=dh*Math.min(1,dt*.5);dh=BG.h-oh;
+ // carry whoever is standing on the decks
+ const carry=(px,pz)=>{const c=Math.cos(oh),s=Math.sin(oh),dx=px-ox,dz=pz-oz,lx=dx*c-dz*s,lz=dx*s+dz*c;return bgWorld(lx,lz)};
+ const was=(px,pz)=>{const c=Math.cos(oh),s=Math.sin(oh),dx=px-ox,dz=pz-oz,lx=dx*c-dz*s,lz=dx*s+dz*c;return BG_SEGS.some(q=>lx>q[0]-.3&&lx<q[1]+.3&&lz>q[2]-.3&&lz<q[3]+.3)};
+ if(S.mode=='walk'&&S.y>BGD-.7&&was(S.x,S.z)){[S.x,S.z]=carry(S.x,S.z);S.yaw+=dh}
+ for(const f of FOES)if(!f.room&&f.y>BGD-.7&&was(f.x,f.z)){[f.x,f.z]=carry(f.x,f.z);f.h+=dh;if(f.st=='ko'){f.m.o.position.set(f.x,f.y+.15,f.z);f.m.o.rotation.set(-PI/2,f.h,0)}}
+ bargePose();bgCrewTick(dt)}
+function bargeNearS(x,z){bargePath();let b=0,bd=1e9;BG.path.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;b=i}});return BG.L[b]}
+//BARGE_END
 // ---- mission 2: the Hollow Boys boss's drug deal on Pike Street, down by the river
 const RV0={x:-1057.4,z:238.5,hx:-1048.4,hz:231.6};
 const RV={on:0,st:'',cars:[],foes:[]};
@@ -2823,6 +2898,7 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  <h3 style="margin:10px 0 4px">Player</h3><div>${B('aclr','Clear stars')}${B('aw1','1 star')}${B('aw3','3 stars')}${B('aheal','Full health + energy')}${B('adoob','+1 doobie')}</div>
  <h3 style="margin:10px 0 4px">Cooldowns</h3><div>${B('acdr','Skip McGuire’s wait')}${B('acdk','Skip Kingpin’s wait')}</div>
  <h3 style="margin:10px 0 4px">World</h3><div>${B('at7','7 AM')}${B('at13','1 PM')}${B('at22','10 PM')}${['clear','rain','storm','snow'].map(w=>B('awx_'+w,w[0].toUpperCase()+w.slice(1))).join('')}${B('awx_auto','Weather: auto')}</div>
+ <h3 style="margin:10px 0 4px">Barge (testing)</h3><div>${B('abg1','Start a barge run near me')}${B('abg2','Put me on the barge')}${B('abg3','End the barge run')}</div>
  <div class="act"><button id="ax" class="p">Done</button></div>`;
  stages.forEach(([r,m,t,k],i)=>$('as'+i).onclick=async()=>{await admStory(r,m,t,k==null?2:k);admUI()});
  $('ago').onclick=()=>{const p=pl[+$('atp').value];if(p)admTeleport(p[1],p[2],p[0])};
@@ -2831,6 +2907,7 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('acdr').onclick=()=>{REAL.rt=0;REAL.told=0;realSave();toast('McGuire’s next job is ready now.',1600)};$('acdk').onclick=()=>{KP.next=0;kpSave();toast('Kingpin has work for you now.',1600)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
  for(const t of[7,13,22])$('at'+t).onclick=()=>{S.t=t;hud();toast('Time set.',1200)};
  for(const w of['clear','rain','storm','snow','auto'])$('awx_'+w).onclick=()=>{window.__wx=w=='auto'?undefined:w;toast(w=='auto'?'Weather back to normal.':'Weather: '+w+'.',1400)};
+ $('abg1').onclick=()=>{bargeStart(bargeNearS(S.x,S.z)-160);toast(BG.on?'The barge is coming downriver. It’s on your minimap.':'Couldn’t start the barge.',2600)};$('abg2').onclick=()=>{if(!BG.on)bargeStart(bargeNearS(S.x,S.z)-160);if(S.car)exitCar();const[x,z]=bgWorld(4.75,8);S.mode='walk';S.place=null;S.x=x;S.z=z;S.y=BGD;dlg('menu',false);toast('You’re on the barge.',1600)};$('abg3').onclick=()=>{bargeEnd(true);toast('Barge run ended.',1400)};
  $('ax').onclick=()=>dlg('menu',false);dlg('menu',true)}
 (()=>{const c=$('mapc');if(c)c.addEventListener('click',e=>{if(!ADM.tp||!isAdmin())return;e.stopImmediatePropagation();ADM.tp=0;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW.w+VW.x,z=(e.clientY-r.top)/r.height*VW.h+VW.z;dlg('map',false);admTeleport(x,z,'')},true);
  const m=$('mutes');if(!m)return;const b=document.createElement('button');b.id='admb';b.type='button';b.textContent='Admin tools';b.style.cssText='display:none;margin:10px 0 0;width:100%;min-height:44px;border-radius:9px;font-weight:800;background:#14201a;color:#ffc61a';b.onclick=()=>{dlg('say',0);admUI()};m.insertAdjacentElement('beforebegin',b)})();

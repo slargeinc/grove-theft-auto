@@ -1468,7 +1468,7 @@ function clock(){const h=Math.floor(S.t),m=Math.floor((S.t-h)*60);return`${(h+11
 // --- the Village Hall job
 const H={job:0,van:0,cs:[0,0,0],drill:0,hv:0,last:0,crew:null};
 try{Object.assign(H,JSON.parse(localStorage.gtaHeist||'{}'));H.cs=Array.isArray(H.cs)?H.cs.slice(0,3).map(v=>v?1:0):[0,0,0];while(H.cs.length<3)H.cs.push(0)}catch(e){}
-function heistSave(){try{MP.lastSent=''}catch(e){}try{const q=crewMember()&&CR.saved?CR.saved:H;localStorage.gtaHeist=JSON.stringify({job:q.job,van:q.van,cs:q.cs,drill:q.drill,dhot:H.dhot?1:0,hv:H.hv,last:H.last})}catch(e){}try{cloudSoon()}catch(e){}}
+function heistSave(){if(H.drill&&!H._pd)H.dSet=Date.now();H._pd=H.drill;try{MP.lastSent=''}catch(e){}try{const q=crewMember()&&CR.saved?CR.saved:H;localStorage.gtaHeist=JSON.stringify({job:q.job,van:q.van,cs:q.cs,drill:q.drill,dhot:H.dhot?1:0,hv:H.hv,last:H.last})}catch(e){}try{cloudSoon()}catch(e){}}
 const DRILL=250,VH={door:[-253.51,-141.74],op:[-254.41,-139.24],n:[-.348,.939]},DROP={x:1491,z:178,n:'the Zoar Baptist Church lot'};
 const VAN_SPOT={x:-1185.8,z:-647.7,h:-.23};
 const CASE=[[-236.5,-142.5,'the camera over the side door'],[-273,-161.5,'the night guard through the office window'],[-257,-175,'the back door and its alarm box']];
@@ -1611,7 +1611,9 @@ window.__hz={H,VS,VAN,get own(){return OWN},homeBuyUI,jeremyUI,heistUI,vhEnter,l
 function heistGear(){const q=crewMember()&&CR.saved?CR.saved:H;return{home:OWN,drill:!!q.drill,hv:H.hv|0,prep:{job:q.job?1:0,van:q.van?1:0,cs:q.cs.filter(Boolean).length}}}
 function heistCloud(gd,load){if(!gd)return;const home=HOMES[gd.home]?gd.home:null;
  if(load){OWN=home;H.drill=gd.drill?1:0;H.hv=gd.hv|0;const pr=gd.prep||{};if(pr.job){H.job=1;H.van=pr.van?1:0;const n=Math.min(3,pr.cs|0);H.cs=[0,1,2].map(i=>i<n?1:0)}homeSave();heistSave();return}
- if(home!==OWN){OWN=home;homeSave()}if(!gd.drill&&H.drill){H.drill=0;heistSave()}}
+ if(home!==OWN){OWN=home;homeSave()}
+ // a crew member's save carries their own progress, not the crew's, so it must not take the crew's drill away; and a save sent just before the drill was taken can't either
+ if(!gd.drill&&H.drill&&!crewMember()&&Date.now()-(H.dSet||0)>20000){H.drill=0;heistSave()}}
 
 // ---- handbrake drifting: smoke and tire squeal while the car is sliding sideways
 let dfxT=0,dsqT=0;

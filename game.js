@@ -2478,7 +2478,7 @@ function kpDealTick(dt){if(KP.d!=1||!KP.spot||S.mode=='title'){if(KPB.on&&!KPB.f
  if(KPB.fight){const live=KPB.foes.filter(f=>f.st!='ko');if(!live.length){KPB.fight=0;KPB.foes=[];KP.d=2;kpSave();snd(990,.2);toast('They’re done. Head back to the Freez-Ett and tell Kingpin.',4200)}else if(d>300){kpClear();toast('You left the deal. The buyers are still out there waiting.',3000)}}}
 function kpDealOffer(){if(KP.d!=1||!KPB.on||KPB.fight||S.mode!='walk'||!KP.spot||Math.hypot(S.x-KP.spot[0],S.z-KP.spot[1])>3.4)return null;
  return['Make the deal',()=>{const dn=(KP_DRUGS[KP.dr]||KP_DRUGS.w)[1];
-  if(Math.random()<.7){kpClear();KP.d=2;kpSave();snd(880,.12);setTimeout(()=>snd(1180,.15),140);toast(`The buyer checks the ${dn}, nods, and walks off. Smooth. Go back and tell Kingpin.`,4200);return}
+  if(KP.n>0&&Math.random()<.7){kpClear();KP.d=2;kpSave();snd(880,.12);setTimeout(()=>snd(1180,.15),140);toast(`The buyer checks the ${dn}, nods, and walks off. Smooth. Go back and tell Kingpin.`,4200);return}
   const line=['“This is laced! You tryna kill somebody?”','“This is cheap garbage. Kingpin really sent you with this?”','“Bro, this stepped on. You must think we stupid.”'][Math.random()*3|0];
   const pos=KPB.buyers.map(p=>[p.position.x,p.position.z]);for(const b of KPB.buyers)world.remove(b);KPB.buyers=[];KPB.fight=1;KP.bad=1;
   const grp={gang:{n:'Buyers',shirt:'#4a4f57',hat:'#1d1a18'},yelled:1,mission:1};for(const[px,pz]of pos){const f=addFoe(px,pz,{x:px,z:pz},grp,false);f.loot=0;f.st='chase';if(KP.n>0)giveBat(f);foePlace(f);KPB.foes.push(f)}

@@ -2631,6 +2631,10 @@ const bgInSeg=(lx,lz,q,m=0)=>lx>q[0]-m&&lx<q[1]+m&&lz>q[2]-m&&lz<q[3]+m;
 function bgPartAt(x,z,m=0){if(!BG.on)return null;for(const q of BG_SEGS){const[lx,lz]=bgLocal(x,z,bgF(q[4]));if(bgInSeg(lx,lz,q,m))return q[4]}return null}
 function bgOnDeck(x,z){return!!bgPartAt(x,z)}
 (window.WALKS=window.WALKS||[]).push((x,z)=>bgOnDeck(x,z)?BGD:-1e9);
+// a deckhand's alert bar, floating above the health bar
+function bgSusBar(f){const k=clamp(f.sus||0,0,1);if(!f.m.sus){const c=document.createElement('canvas');c.width=80;c.height=16;const t=new T.CanvasTexture(c),sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(1,.2,1);sp.position.y=2.3;sp.visible=false;f.m.o.add(sp);f.m.sus=sp;f.m.susC=c;f.m.susT=t;f.m.susK=-1}
+ const q=Math.round(k*40);if(q===f.m.susK)return;f.m.susK=q;const c=f.m.susC.getContext('2d');c.clearRect(0,0,80,16);if(k>0){c.fillStyle='#000b';c.fillRect(14,3,66,10);c.fillStyle=k>.66?'#e2412f':k>.33?'#f2b632':'#f5e663';c.fillRect(15,4,64*k,8);c.fillStyle=k>.66?'#ff5040':'#ffd84a';c.font='bold 15px sans-serif';c.fillText(k>.66?'!':'?',2,14)}f.m.susT.needsUpdate=true;f.m.sus.visible=k>0&&f.st!='ko'}
+function toastOnce(f){const n=performance.now();if(n-(BG.susToast||0)>12000){BG.susToast=n;toast('A deckhand noticed something. Get out of sight before the bar fills.',2600)}}
 // pushes a circle out of the hulls and containers (called from hit())
 function bargeHit(px,pz,r,y){if(!BG.on)return null;if(Math.hypot(px-BG.T.x,pz-BG.T.z)>160&&Math.hypot(px-BG.A.x,pz-BG.A.z)>160)return null;let h=false;
  for(const p of['T','A']){const F=bgF(p);let[lx,lz]=bgLocal(px,pz,F),hp=false;for(const o of BG_OBS){if(o.p!=p||o.y1<y+.3||o.y0>y+1.7)continue;const ex=o.w+r-Math.abs(lx-o.x),ez=o.d+r-Math.abs(lz-o.z);if(ex>0&&ez>0){hp=true;if(ex<ez)lx+=Math.sign(lx-o.x||1)*ex;else lz+=Math.sign(lz-o.z||1)*ez}}if(hp){h=true;[px,pz]=bgWorld(lx,lz,F)}}
@@ -2672,9 +2676,15 @@ const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'},say:'Deckhand:
 function bargeCrew(extra){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];const n=extra===true?5:extra||4;(n>=6?BG_LOOPS:BG_LOOPS.slice(1,1+n)).forEach((L,i)=>{const p=L.every(q=>q[1]>30)?'A':'T',[x,z]=bgWorld(L[0][0],L[0][1],bgF(p)),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.loot=0;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0,p};f.st='patrol';BG.foes.push(f)})}
 function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!FOES.includes(f))continue;const b=f.bg,F=bgF(b.p);
   if(f.st=='idle'&&!BG.alert){b.wait+=dt;if(b.wait>1.5){f.st='patrol';b.wait=0}}
-  if(f.st=='patrol'){const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}
-   const[x,z]=bgWorld(b.lp[0],b.lp[1],F);f.x=x;f.z=z;f.y=BGD;f.h=Math.atan2(dx,dz)+F.h;
-   if(onFoot&&Math.abs(S.y-BGD)<2.5&&!(typeof bfInside=='function'&&bfInside())){const px=S.x-f.x,pz=S.z-f.z,pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);if((pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z))bargeAlarm(f)}}}
+  if(f.st=='patrol'){const looking=(f.sus||0)>.45;const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(!looking){if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}}
+   const[x,z]=bgWorld(b.lp[0],b.lp[1],F);f.x=x;f.z=z;f.y=BGD;
+   // a deckhand who's half-noticed something stops and stares at it
+   if(looking&&f.sx!=null){const want=Math.atan2(f.sx-f.x,f.sz-f.z);let dh=want-f.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));f.h+=clamp(dh,-3*dt,3*dt)}else f.h=Math.atan2(dx,dz)+F.h;
+   // the alert bar: being seen fills it (faster up close), hiding drains it; full means you're spotted
+   let seen=false,pd=99;if(onFoot&&Math.abs(S.y-BGD)<2.5&&!(typeof bfInside=='function'&&bfInside())){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=(pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
+   if(seen){const rate=pd<1.8?1.6:.15+.55*clamp(1-(pd-3)/8,0,1)+(pd<3?.3:0);if(!f.sus){f.sus=0;toastOnce(f)}f.sus+=rate*dt;f.sx=S.x;f.sz=S.z;f.susT=0}else if(f.sus){f.susT=(f.susT||0)+dt;if(f.susT>1)f.sus=Math.max(0,f.sus-.3*dt)}
+   bgSusBar(f);if(f.sus>=1){f.sus=0;bgSusBar(f);bargeAlarm(f)}}
+  else if(f.sus){f.sus=0;bgSusBar(f)}
   const[px,pz]=bgWorld(b.lp[0],b.lp[1],F);f.post={x:px,z:pz}}}
 function bargeAlarm(f,why){if(typeof bfAlarm=='function'&&bfAlarm(why||'A deckhand spotted you.'))return;if(BG.alert)return;BG.alert=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko'){o.st='chase'}BG_GRP.yelled=1;toast('Deckhand: “Hey! Somebody’s on the barge!”',2600);snd(220,.25,'sawtooth',.06);setTimeout(()=>{BG.alert=0},20000)}
 function bargeTick(dt){if(!BG.on)return;const oT={...BG.T},oA={...BG.A};
@@ -2850,9 +2860,9 @@ function bfTick(dt){if(!BF.on)return;bfRecv();if(BF.pend){BF.pendT=(BF.pendT||0)
   if(BF.ap=='loud'&&on)bfAlarm('You stormed the barge.');
   if(on&&BF.jamT<=0&&!bfInside()){let seen=false;for(const c of BG.cams){const F=bgF(c.p),[x,z]=bgWorld(c.x,c.z,F),yaw=c.yaw+F.h,dx=S.x-x,dz=S.z-z,d=Math.hypot(dx,dz);if(d>36||d<1)continue;if((dx*Math.sin(yaw)+dz*Math.cos(yaw))/d<.8)continue;seen=true;break}BF.camT=seen?BF.camT+dt:Math.max(0,BF.camT-dt);if(BF.camT>.7)bfAlarm('A deck camera caught you.')}
   // the radio: once you're aboard, the pilothouse checks in on the deck crew every so often
-  if(BF.aboard&&!bfInside()&&BF.ap!='inside'){if(BF.chkDue>0){BF.chkDue-=dt;if(BF.chkDue<=0)bfAlarm('Nobody answered the radio check-in.')}else{BF.chkT-=dt;if(BF.chkT<=0){BF.chkDue=15;BF.chkT=100;toast('📻 Pilothouse: “Deck, check in.” Answer the radio within 15 seconds.',4000);snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120)}}}
+  if(BF.aboard&&!bfInside()&&BF.ap!='inside'){if(BF.chkDue>0){const was=BF.chkDue;BF.chkDue-=dt;if(was>7&&BF.chkDue<=7)toast(`📻 Answer the radio now! ${Math.ceil(BF.chkDue)} seconds left (press E).`,3000);if(BF.chkDue<=0)bfAlarm('Nobody answered the radio check-in.')}else{BF.chkT-=dt;if(BF.chkT<=10&&BF.chkT+dt>10){toast('📻 Heads up: the pilothouse checks in on the radio in 10 seconds. Be ready to answer.',3600);snd(700,.08,'square',.04)}if(BF.chkT<=0){BF.chkDue=15;BF.chkT=100;toast('📻 Pilothouse: “Deck, check in.” Answer the radio within 15 seconds.',4000);snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120)}}}
   // a fight nobody finishes: someone gets on the radio
-  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(f.st));BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
+  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(f.st)&&Math.hypot(f.x-S.x,f.z-S.z)<3.2);BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
  // the towed barge reached the fence
  if(BF.tow===MP.sid&&BG.A.det&&FENCE.on){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}
  if(BF.helm===MP.sid&&FENCE.on&&BF.open){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}

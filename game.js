@@ -2862,7 +2862,7 @@ function bfTick(dt){if(!BF.on)return;bfRecv();if(BF.pend){BF.pendT=(BF.pendT||0)
   // the radio: once you're aboard, the pilothouse checks in on the deck crew every so often
   if(BF.aboard&&!bfInside()&&BF.ap!='inside'){if(BF.chkDue>0){const was=BF.chkDue;BF.chkDue-=dt;if(was>7&&BF.chkDue<=7)toast(`📻 Answer the radio now! ${Math.ceil(BF.chkDue)} seconds left (press E).`,3000);if(BF.chkDue<=0)bfAlarm('Nobody answered the radio check-in.')}else{BF.chkT-=dt;if(BF.chkT<=10&&BF.chkT+dt>10){toast('📻 Heads up: the pilothouse checks in on the radio in 10 seconds. Be ready to answer.',3600);snd(700,.08,'square',.04)}if(BF.chkT<=0){BF.chkDue=15;BF.chkT=100;toast('📻 Pilothouse: “Deck, check in.” Answer the radio within 15 seconds.',4000);snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120)}}}
   // a fight nobody finishes: someone gets on the radio
-  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(f.st)&&Math.hypot(f.x-S.x,f.z-S.z)<3.2);BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
+  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(f.st)&&Math.hypot(f.x-S.x,f.z-S.z)<6);BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
  // the towed barge reached the fence
  if(BF.tow===MP.sid&&BG.A.det&&FENCE.on){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}
  if(BF.helm===MP.sid&&FENCE.on&&BF.open){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}

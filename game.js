@@ -2966,7 +2966,9 @@ function bfCgTick(dt){if(!BF.cg.length)return;if(!S.wanted&&!BF.on||(!S.wanted&&
  const slow=!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
 // ---- Loud, once the alarm's up: every deckhand goes for the nearest crew member who's on the barge
 function bfLoudOn(){return BF.on&&BF.ap=='loud'&&BF.al}
-function bfLoudTarget(f){let best=null,bd=1e9;if(bfAboard()){bd=Math.hypot(S.x-f.x,S.z-f.z);best='me'}
+// only crew within about a third of the barge's length (48 m) draw a deckhand over
+const BF_REACH=48;
+function bfLoudTarget(f){let best=null,bd=BF_REACH;if(bfAboard()){const d=Math.hypot(S.x-f.x,S.z-f.z);if(d<bd){bd=d;best='me'}}
  for(const p of(crewOn()?crewPeers():[])){const o=p&&p.obj;if(!o||o.car||o.x==null)continue;if(!bgOnDeck(o.x,o.z)||Math.abs((o.y||0)-BGD)>2)continue;const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<bd){bd=d;best=o}}return best}
 // deckhands get around the containers by the side walkways and the gaps between the stacks
 const BF_CROSS=[-51.5,-34,-29.3,-15,0,15,29,31,45,60,75,89.3];
@@ -2991,7 +2993,7 @@ function bfTick(dt){try{bfSpotTick(dt)}catch(e){}if(!BF.on)return;try{bfDockTick
  const on=bfAboard();if(on&&!BF.aboard){BF.aboard=1;BF.chkT=60}
  if(!BF.al){
   // cameras
-  if(BF.ap=='loud'&&on)bfAlarm('You stormed the barge.',true);
+  if(BF.ap=='loud'&&on)bfAlarm('You stormed the barge.');
   if(on&&BF.jamT<=0&&!bfInside()){let seen=false;for(const c of BG.cams){const F=bgF(c.p),[x,z]=bgWorld(c.x,c.z,F),yaw=c.yaw+F.h,dx=S.x-x,dz=S.z-z,d=Math.hypot(dx,dz);if(d>36||d<1)continue;if((dx*Math.sin(yaw)+dz*Math.cos(yaw))/d<.8)continue;seen=true;break}BF.camT=seen?BF.camT+dt:Math.max(0,BF.camT-dt);if(BF.camT>.7)bfAlarm('A deck camera caught you.')}
   // the radio: once you're aboard, the pilothouse checks in on the deck crew every so often
   if(BF.aboard&&!bfInside()&&BF.ap!='inside'){if(BF.chkDue>0){const was=BF.chkDue;BF.chkDue-=dt;if(was>7&&BF.chkDue<=7)toast(`📻 Answer the radio now! ${Math.ceil(BF.chkDue)} seconds left (press E).`,3000);if(BF.chkDue<=0)bfAlarm('Nobody answered the radio check-in.')}else{BF.chkT-=dt;if(BF.chkT<=10&&BF.chkT+dt>10){toast('📻 Heads up: the pilothouse checks in on the radio in 10 seconds. Be ready to answer.',3600);snd(700,.08,'square',.04)}if(BF.chkT<=0){BF.chkDue=15;BF.chkT=100;toast('📻 Pilothouse: “Deck, check in.” Answer the radio within 15 seconds.',4000);snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120)}}}

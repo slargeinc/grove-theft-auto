@@ -4017,9 +4017,55 @@ function parkBuild(){const P=a=>a.map(([sx,sy])=>[PPX(sx),PPZ(sy)]);
  {const x=PPX(760),z=PPZ(575),y=ground(x,z),q=new G(),f=tf(x,y,z,0);q.box(f,-1.6,0,0,.2,1.6,.2,'#5b4632');q.box(f,1.6,0,0,.2,1.6,.2,'#5b4632');q.box(f,0,.9,0,3.8,1.2,.14,'#1b5e3a');world.add(q.mesh(mat));const sg=label('Paul Porter Park','#1b5e3a');sg.scale.multiplyScalar(.52);sg.position.set(x,y+1.55,z+.3);world.add(sg)}
 }
 
+// ---- controllers: Xbox / PlayStation pads through the browser's standard mapping
+// buttons: 0 A/✕ 1 B/○ 2 X/□ 3 Y/△ 4 LB 5 RB 6 LT 7 RT 8 View 9 Menu 10 L3 11 R3 12-15 d-pad up/down/left/right
+const PAD={on:0,x:0,y:0,prev:[],held:{},foc:-1,navT:0,help:null};
+const gpDZ=v=>Math.abs(v)<.18?0:Math.sign(v)*(Math.abs(v)-.18)/.82;
+function gpKey(code,down){dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code=='Escape'?'Escape':'',bubbles:true}))}
+function gpTap(code){gpKey(code,true);gpKey(code,false)}
+function gpHold(name,code,on){if(on&&!PAD.held[name]){PAD.held[name]=code;gpKey(code,true)}else if(!on&&PAD.held[name]){gpKey(PAD.held[name],false);delete PAD.held[name]}}
+function gpRelease(){for(const n in PAD.held)gpKey(PAD.held[n],false);PAD.held={}}
+function gpMode(on){const h=$('help');if(h){if(PAD.help==null)PAD.help=h.textContent;h.textContent=on?'Left stick move · Right stick look · RT punch / gas · LT block / brake · A use · B get out / back · X inventory / radio · Y get in · RB weapon / drift · LB eat / horn · L3 run · R3 spot · D-pad map, cars, PvP, inventory · Menu button: menu':PAD.help}
+ if(typeof touch!='undefined'&&touch)document.body.classList.toggle('touch',!on);if(on)toast('Controller connected. Press A to use, B to back out of menus.',3000)}
+function gpDialog(){for(const id of['heist','menu','map','say','signin']){const e=$(id);if(e&&e.style.display=='flex')return e}return null}
+function gpMenu(now,pressed,lx,dt){const d=gpDialog();if(!d)return;const bs=[...d.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&!b.disabled);
+ // the camera-jammer minigame steers with the stick
+ gpHold('mL','KeyA',lx<-.4);gpHold('mR','KeyD',lx>.4);
+ if(!bs.length)return;if(PAD.foc>=bs.length||PAD.foc<0||!PAD.fe||!bs.includes(PAD.fe))PAD.foc=bs.indexOf(PAD.fe)>=0?bs.indexOf(PAD.fe):-1;
+ PAD.navT-=dt;let mv=0;if(pressed(12)||pressed(14))mv=-1;if(pressed(13)||pressed(15))mv=1;
+ const ly=PAD.ly||0;if(!mv&&Math.abs(ly)>.6&&PAD.navT<=0){mv=ly>0?1:-1;PAD.navT=.24}if(Math.abs(ly)<.3)PAD.navT=0;
+ if(mv){PAD.foc=PAD.foc<0?0:(PAD.foc+mv+bs.length)%bs.length}
+ const f=bs[Math.max(0,PAD.foc)];if(PAD.fe&&PAD.fe!==f)PAD.fe.style.outline='';
+ if(PAD.foc>=0&&f){f.style.outline='3px solid #ffd84a';f.style.outlineOffset='2px';if(mv)f.scrollIntoView({block:'nearest'});PAD.fe=f}
+ if(pressed(0)){const t=PAD.foc>=0?f:bs[0];if(t){t.style.outline='';t.click();PAD.fe=null;PAD.foc=-1}}
+ if(pressed(1)){const c=bs.find(b=>/^(Done|Okay|OK|Back|Stop|Close|Cancel|Not now|Got it|Leave|Thanks)\b/i.test(b.textContent.trim())||/x$/.test(b.id));if(PAD.fe)PAD.fe.style.outline='';PAD.fe=null;PAD.foc=-1;if(c)c.click();else gpTap('Escape')}}
+function gpPoll(dt){PAD.x=0;PAD.y=0;const pads=navigator.getGamepads?navigator.getGamepads():[];let g=null;for(const p of pads)if(p&&p.connected){g=p;break}
+ if(!g){if(PAD.on){PAD.on=0;gpRelease();gpMode(0)}return}
+ const b=i=>{const q=g.buttons[i];return!!q&&(q.pressed||q.value>.5)},bv=i=>g.buttons[i]?g.buttons[i].value:0,ax=i=>gpDZ(g.axes[i]||0);
+ if(!PAD.on){if(!(g.buttons.some(q=>q&&q.pressed)||g.axes.some(a=>Math.abs(a)>.5)))return;PAD.on=1;gpMode(1)}
+ const now=g.buttons.map((q,i)=>b(i)),pr=PAD.prev,pressed=i=>now[i]&&!pr[i];PAD.prev=now;
+ const lx=ax(0),ly=ax(1),rx=ax(2),ry=ax(3);PAD.ly=ly;
+ if(S.mode=='title'){if(pressed(0)||pressed(9)){const go=$('go');if(go&&go.offsetParent)go.click()}return}
+ if(open){gpHold('run','ShiftLeft',0);gpHold('blk','KeyK',0);gpHold('hb','Space',0);gpMenu(now,pressed,lx,dt);return}
+ gpHold('mL','KeyA',0);gpHold('mR','KeyD',0);if(PAD.fe){PAD.fe.style.outline='';PAD.fe=null}PAD.foc=-1;
+ const drive=S.mode=='drive'||S.mode=='helm',foot=!drive&&S.mode!='ride'&&S.mode!='train';
+ if(rx||ry){S.yaw-=rx*2.6*dt;S.pitch=clamp(S.pitch-ry*1.7*dt,-1.3,1.3);S.lk=2}
+ PAD.x=lx;PAD.y=drive?bv(7)-bv(6):-ly;
+ gpHold('run','ShiftLeft',foot&&now[10]);gpHold('blk','KeyK',foot&&now[6]);gpHold('hb','Space',S.mode=='drive'&&now[5]);
+ if(foot&&now[7]&&!(S.punchT>0))gpTap('KeyJ');
+ if(pressed(0)){if(drive){if(action)action[1]()}else gpTap('KeyE')}
+ if(pressed(3)&&foot)gpTap('KeyE');
+ if(pressed(1)&&(S.mode=='drive'||S.mode=='ride'))S.mode=='ride'?(action&&action[1]()):gpTap('KeyG');
+ if(pressed(5)&&foot)gpTap('KeyQ');
+ if(pressed(4)){if(S.mode=='drive')gpTap('KeyH');else if(foot)gpTap('KeyF')}
+ if(pressed(2)){if(S.mode=='drive'){const e=$('eat');if(e&&e.style.display!='none'&&/Radio|📻/.test(e.textContent))e.click()}else if(foot)gpTap('KeyI')}
+ if(pressed(11))gpTap('KeyZ');
+ if(pressed(12))gpTap('KeyM');if(pressed(13)&&foot)gpTap('KeyC');if(pressed(14))gpTap('KeyP');if(pressed(15)&&foot)gpTap('KeyI');
+ if(pressed(9)){const m=$('chat');if(m&&m.style.display!='none')m.click()}}
+//GP_END
 let last=0,mt=0,ht=0,tt0=0;const cp=new T.Vector3();
-function step(dt){
- const fx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,fy=(keys.KeyW?1:0)-(keys.KeyS?1:0)+joy.y,ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);if(ax||ay){S.yaw-=ax*2.2*dt;S.pitch=clamp(S.pitch+ay*1.4*dt,-1.3,1.3);S.lk=2}
+function step(dt){try{gpPoll(dt)}catch(e){}
+ const fx=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x+PAD.x,-1,1),fy=clamp((keys.KeyW?1:0)-(keys.KeyS?1:0)+joy.y+PAD.y,-1,1),ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ay=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);if(ax||ay){S.yaw-=ax*2.2*dt;S.pitch=clamp(S.pitch+ay*1.4*dt,-1.3,1.3);S.lk=2}
  if(S.mode=='train'){cam.position.set(S.x,S.y+1.6,S.z);cam.rotation.set(S.pitch,S.yaw,0)}
  else if(S.mode=='ride')rideStep(dt);
  else if(S.mode=='helm')bfHelmStep(dt,fx,fy);
@@ -4044,7 +4090,7 @@ function step(dt){
 function frame(now){if(window.__halt)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||.016);last=now;
  if(S.mode=='title'){tt0+=dt*.05;const a=tt0+2.2;cam.position.set(-60+Math.cos(a)*330,120,30+Math.sin(a)*330);cam.lookAt(-40,14,-40);S.x=-40;S.z=-20;S.y=15}else step(dt);
  npc(dt);mpFrame(dt);light();try{wxApply(dt);skyApply()}catch(e){if(!window.__wxErr){window.__wxErr=1;console.warn('weather',e)}}if(S.mode!='in')sky.position.copy(cam.position);(window.__camO&&window.__camO(cam),highCam(cam),gfxRender());
- if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=guestFilter(findAction());const b=$('act');b.style.display=action&&!open?'block':'none';if(action&&b.textContent!=action[0])b.textContent=action[0];$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
+ if(S.mode=='title')return;mt+=dt;ht+=dt;if(mt>.07){mt=0;mpSend();if(S.mode!='in')mini();action=guestFilter(findAction());const b=$('act');b.style.display=action&&!open?'block':'none';if(action){const lb=(PAD.on?'Ⓐ ':'')+action[0];if(b.textContent!=lb)b.textContent=lb}$('out').style.display=S.mode=='drive'&&Math.abs(S.car.v)<2.5?'':'none';$('hb').style.display=S.mode=='drive'&&touch?'':'none';$('gar').style.display=S.mode=='walk'&&garage.length?'':'none';const sp=$('speed');sp.style.display=S.mode=='drive'?'block':'none';if(S.car)sp.innerHTML=Math.round(Math.hypot(S.car.v,S.car.sl||0)*2.237)+' <small>mph</small>';if(eg)eg.gain.value=S.mode=='drive'?.035:0,eng.frequency.value=S.car?42+Math.abs(S.car.v)*3.4:40}
  if(ht>.4){ht=0;hud();if(S.mode=='in')$('street').textContent=P[S.place].n;else{const n=nearRoad(S.x,S.z);$('street').textContent=n&&n[0][5]?(n[0][5].replace('52','US 52').replace('US US','US')):'Coal Grove'}}}
 async function start(){try{D=await(await fetch('town.json')).json();{const sb=D.b.find(b=>b.id=='subway');if(sb)sb.d=[-187.8,51.15,-.996,-.088,10.15]}{const gone=[[-978.4,265.4],[-996.2,243.1],[-995,275.7],[-1012.7,250.3],[-1032.3,246],[-1041.3,231.6],[-1034.6,188.8],[-1008.4,224.6],[-939.5,280.6],[-952.5,269.2]];D.houses=D.houses.filter(h=>!gone.some(([x,z])=>Math.abs(h[0]-x)<.2&&Math.abs(h[1]-z)<.2));D.areas.push({k:'parking',n:'',p:[-1042.97,245.71,-1058.51,222.41,-1045.2,213.53,-1029.66,236.83]},{k:'parking',n:'',p:[-1054.38,240.33,-1057.93,235.01,-1052.35,231.29,-1048.8,236.61]})}await new Promise(r=>setTimeout(r,30));build();populate();drawMap();try{await document.fonts.ready}catch(e){}
  spots=ents.filter(e=>e.id!='pantry').map(e=>({n:e.n,x:e.ox,z:e.oz,nx:e.nx,nz:e.nz}));for(const[n,x,z]of[['Football field',-118,-250],['High school',-30,-140],['Paul Porter Park',322,-140],['Sports complex',-115,470],['Boat Docks',-1056,249],['Vertiv',-1150,-1070],['Grove Motorsports',-158,8]])spots.push({n,x,z});

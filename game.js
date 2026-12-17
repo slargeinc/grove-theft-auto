@@ -1932,7 +1932,8 @@ function kestrelMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new
   q.box(f,x*(w/2-.05),.42,cz,.12,.32,.86,dark)}
  o.add(q.mesh(mat),W.mesh(mat,0),Hl.mesh(new T.MeshBasicMaterial({vertexColors:true}),0));return o}
 // ---- Graphics: filmic tone mapping, a living sky, ambient occlusion and quality settings ----
-const GFX={lvl:(()=>{try{const v=localStorage.gtaGfx;if(['low','medium','high'].includes(v))return v}catch(e){}return touch?'low':'medium'})(),rt:null,aoRT:null,blRT:null,fsq:null};
+const IS_XBOX=/Xbox/i.test(navigator.userAgent);
+const GFX={lvl:(()=>{try{const v=localStorage.gtaGfx;if(['low','medium','high'].includes(v)&&!(IS_XBOX&&v!='low'&&!localStorage.gtaGfxXb))return v}catch(e){}return touch||IS_XBOX?'low':'medium'})(),rt:null,aoRT:null,blRT:null,fsq:null};
 const GFXL={low:{pr:1,sh:1024,soft:false,ao:false,ns:0,box:75,rain:800,snow:600},medium:{pr:1.5,sh:2048,soft:true,ao:true,ns:10,box:75,rain:2000,snow:1500},high:{pr:2,sh:4096,soft:true,ao:true,ns:16,box:95,rain:3500,snow:2500}};
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 // sky: gradient, sun disc and glow, drifting clouds, stars at night, lightning flashes
@@ -1983,7 +1984,9 @@ function gfxApply(){const L=GFXL[GFX.lvl];R.setPixelRatio(Math.min(devicePixelRa
  scene.traverse(o=>{if(o.material){for(const m of[].concat(o.material))m.needsUpdate=true}});
  if(GFX.rt){GFX.rt.dispose();GFX.aoRT.dispose();GFX.blRT.dispose();GFX.rt=null}
  if(L.ao&&R.capabilities.isWebGL2&&R.capabilities.precision=='highp'){const s=new T.Vector2();R.getDrawingBufferSize(s);const dt=new T.DepthTexture(s.x,s.y);dt.type=T.FloatType;GFX.rt=new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:touch?0:4,depthTexture:dt});
-  GFX.aoRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});GFX.blRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});aoMat=makeAoMat(L.ns);if(!GFX.fsq){GFX.fsq=new T.Mesh(new T.PlaneGeometry(2,2));GFX.fsq.frustumCulled=false;FSS.add(GFX.fsq)}gfxSize()}
+  GFX.aoRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});GFX.blRT=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType});aoMat=makeAoMat(L.ns);if(!GFX.fsq){GFX.fsq=new T.Mesh(new T.PlaneGeometry(2,2));GFX.fsq.frustumCulled=false;FSS.add(GFX.fsq)}gfxSize();
+  // some browsers (Edge on Xbox) can't draw into this kind of buffer: fall back to plain rendering instead of a white screen
+  try{const gl=R.getContext();R.setRenderTarget(GFX.rt);const st=gl.checkFramebufferStatus(gl.FRAMEBUFFER);R.setRenderTarget(null);if(st!==gl.FRAMEBUFFER_COMPLETE){GFX.rt.dispose();GFX.aoRT.dispose();GFX.blRT.dispose();GFX.rt=null}}catch(e){try{R.setRenderTarget(null)}catch(x){}GFX.rt=null}}
  gfxBtn()}
 function gfxRender(){if(!GFX.rt){R.setRenderTarget(null);R.render(scene,cam);return}
  R.setRenderTarget(GFX.rt);R.render(scene,cam);
@@ -1993,7 +1996,7 @@ function gfxRender(){if(!GFX.rt){R.setRenderTarget(null);R.render(scene,cam);ret
 addEventListener('resize',()=>{if(GFX.rt)gfxSize()});
 function gfxBtn(){const b=$('gfxb');if(b)b.textContent='Graphics: '+GFX.lvl[0].toUpperCase()+GFX.lvl.slice(1)+' · tap to change'}
 (()=>{const m=$('hmb')||$('pvpb')||$('mutes');if(!m)return;const b=document.createElement('button');b.id='gfxb';b.type='button';b.style.cssText='margin-top:8px;width:100%;min-height:42px;border-radius:9px;font-weight:800;background:#eef0e6;color:#3a3d1f;box-shadow:inset 0 0 0 2px #3a3d1f';
- b.onclick=()=>{const o=['low','medium','high'];GFX.lvl=o[(o.indexOf(GFX.lvl)+1)%3];try{localStorage.gtaGfx=GFX.lvl}catch(e){}gfxApply();toast({low:'Low graphics: fastest, no ambient shading.',medium:'Medium graphics: soft shadows and ambient shading.',high:'High graphics: sharpest shadows and most detail. Needs a strong computer.'}[GFX.lvl],2600)};m.insertAdjacentElement('afterend',b);gfxBtn()})();
+ b.onclick=()=>{const o=['low','medium','high'];GFX.lvl=o[(o.indexOf(GFX.lvl)+1)%3];try{localStorage.gtaGfx=GFX.lvl;if(IS_XBOX)localStorage.gtaGfxXb=1}catch(e){}gfxApply();toast({low:'Low graphics: fastest, no ambient shading.',medium:'Medium graphics: soft shadows and ambient shading.',high:'High graphics: sharpest shadows and most detail. Needs a strong computer.'}[GFX.lvl],2600)};m.insertAdjacentElement('afterend',b);gfxBtn()})();
 // ---- Car radio: four stations of free music. Tap the 📻 button (it takes the Eat button's spot while you're in a vehicle) or press R.
 // Each station plays on its own clock like real radio, so tuning in drops you mid-song. Mission music takes over while it plays.
 // Credits for every track (with Creative Commons licenses) are in Menu > Radio credits.

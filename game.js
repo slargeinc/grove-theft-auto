@@ -2702,7 +2702,7 @@ function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!
    // a deckhand who's half-noticed something stops and stares at it
    if(looking&&f.sx!=null){const want=Math.atan2(f.sx-f.x,f.sz-f.z);let dh=want-f.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));f.h+=clamp(dh,-3*dt,3*dt)}else f.h=Math.atan2(dx,dz)+F.h;
    // the alert bar: being seen fills it (faster up close), hiding drains it; full means you're spotted
-   let seen=false,pd=99;if(onFoot&&Math.abs(S.y-BGD)<2.5&&!(typeof bfInside=='function'&&bfInside())){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=(pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
+   let seen=false,pd=99;if(onFoot&&Math.abs(S.y-BGD)<2.5&&!(typeof bfInside=='function'&&bfInside())){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=((pd<3&&fa>-.5)||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
    if(seen){const rate=pd<1.8?1.6:.15+.55*clamp(1-(pd-3)/8,0,1)+(pd<3?.3:0);if(!f.sus){f.sus=0;toastOnce(f)}f.sus+=rate*dt;f.sx=S.x;f.sz=S.z;f.susT=0}else if(f.sus){f.susT=(f.susT||0)+dt;if(f.susT>1)f.sus=Math.max(0,f.sus-.3*dt)}
    bgSusBar(f);if(f.sus>=1){f.sus=0;bgSusBar(f);bargeAlarm(f)}}
   else if(f.sus){f.sus=0;bgSusBar(f)}
@@ -3034,7 +3034,7 @@ function bfSlaveFoe(f,b,F,dt){if(!bfSlave())return false;const sn=BF.snap,i=BG.f
  // a swing aimed at me lands in my game
  const sk=q[7]|0;if(f.lastStrike==null)f.lastStrike=sk;if(sk>f.lastStrike){f.lastStrike=sk;if(q[6]===MP.sid&&S.mode=='walk'&&Math.hypot(S.x-f.x,S.z-f.z)<2.6){if(isBlock())snd(300,.1,'square',.08);else try{playerHurt(f.dmg||14)}catch(e){}}}
  // quiet runs: the alert bar fills from what this deckhand can see of me
- if(!BF.al&&st=='patrol'){let seen=false,pd=99;if(S.mode=='walk'&&Math.abs(S.y-BGD)<2.5&&!bfInside()&&!f.dis){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=(pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
+ if(!BF.al&&st=='patrol'){let seen=false,pd=99;if(S.mode=='walk'&&Math.abs(S.y-BGD)<2.5&&!bfInside()&&!f.dis){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=((pd<3&&fa>-.5)||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
   if(seen){const rate=pd<1.8?1.6:.15+.55*clamp(1-(pd-3)/8,0,1)+(pd<3?.3:0);f.sus=(f.sus||0)+rate*dt;f.susT=0}else if(f.sus){f.susT=(f.susT||0)+dt;if(f.susT>1)f.sus=Math.max(0,f.sus-.3*dt)}bgSusBar(f);if(f.sus>=1){f.sus=0;bgSusBar(f);bargeAlarm(f)}}
  else if(f.sus){f.sus=0;bgSusBar(f)}
  foePlace(f);return true}

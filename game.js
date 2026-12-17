@@ -3068,21 +3068,29 @@ function bfCgSlave(dt){const C=BF.cgs;if(!C)return;const a=C.a||[];if(!a.length&
  let close=false;BF.cg.forEach((c,i)=>{const q=a[i];if(c===S.car)return;const far=Math.hypot(q[0]-c.x,q[1]-c.z)>30,k=far?1:Math.min(1,dt*6);c.x=lerp(c.x,q[0],k);c.z=lerp(c.z,q[1],k);c.h+=Math.atan2(Math.sin(q[2]-c.h),Math.cos(q[2]-c.h))*Math.min(1,dt*6);c.v=q[3];boatPose(c,dt);if(c.lb)c.lb.visible=(performance.now()/250|0)%2==0;if(Math.hypot(S.x-c.x,S.z-c.z)<9)close=true});
  const slow=S.wanted>0&&!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
 // ---- quiet runs: put a deckhand down and his radio calls for him a little later; answer it on his body or the pilothouse calls it in
-const BF_RAD=30,BF_RAD_R=8;
+const BF_RAD=16,BF_RAD_R=8,BF_RAD_HOLD=5;
 function bfRadOn(){return BF.on&&BF.ap=='quiet'&&!BF.al}
 function bfRadTick(dt){const live=[];for(const f of BG.foes){if(f.st=='ko'&&!f.radSeen){f.radSeen=1;if(bfRadOn()){f.radT=BF_RAD;f.radD=0;snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120);toast('📻 Pilothouse: “Deck, you there? Check in.” The downed deckhand’s radio is calling. Answer it on his body.',4200)}}
   if(f.radT==null)continue;if(!bfRadOn()){f.radT=null;continue}
   if(f.radD>0){f.radD-=dt;if(f.radD<=0){snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120);toast('📻 Pilothouse: “Deck, you there? Check in.” A downed deckhand’s radio is calling. Answer it on his body.',4200)}continue}
   f.radT-=dt;live.push(f);if(f.radT<=(bfSlave()?-3:0)){f.radT=null;if(!bfSlave())bfAlarm('Nobody answered a downed deckhand’s radio.')}}
+ if(live.length)bfActHook();
+ // answering takes a 5-second hold on the action button; let go or walk off and you start over
+ const H=BF.radH;if(H){const f=H.f;if(f.radT==null){BF.radH=null}else{const held=!!(keys.KeyE||BF.actDown||(PAD.on&&(PAD.prev[0]||PAD.prev[3])));
+   const ok=S.mode=='walk'&&Math.hypot(S.x-f.x,S.z-f.z)<BF_RAD_R;if(!held||!ok){BF.radH=null;toast(ok?'You let go of the radio. Hold the button for 5 seconds to answer.':'Too far from his body to answer.',2200)}
+   else{H.t+=dt;if(H.t>=BF_RAD_HOLD){BF.radH=null;bfRadAnswer(f,true)}}}}
  bfRadBar(live)}
+function bfRadStart(f){if(BF.radH&&BF.radH.f===f)return;BF.radH={f,t:0};snd(700,.06,'square',.04)}
+// the touch/mouse action button: track whether it's still pressed
+function bfActHook(){const b=$('act');if(b&&!b.radHook){b.radHook=1;const dn=()=>{BF.actDown=1},up=()=>{BF.actDown=0};b.addEventListener('pointerdown',dn,true);for(const e of['pointerup','pointercancel','pointerleave'])b.addEventListener(e,up);addEventListener('pointerup',up)}}
 function bfRadFirst(){let b=null;for(const f of BG.foes)if(f.radT!=null&&!(f.radD>0)&&(!b||f.radT<b.radT))b=f;return b}
 function bfRadNear(){if(S.mode!='walk')return null;let b=null,bd=BF_RAD_R;for(const f of BG.foes){if(f.radT==null||f.radD>0)continue;const d=Math.hypot(S.x-f.x,S.z-f.z);if(d<bd&&Math.abs(S.y-(f.y||BGD))<3){bd=d;b=f}}return b}
-function bfRadAnswer(f,mine,nm){f.radT=null;f.radD=0;bfRadBar([]);if(mine){const i=BG.foes.indexOf(f);if(crewOn()&&i>=0)crewEv('bfr',i);snd(900,.08,'square',.05);toast('You key his radio and mumble: “All quiet back here.” “…Copy.”',2600)}else toast(`${nm||'A crew mate'} answered a downed deckhand’s radio.`,2400)}
+function bfRadAnswer(f,mine,nm){f.radT=null;if(BF.radH&&BF.radH.f===f)BF.radH=null;f.radD=0;bfRadBar([]);if(mine){const i=BG.foes.indexOf(f);if(crewOn()&&i>=0)crewEv('bfr',i);snd(900,.08,'square',.05);toast('You key his radio and mumble: “All quiet back here.” “…Copy.”',2600)}else toast(`${nm||'A crew mate'} answered a downed deckhand’s radio.`,2400)}
 // red countdown banner, like the lockup raid one
 function bfRadBar(live){let b=$('bfrad');const on=live.filter(f=>f.radT!=null);if(!on.length){if(b)b.style.display='none';return}
  if(!b){b=document.createElement('div');b.id='bfrad';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#b3121bdd;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.25 system-ui,sans-serif;pointer-events:none;box-shadow:0 0 0 2px #ff5a5a66';document.body.appendChild(b)}
  const f=on.reduce((a,c)=>c.radT<a.radT?c:a),t=Math.max(0,Math.ceil(f.radT)),d=Math.round(Math.hypot(S.x-f.x,S.z-f.z));
- b.style.display='block';b.textContent=`📻 Downed deckhand’s radio · 0:${String(t).padStart(2,'0')} to answer · ${d<=BF_RAD_R?'press E to answer':d+' m from his body'}`+(on.length>1?` · ${on.length} calling`:'');b.style.opacity=t<=10&&(performance.now()/300|0)%2?'.7':'1'}
+ const H=BF.radH&&BF.radH.f===f?BF.radH:null;b.style.display='block';b.textContent=`📻 Downed deckhand’s radio · 0:${String(t).padStart(2,'0')} to answer · ${H?'answering… '+'▮'.repeat(Math.floor(H.t))+'▯'.repeat(BF_RAD_HOLD-Math.floor(H.t))+' keep holding':d<=BF_RAD_R?'hold E for 5 s to answer':d+' m from his body'}`+(on.length>1?` · ${on.length} calling`:'');b.style.opacity=t<=10&&(performance.now()/300|0)%2?'.7':'1'}
 // ---- cameras, the jammer, the radio, and fights that run long
 function bfInside(){return BF.on&&BF.ap=='inside'&&BF.ins===MP.sid&&!BF.blown&&!BF.al}
 function bfAboard(){return S.mode=='walk'&&S.y>BGD-.7&&bgOnDeck(S.x,S.z)}
@@ -3112,7 +3120,7 @@ function bfMoveA(dt){const A=BG.A;
 function bfDropTow(){if(!BF.towing&&BF.tow!==MP.sid)return;BF.towing=null;if(BF.tow===MP.sid){BF.tow='';crewEv('bft','')}toast('You let go of the tow line.',2000)}
 // ---- things to do: container locks, the coupling, the jammer, the radio, the tow line
 function bfOffer(){if(!BF.on)return null;{const o=bfOffer2();if(o)return o}
- {const f=bfRadNear();if(f)return['Answer his radio',()=>bfRadAnswer(f,true)]}
+ {const f=bfRadNear();if(f)return[BF.radH&&BF.radH.f===f?'Keep holding…':'Answer his radio (hold 5 s)',()=>bfRadStart(f)]}
  if(BF.ap=='quiet'&&(BH.jam&&!crewMember()||(crewMember()&&CR.bh&&CR.bh.jam))){if(BF.jamT<=0&&BF.jamCD<=0&&S.mode=='drive'&&isBoat(S.car)&&Math.hypot(S.x-BG.T.x,S.z-BG.T.z)<110)return['Jam the barge cameras',bfJamGame]}
  if(S.mode=='drive'&&isBoat(S.car)){if(BF.ap=='quiet'&&BG.A.det&&!BF.tow){const[x,z]=bgWorld(0,90,BG.A);if(Math.hypot(S.x-x,S.z-z)<16)return['Throw a tow line',()=>{BF.tow=MP.sid;BF.towing=S.car;bfTowed();crewEv('bft',MP.sid);snd(500,.12);toast('Tow line’s on. Pull it down to the fence at the old coal dock.',4000)}]}if(BF.towing===S.car)return['Drop the tow line',bfDropTow];return null}
  if(!bfAboard())return null;const p=bgPartAt(S.x,S.z),F=bgF(p),[lx,lz]=bgLocal(S.x,S.z,F);
@@ -3218,7 +3226,7 @@ function bfEv(k,a,nm,lead){
 function bfSend(o){if(bfSyncOn()&&!crewMember()&&BG.on){o.bgd=bfSnapFoes();if(BF.dock&&BF.dock.some(g=>FOES.includes(g)&&g.st!='ko'))o.dgd=bfSnapDock();o.cgd=BF.cg.map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),+c.h.toFixed(2),+(c.v||0).toFixed(1)])}if(BF.on&&BF.helm===MP.sid)o.bgt=[+BG.T.x.toFixed(1),+BG.T.z.toFixed(1),+BG.T.h.toFixed(3)];if(BF.on&&BF.tow===MP.sid&&BG.A.det)o.bga=[+BG.A.x.toFixed(1),+BG.A.z.toFixed(1),+BG.A.h.toFixed(3)]}
 function bfRecv(){if(bfSlave()){const L=leadPeer(),pr=L&&L.presence;if(pr&&Array.isArray(pr.bgd))BF.snap=pr.bgd;if(pr&&Array.isArray(pr.dgd))BF.dsnap=pr.dgd;if(pr&&Array.isArray(pr.cgd))BF.cgs={a:pr.cgd,t:performance.now()}}if(BF.on&&BF.helm&&BF.helm!==MP.sid){const p=peerBySid(BF.helm),g=p&&p.presence&&p.presence.bgt;if(Array.isArray(g)&&g.length==3)BF.remT={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}if(!BF.on||!BG.A.det||BF.tow===MP.sid||!BF.tow)return;const p=peerBySid(BF.tow),g=p&&p.presence&&p.presence.bga;if(Array.isArray(g)&&g.length==3)BF.remA={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}
 // ---- what to do next
-function bfNext(){if(!BF.on)return null;{const f=bfRadFirst();if(f)return{x:f.x,z:f.z,t:`📻 A downed deckhand’s radio is calling. Get within 8 m of his body and answer it (${Math.max(0,Math.ceil(f.radT))} s).`}}const[ax,az]=bgWorld(0,60,BG.A);{const n=bfNext2(ax,az);if(n)return n}
+function bfNext(){if(!BF.on)return null;{const f=bfRadFirst();if(f)return{x:f.x,z:f.z,t:`📻 A downed deckhand’s radio is calling. Get within 8 m of his body and hold the action button for 5 seconds to answer (${Math.max(0,Math.ceil(f.radT))} s).`}}const[ax,az]=bgWorld(0,60,BG.A);{const n=bfNext2(ax,az);if(n)return n}
  if(!bfAboard()&&!BF.open)return{x:BG.T.x,z:BG.T.z,t:BF.jamT>0?'Get aboard the barge. The cameras are jammed.':'Catch the barge. The boat’s driver jams its cameras from the wheel; then climb aboard from the boat. The box is on the front barge.'};
  if(!BF.open)return{x:ax,z:az,t:'Find the right container on the front barge: cut the locks. If you drop a deckhand, answer his radio when it calls.'};
  if(!BG.A.det){const[x,z]=bgWorld(4.75,30);return{x,z,t:'Cut the front barge loose at the coupling between the two barges.'}}

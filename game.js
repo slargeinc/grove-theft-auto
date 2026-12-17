@@ -2449,7 +2449,7 @@ function realBuild(){let b=null,bd=1e9;for(const h of D.houses){const d=Math.hyp
  g.position.set(x,ground(x,z),z);g.rotation.y=Math.atan2(rx,rz);world.add(g);REAL.g=g;addOBB(x,z,0,.3,.3,ground(x,z)-1,ground(x,z)+2)}
 // ---- Don "Kingpin" Klaiber: posted up in a booth at the Freez-Ett. New players see him first.
 // He sends you for a weapon, then hands you product for a first deal ($200 when you report back), then points you to The Realist.
-// After that he has a deal every 10 minutes (of real time) at a random spot in town, for $500.
+// After that he has a deal every 10 minutes (of real time) at a random spot in town, for $400.
 // KP.st 0 = haven't met him, 1 = met (weapon, then first deal), 2 = first deal paid and he sent you to The Realist
 // KP.d  0 = no deal out, 1 = carrying his product to a buyer, 2 = deal done, go get paid.  KP.n = deals finished
 const KP={st:0,told:0,armed:0,d:0,n:0,next:0,dr:'',spot:null};
@@ -2478,7 +2478,7 @@ function kpUI(){const H='<h2>Don “Kingpin” Klaiber</h2>',B=(t,id,p)=>`<butto
  const giveFirst=()=>{if(!kpStart())return;show(`<p>He looks at what you’re carrying and nods slow. “Now you look like you mean it.”</p><p>“Before I put you on with anybody, I gotta see you can move product.” He slides you ${dn()[0]} under the table. “Got a buyer waiting ${where()}. Hand it off, and come back here. I’ll pay you two hundred.”</p><p>“And keep your eyes open. Not everybody out there is happy with what they get.”</p>`,B('I got it','kx',1));
   snd(660,.12);$('kx').onclick=()=>{dlg('menu',false);toast(`Take the ${dn()[1]} to the buyer ${where()}. It’s marked on your map, and it’s in your inventory.`,4600)}};
  // paying out a finished deal
- if(KP.d==2){const first=KP.st<2,pay=first?200:500;S.money+=pay;save();hud();KP.d=0;KP.n=(KP.n|0)+1;KP.next=Date.now()+KP_CD;KP.dr='';KP.spot=null;snd(990,.2);setTimeout(()=>snd(1320,.25),140);
+ if(KP.d==2){const first=KP.st<2,pay=first?200:400;S.money+=pay;save();hud();KP.d=0;KP.n=(KP.n|0)+1;KP.next=Date.now()+KP_CD;KP.dr='';KP.spot=null;snd(990,.2);setTimeout(()=>snd(1320,.25),140);
   if(first){KP.st=2;kpSave();show(`<p>He counts out ${money(pay)} and pushes it across the table. “${KP.bad?'Heard it got ugly out there. You handled it. That’s what I need to see.':'Clean. That’s what I like.'}”</p><p>“Listen. There’s a man named McGuire. Everybody calls him The Realist. He runs the streets around here. Nothing moves in Coal Grove without him hearing about it.”</p><p>“You want to make real money, working for him is where you start. His place is on Memorial Street. I marked it for you. Tell him Kingpin sent you.”</p><p>“And when you need some extra, swing back by. I’ll have more work.”</p>`,B('I’m on it','kx',1));
    $('kx').onclick=()=>{dlg('menu',false);toast('The Realist’s place on Memorial Street is marked on your map.',4200)};return}
   kpSave();show(`<p>He slides ${money(pay)} across the table. “${KP.bad?'They tried you, huh? Their loss.':'Smooth. Good work.'}” He goes back to his footlong. “Give it a little while. I’ll have something else.”</p>`,B('Bet','kx',1));close('kx');return}

@@ -581,7 +581,11 @@ const muteKey=p=>'n:'+nameOf(p).toLowerCase();
 function logLine(who,text){const d=document.createElement('div'),b=document.createElement('b');b.textContent=who+': ';d.append(b,document.createTextNode(text));const L=$('log');L.append(d);while(L.children.length>5)L.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700)},14000)}
 function say(s){s=clean(s);if(!s)return;MP.msg={s,t:Date.now()};MP.lastSent='';try{mpSend()}catch(e){}logLine('You',s);snd(660,.08)}
 function muteList(){const m=$('mutes');m.replaceChildren();const ps=[...MP.peers.values()].filter(p=>p.obj);const h3=document.createElement('p');h3.textContent='Players in town';h3.style.fontWeight='700';m.append(h3);{const row=document.createElement('div');row.className='row';const n=document.createElement('b');n.textContent=MP.nick+' (you)';row.append(n);m.append(row)}for(const p of ps){const row=document.createElement('div');row.className='row';const n=document.createElement('b');n.textContent=nameOf(p);const b=document.createElement('button');const k=muteKey(p);b.textContent=MP.mute.has(k)?'Unmute':'Mute';b.onclick=()=>{MP.mute.has(k)?MP.mute.delete(k):MP.mute.add(k);try{localStorage.cgmute=JSON.stringify([...MP.mute])}catch(e){}if(MP.mute.has(k)&&p.obj&&p.obj.bub){p.obj.g.remove(p.obj.bub);p.obj.bub=null}muteList()};row.append(n,b);m.append(row)}}
-function chatOpen(){if(open)return;muteList();dlg('say',1);setTimeout(()=>{try{$('sayi').focus()}catch(e){}},50)}
+function chatOpen(){if(open)return;const kb=window.event&&window.event.type=='keydown';muteList();dlg('say',1);
+ // Escape closes the menu even while typing in it
+ for(const id of['sayi','namei']){const i=$(id);if(i&&!i.escHook){i.escHook=1;i.addEventListener('keydown',e=>{if(e.key=='Escape'){e.preventDefault();i.blur();dlg('say',0)}})}}
+ // only jump into the chat box when chat was opened from the keyboard, not from the Menu button
+ if(kb)setTimeout(()=>{try{$('sayi').focus()}catch(e){}},50)}
 function hexOf(c){return c?'#'+c.m.children[0].geometry.attributes.color.array.slice(0,3).reduce((a,v)=>a+Math.round(v*255).toString(16).padStart(2,'0'),''):''}
 function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex)c.hex=hexOf(c);const now=Date.now();
  // estimate own velocity (smoothed) so other players can predict movement between updates

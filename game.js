@@ -3091,6 +3091,11 @@ function bfRadBar(live){let b=$('bfrad');const on=live.filter(f=>f.radT!=null);i
  if(!b){b=document.createElement('div');b.id='bfrad';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 126px);left:12px;width:min(320px,calc(100vw - 154px));z-index:12;background:#b3121bdd;color:#fff;border-radius:10px;padding:7px 10px;font:800 13px/1.25 system-ui,sans-serif;pointer-events:none;box-shadow:0 0 0 2px #ff5a5a66';document.body.appendChild(b)}
  const f=on.reduce((a,c)=>c.radT<a.radT?c:a),t=Math.max(0,Math.ceil(f.radT)),d=Math.round(Math.hypot(S.x-f.x,S.z-f.z));
  const H=BF.radH&&BF.radH.f===f?BF.radH:null;b.style.display='block';b.textContent=`📻 Downed deckhand’s radio · 0:${String(t).padStart(2,'0')} to answer · ${H?'answering… '+'▮'.repeat(Math.floor(H.t))+'▯'.repeat(BF_RAD_HOLD-Math.floor(H.t))+' keep holding':d<=BF_RAD_R?'hold E for 5 s to answer':d+' m from his body'}`+(on.length>1?` · ${on.length} calling`:'');b.style.opacity=t<=10&&(performance.now()/300|0)%2?'.7':'1'}
+// deckhands still standing on the front barge once it's cut loose
+function bfFrontAlive(){return BG.foes.filter(f=>FOES.includes(f)&&f.st!='ko'&&(f.nst||'')!='ko'&&(bgPartAt(f.x,f.z)||f.bg.p)=='A')}
+function bfFrontLeft(){if(!BF.on||BF.al||!BG.A.det||BF.tow)return;const n=bfFrontAlive().length;if(!n)return;
+ const boat=S.mode=='drive'&&S.car&&isBoat(S.car);
+ bfBig(`${n} deckhand${n>1?'s are':' is'} still on the front barge.<div style="font-size:15px;font-weight:700">${boat?'Get aboard it and t':'T'}ake ${n>1?'them':'him'} out from behind with Assassinate before you tow it.</div>`,6000);snd(660,.12,'square',.05)}
 // ---- assassination: sneak up right behind a deckhand who hasn't noticed you and take him out without a sound reaching the others
 function bfStabFoe(){if(!BF.on||BF.al||S.mode!='walk'||!bfAboard())return null;let b=null,bd=2.1;
  for(const f of BG.foes){if(!FOES.includes(f)||f.st=='ko'||(f.nst&&f.nst!='patrol')||(!f.nst&&f.st!='patrol'))continue;
@@ -3147,7 +3152,7 @@ function bfBomb(o,e,remote){if(BF.bombT&&!remote)return;if(!remote&&crewOn())cre
   if(grp){const[wx,wz]=bgWorld(o.x,lz,bgF(o.p));const d=Math.hypot(S.x-wx,S.z-wz);if(d<3.2&&S.mode=='walk'){const hit=Math.round(30*(1-d/3.2))+10;try{playerHurt(hit)}catch(x){}toast('Too close! The blast knocks you back.',2000)}
    if(!remote)for(const g of BG.foes)if(FOES.includes(g)&&g.st!='ko'&&Math.hypot(g.x-wx,g.z-wz)<3.5)try{foeKO(g)}catch(x){}}
   if(!remote)bfOpened(o.k)},3000)}
-function bfDetach(mine){if(BG.A.det)return;BG.A.det=1;BG.A.v=0;BF.det=1;if(mine){crewEv('bfd',1);snd(260,.3,'square',.08);setTimeout(()=>snd(180,.4,'square',.08),250);toast('The couplings are off. Now get a boat on the front barge’s bow, throw a tow line, and pull it away from the tow.',5000)}}
+function bfDetach(mine){if(BG.A.det)return;BG.A.det=1;BG.A.v=0;BF.det=1;setTimeout(bfFrontLeft,3800);if(mine){crewEv('bfd',1);snd(260,.3,'square',.08);setTimeout(()=>snd(180,.4,'square',.08),250);toast('The couplings are off. Now get a boat on the front barge’s bow, throw a tow line, and pull it away from the tow.',5000)}}
 // once a tow line is on, the front barge goes wherever the boat pulls it, and the Ella Mae stops dead
 function bfTowed(){if(BF.towed)return;BF.towed=1;BG.freeze=BG.s;BG.A.v=0}
 // the bolt cutters: stop the swinging needle in the green three times
@@ -3237,7 +3242,7 @@ function bfEv(k,a,nm,lead){
 function bfSend(o){if(bfSyncOn()&&!crewMember()&&BG.on){o.bgd=bfSnapFoes();if(BF.dock&&BF.dock.some(g=>FOES.includes(g)&&g.st!='ko'))o.dgd=bfSnapDock();o.cgd=BF.cg.map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),+c.h.toFixed(2),+(c.v||0).toFixed(1)])}if(BF.on&&BF.helm===MP.sid)o.bgt=[+BG.T.x.toFixed(1),+BG.T.z.toFixed(1),+BG.T.h.toFixed(3)];if(BF.on&&BF.tow===MP.sid&&BG.A.det)o.bga=[+BG.A.x.toFixed(1),+BG.A.z.toFixed(1),+BG.A.h.toFixed(3)]}
 function bfRecv(){if(bfSlave()){const L=leadPeer(),pr=L&&L.presence;if(pr&&Array.isArray(pr.bgd))BF.snap=pr.bgd;if(pr&&Array.isArray(pr.dgd))BF.dsnap=pr.dgd;if(pr&&Array.isArray(pr.cgd))BF.cgs={a:pr.cgd,t:performance.now()}}if(BF.on&&BF.helm&&BF.helm!==MP.sid){const p=peerBySid(BF.helm),g=p&&p.presence&&p.presence.bgt;if(Array.isArray(g)&&g.length==3)BF.remT={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}if(!BF.on||!BG.A.det||BF.tow===MP.sid||!BF.tow)return;const p=peerBySid(BF.tow),g=p&&p.presence&&p.presence.bga;if(Array.isArray(g)&&g.length==3)BF.remA={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}
 // ---- what to do next
-function bfNext(){if(!BF.on)return null;{const f=bfRadFirst();if(f)return{x:f.x,z:f.z,t:`📻 A downed deckhand’s radio is calling. Get within 5 m of his body and hold the action button for 5 seconds to answer (${Math.max(0,Math.ceil(f.radT))} s).`}}const[ax,az]=bgWorld(0,60,BG.A);{const n=bfNext2(ax,az);if(n)return n}
+function bfNext(){if(!BF.on)return null;{const f=bfRadFirst();if(f)return{x:f.x,z:f.z,t:`📻 A downed deckhand’s radio is calling. Get within 5 m of his body and hold the action button for 5 seconds to answer (${Math.max(0,Math.ceil(f.radT))} s).`}}if(BG.A.det&&!BF.tow&&!BF.al){const L=bfFrontAlive();if(L.length){const f=L.reduce((a,c)=>Math.hypot(c.x-S.x,c.z-S.z)<Math.hypot(a.x-S.x,a.z-S.z)?c:a);return{x:f.x,z:f.z,t:`${L.length} deckhand${L.length>1?'s are':' is'} still on the front barge. Sneak up behind ${L.length>1?'them':'him'} and Assassinate before you tow it.`}}}const[ax,az]=bgWorld(0,60,BG.A);{const n=bfNext2(ax,az);if(n)return n}
  if(!bfAboard()&&!BF.open)return{x:BG.T.x,z:BG.T.z,t:BF.jamT>0?'Get aboard the barge. The cameras are jammed.':'Catch the barge. The boat’s driver jams its cameras from the wheel; then climb aboard from the boat. The box is on the front barge.'};
  if(!BF.open)return{x:ax,z:az,t:'Find the right container on the front barge: cut the locks. If you drop a deckhand, answer his radio when it calls.'};
  if(!BG.A.det){const[x,z]=bgWorld(4.75,30);return{x,z,t:'Cut the front barge loose at the coupling between the two barges.'}}

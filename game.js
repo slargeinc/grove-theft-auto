@@ -401,7 +401,7 @@ function hbDecalTex(flip){const cv=document.createElement('canvas');cv.width=512
  // the eye: an angry red slit (it also glows on its own at night)
  g.shadowColor='#ff2020';g.shadowBlur=16;g.fillStyle='#ff1c1c';g.beginPath();g.moveTo(200,138);g.lineTo(254,120);g.lineTo(240,146);g.closePath();g.fill();g.shadowBlur=0;
  const t=new T.CanvasTexture(cv);t.anisotropy=4;return t}
-let HB_TEX=null;const HB_SIDE=-1; // -1 = the driver's (left) side
+let HB_TEX=null;const HB_SIDE=1; // 1 = the passenger side as seen in the game
 function hellbirdMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new T.Group(),{w,l}=KINDS.hellbird,hw=w/2,dark='#141517',trim='#26282c',chrome='#c9ced4',glass='#1c262e';
  const nz=l/2,tz=-l/2;
  // lower body: long, slab-sided, with flared arches

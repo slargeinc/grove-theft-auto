@@ -594,7 +594,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  const moved=L&&((o.ty&&(!MP.lty||Math.hypot(o.ty[0]-MP.lty[0],o.ty[1]-MP.lty[1])>1.2))||Math.hypot(g.x-L.x-(L.vx*(now-MP.ls)/1000),g.z-L.z-(L.vz*(now-MP.ls)/1000))>.6||Math.abs(Math.atan2(Math.sin(g.h-L.h),Math.cos(g.h-L.h)))>.12||(g.m=='i'&&L.m=='i'&&Math.hypot(g.ix-(L.ix??g.ix),g.iz-(L.iz??g.iz))>.25)||(vx==0&&vz==0)!=(L.vx==0&&L.vz==0));
  const gap=now-(MP.ls||0),rid=g.m=='r';
  const fight=g.m=='w'&&o.pv&&[...MP.peers.values()].some(p=>p.obj&&p.presence&&p.presence.pv&&Math.hypot(p.obj.x-S.x,p.obj.z-S.z)<15);
- if(big||(!rid&&moved&&gap>(fight?90:180))||(!rid&&!still&&gap>500)||gap>5000||(o.cp&&gap>200)||(!!o.cp!=!!MP.hadCp)||(o.wn|0)!=(MP.lwn|0)||!!o.af!=!!MP.laf||!!o.bz!=!!MP.lbz){MP.hadCp=!!o.cp;MP.lwn=o.wn|0;MP.laf=!!o.af;MP.lbz=!!o.bz;MP.lg=g;MP.lf=o.who.f;MP.lpv=o.pv;MP.ldr=o.dr;MP.lhp=o.hp;MP.lw=o.w;MP.ln=o.n;MP.lm=MP.msg&&MP.msg.t;MP.lastSent='x';MP.ls=now;MP.lty=o.ty;try{MP.room.presence(o)}catch(e){}}}
+ if(big||(!rid&&moved&&gap>(fight?90:180))||(!rid&&!still&&gap>500)||gap>5000||(o.cp&&gap>200)||(o.bgd&&gap>150)||(!!o.cp!=!!MP.hadCp)||(o.wn|0)!=(MP.lwn|0)||!!o.af!=!!MP.laf||!!o.bz!=!!MP.lbz){MP.hadCp=!!o.cp;MP.lwn=o.wn|0;MP.laf=!!o.af;MP.lbz=!!o.bz;MP.lg=g;MP.lf=o.who.f;MP.lpv=o.pv;MP.ldr=o.dr;MP.lhp=o.hp;MP.lw=o.w;MP.ln=o.n;MP.lm=MP.msg&&MP.msg.t;MP.lastSent='x';MP.ls=now;MP.lty=o.ty;try{MP.room.presence(o)}catch(e){}}}
 function mpFrame(dt){if(!MP.room)return;let n=0;const now=Date.now();for(const[id,p]of MP.peers){if(now-p.seen>12000){drop(id);continue}const g=p.presence&&p.presence.g;if(!g||typeof g.x!='number'||!isFinite(g.x+g.z+g.y+g.h))continue;n++;
   if(!p.obj){const who=p.presence.who,col=typeof who?.c=='string'&&/^#[0-9a-f]{6}$/i.test(who.c)?who.c:'#2b6cb0',gr=new T.Group(),body=person(col,'#2b2320');gr.add(body);const nm=nameOf(p),lb=label(nm,'#00693e');lb.position.y=2.45;gr.add(lb);world.add(gr);p.obj={g:gr,lb,nm,car:null,ck:'',x:g.x,y:g.y,z:g.z,h:g.h,bub:null,bt:0,mt:p.presence.msg&&p.presence.msg.t||-1}}
   const o=p.obj,nm=nameOf(p);{const w=p.presence.who,fk=(w&&typeof w.f=='string'?w.f:'')+'|'+(w&&w.c);if(o.fk!==fk){const old=o.g.children[0],nb=fitBody(fitParse(w&&w.f,typeof w?.c=='string'&&/^#[0-9a-f]{6}$/i.test(w.c)?w.c:'#2b6cb0'));nb.visible=old.visible;nb.position.copy(old.position);nb.rotation.copy(old.rotation);old.parent=null;nb.parent=o.g;o.g.children[0]=nb;o.fk=fk;if(o.car)riderFit(o.car,fitParse(w&&w.f,(typeof w?.c=='string'&&/^#[0-9a-f]{6}$/i.test(w.c)?w.c:'#2b6cb0')))}}if(nm!=o.nm){o.g.remove(o.lb);o.lb=label(nm,'#00693e');o.lb.position.y=o.car?3.2:2.45;o.g.add(o.lb);o.nm=nm}
@@ -843,7 +843,7 @@ function playerHurt(n){S.stT=0;if(S.armor>0){const a=Math.min(S.armor,n);S.armor
 function knockedOut(){try{if(BF.on&&!crewMember()){bfClean();crewEv('bff',1);setTimeout(()=>toast('The barge job fell apart. Your setups are still good: try it again another night.',5000),3500)}}catch(e){}try{cornFail('You got knocked out.')}catch(e){}if(S.mode=='in'){for(const f of FOES.filter(f=>f.room))foeRemove(f);S.pendingWanted=0;S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.mode='walk'}const pk=pvpKOdrop(),lost=S.drugs,take=pk?0:Math.min(S.money,20+Math.floor(Math.random()*31));S.money-=take;S.hLoot=0;S.hot=0;try{if(H.dhot){H.drill=0;H.dhot=0;heistSave()}}catch(e){}if(TRK)TRK.alarmT=0;S.drugs=0;drugSave();save();S.hp=60;S.hpT=99;S.blockM=S.blockT=0;
  for(const f of FOES)if(f.st!='ko')f.st='home';S.x=-252;S.z=-108;S.y=ground(S.x,S.z);[S.x,S.z]=hit(S.x,S.z,.5,S.y);S.yaw=PI;S.pitch=0;hud();
  $('heistb').innerHTML=`<h2>Knocked out</h2>${pk?`<p>${pk.by} knocked you out${lost?` and you dropped ${lost} package${lost>1?'s':''} where you fell`:''}. You came to on the bench outside the Village Hall.</p>`:`<p>You came to on the bench outside the Village Hall. Somebody went through your pockets: ${money(take)}${lost?` and ${lost} package${lost>1?'s':''}`:''} gone.</p>`}<div class="act"><button id="hgo" class="p">Get up</button></div>`;dlg('heist',true);$('hgo').onclick=()=>dlg('heist',false)}
-function foeKO(f,byCar){if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=0;f.m.bang.visible=false;f.m.bar.visible=false;f.m.arm.rotation.x=0;f.m.o.rotation.set(-PI/2,f.h,0);f.m.o.position.y=f.y+.15;snd(70,.35,'sine',.3);
+function foeKO(f,byCar){if(f.bg&&typeof bfFoeKO=='function')try{bfFoeKO(f)}catch(e){}if(f.onKO){const k=f.onKO;f.onKO=null;k()}f.st='ko';f.t=0;f.m.bang.visible=false;f.m.bar.visible=false;f.m.arm.rotation.x=0;f.m.o.rotation.set(-PI/2,f.h,0);f.m.o.position.y=f.y+.15;snd(70,.35,'sine',.3);
  if(byCar&&f.loot>0&&!f.room&&!S.carTip){S.carTip=1;toast('Run them over and the drugs get crushed. Fight them on foot to get the goods.',3600)}if(f.loot>0&&!f.room&&!byCar){const dt=dkRoll(),m=pkgMesh();const L={x:f.x+.4,z:f.z+.3,y:ground(f.x+.4,f.z+.3,f.y+1),n:f.loot,m,dt,rd:!!(REAL.m==1&&f.g&&f.g===realH()),gang:!!(f.g&&f.g.gang&&!f.g.mission&&!f.guard)};m.position.set(L.x,L.y+.02,L.z);LOOT.push(L);if(!S.lootTip){S.lootTip=1;toast('They dropped something. Walk over and pick it up.',3200)}}
  }
 // picking up a street gang's drugs draws one star, unless your face is covered by the shiesty mask from The Realist
@@ -858,7 +858,7 @@ const fightSpace=()=>S.mode=='in'?'room':S.mode=='walk'?'world':null;
 function roomPush(x,z){x=clamp(x,-RM.w/2+.4,RM.w/2-.4);z=clamp(z,-RM.d/2+.6,RM.d/2-.4);for(const[ox,oz,w,d]of RM.obs){const a=x-ox,b=z-oz,ex=w-Math.abs(a),ez=d-Math.abs(b);if(ex>0&&ez>0){if(ex<ez)x=ox+Math.sign(a||1)*w;else z=oz+Math.sign(b||1)*d}}return[x,z]}
 function punch(){const sp=fightSpace();if(!sp||open||S.punchT>0||isBlock())return;if(S.weapon=='none'){S.weapon='fists';gearSave();gearUI();toast('Fists up',800)}const W=wpn(),inR=sp=='room',PX=inR?S.ix:S.x,PZ=inR?S.iz:S.z;S.punchT=W.cd;fistT=.16;fistSide=S.weapon=='fists'?fistSide^1:1;snd(240,.07,'sawtooth',.04);S.energy=Math.max(0,S.energy-.3);
  const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let best=null,bd=W.range;for(const f of FOES){if(f.st=='ko'||!!f.room!==inR)continue;const dx=f.x-PX,dz=f.z-PZ,d=Math.hypot(dx,dz);if(d<bd&&(inR||Math.abs(f.y-S.y)<1.6)&&(dx*fx+dz*fz)/(d||1)>W.cone){bd=d;best=f}}
- if(!best){if(!inR&&!pvpPunch())pedPunch(W,PX,PZ);return}if(W.taser){taserHit(best);return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=W.dmg+(counter?W.counter:0);f.hp-=dmg;const d=bd||1;const kb=W.kb||.45;f.x+=(f.x-PX)/d*kb;f.z+=(f.z-PZ)/d*kb;[f.x,f.z]=inR?roomPush(f.x,f.z):hit(f.x,f.z,.35,f.y);
+ if(!best){if(!inR&&!pvpPunch())pedPunch(W,PX,PZ);return}if(W.taser){taserHit(best);return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=W.dmg+(counter?W.counter:0);f.hp-=dmg;if(f.bg&&typeof bfFoeHit=='function')bfFoeHit(f,dmg);const d=bd||1;const kb=W.kb||.45;f.x+=(f.x-PX)/d*kb;f.z+=(f.z-PZ)/d*kb;[f.x,f.z]=inR?roomPush(f.x,f.z):hit(f.x,f.z,.35,f.y);
  snd(counter?W.sound+30:W.sound,.16,'square',.14);snd(60,.18,'sine',.22);if(counter){toast('Counter!',800)}if(f.st=='idle'||f.st=='home'||f.st=='patrol')f.st='chase';
  if(f.hp<=0){foeKO(f,false);return}if(inter){f.st='stun';f.t=.55;f.m.bang.visible=false;f.m.arm.rotation.x=0}foeBar(f)}
 function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);S.punchT=Math.max(0,S.punchT-dt);S.hpT+=dt;if(S.hpT>5&&S.hp<100){S.hp=Math.min(100,S.hp+dt*4);if((S.hp|0)%5==0)hud()}
@@ -1400,7 +1400,7 @@ Object.assign(WEAPONS,{
 #fists[data-w=knife] .wp::after{content:"";position:absolute;left:-4px;top:95px;width:24px;height:90px;border-radius:5px;background:#2b2018;box-shadow:0 0 0 3px #120c08}
 #fists[data-w=taser] .wp{display:block;width:46px;height:110px;bottom:120px;border-radius:10px;background:linear-gradient(90deg,#1d1d1d,#3c3c3c 50%,#1d1d1d);box-shadow:inset 0 14px 0 #f2c400,0 0 0 3px #000}
 #fists[data-w=taser] .wp::after{content:"";position:absolute;left:12px;top:-14px;width:22px;height:14px;background:#2a2a2a;box-shadow:0 0 0 3px #000}`;document.head.append(st)}
-function taserHit(f){snd(1900,.22,'square',.08);snd(2600,.15,'sawtooth',.05);if(f.hg){f.hp=0;foeKO(f,false);toast('Guard down. Nobody heard a thing.',2200);return}f.hp-=15;if(f.hp<=0){foeKO(f,false);return}f.st='stun';f.t=2.5;f.m.bang.visible=false;f.m.arm.rotation.x=0;foeBar(f);toast('Zapped!',700)}
+function taserHit(f){snd(1900,.22,'square',.08);snd(2600,.15,'sawtooth',.05);if(f.hg){f.hp=0;foeKO(f,false);toast('Guard down. Nobody heard a thing.',2200);return}f.hp-=15;if(f.bg&&typeof bfFoeHit=='function')bfFoeHit(f,15);if(f.hp<=0){foeKO(f,false);return}f.st='stun';f.t=2.5;f.m.bang.visible=false;f.m.arm.rotation.x=0;foeBar(f);toast('Zapped!',700)}
 // --- houses you can buy; owning any one unlocks Jeremy's jobs
 const HOMES={small:{n:'Small house on Lane Street',price:3250,x:250.6,z:-114.0,w:8,d:7},mid:{n:'House on Riverside Drive',price:4000,x:-427.9,z:803.7,w:11,d:9},big:{n:'The big house on High Street',price:12000}};
 let OWN=null;try{OWN=localStorage.gtaHome||null}catch(e){}if(!HOMES[OWN])OWN=null;
@@ -2694,6 +2694,7 @@ const BG_GRP={gang:{n:'Barge crew',shirt:'#d9661f',hat:'#24313c'},say:'Deckhand:
 function bargeCrew(extra){BG_GRP.yelled=0;BG.alert=0;BG.foes=[];const n=extra===true?5:extra||4;(n>=6?BG_LOOPS:BG_LOOPS.slice(1,1+n)).forEach((L,i)=>{const p=L.every(q=>q[1]>30)?'A':'T',[x,z]=bgWorld(L[0][0],L[0][1],bgF(p)),f=addFoe(x,z,{x,z},BG_GRP,false);f.hp=f.max=90;f.spd=4.4;f.noCar=1;f.loot=0;f.y=BGD;(i%2?giveBat:givePipe)(f);foeBar(f);f.bg={L,i:1,lp:[L[0][0],L[0][1]],wait:0,p};f.st='patrol';BG.foes.push(f)})}
 function bgCrewTick(dt){const onFoot=S.mode=='walk';for(const f of BG.foes){if(!FOES.includes(f))continue;const b=f.bg,F=bgF(b.p);
   if(f.st=='idle'&&!BG.alert){b.wait+=dt;if(b.wait>1.5){f.st='patrol';b.wait=0}}
+  if(typeof bfSlaveFoe=='function'&&bfSlaveFoe(f,b,F,dt)){const l=bgLocal(f.x,f.z,F);b.lp[0]=l[0];b.lp[1]=l[1];f.post={x:f.x,z:f.z};continue}
   if(typeof bfLoudCrew=='function'&&bfLoudCrew(f,b,F,dt)){}
   else if(f.st=='patrol'&&f.dis&&bgDisStep(f,b,F,dt)){}
   else if(f.st=='patrol'){const looking=(f.sus||0)>.45;const tg=b.L[b.i],dx=tg[0]-b.lp[0],dz=tg[1]-b.lp[1],d=Math.hypot(dx,dz);if(!looking){if(d<.15)b.i=(b.i+1)%b.L.length;else{const st=Math.min(d,1.5*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}}
@@ -2944,7 +2945,7 @@ function bfStart(ap,ins){const w=bfCanStart();if(w){toast(w,3200);return}
  const t0=Date.now(),s0=ap=='inside'?Math.max(0,bfDockPath().sd-820):Math.max(0,bargeNearS(BDOCK.P(20,0)[0],BDOCK.P(20,0)[1])-1100),idx=12+(Math.random()*12|0),ty=['gold','cash','guns'][Math.random()*3|0],key=Math.random()*6|0;
  bfBegin({ap,idx,ty,t0,s0,ins:ins||'',key});crewEv('bfs',[ap,idx,ty,t0,s0,ins||'',key].join('|'));dlg('menu',false);
  toast(ap=='loud'?'The Ella Mae is coming down the river. Storm it: blast the locks on the front barge to find the box, take the pilothouse key off a deckhand, and steer the whole thing to the fence. The go-fast boat is at the Boat Docks; your armored SUV is waiting at the coal dock for the getaway.':ap=='inside'?'The Ella Mae is coming down the river. It stops at the old coal dock for a crew change: that’s when the fence’s crane takes the box.':'The Ella Mae is coming down the river. The go-fast boat is at the Boat Docks. Jeremy says the box you want is on the front barge.',6500)}
-function bfBegin(o){Object.assign(BF,{heat:0,arr:0,pend:0,towed:0,on:1,ap:o.ap,idx:o.idx,ty:o.ty,t0:o.t0,s0:o.s0,ins:o.ins||'',key:0,helm:'',thr:0,crane:0,blown:0,open:0,det:0,tow:'',towing:null,al:0,jamT:0,jamCD:0,chkT:0,chkDue:0,fightT:0,camT:0,cut:{},aboard:0,remT:null,remA:null});
+function bfBegin(o){Object.assign(BF,{snap:null,cgs:null,heat:0,arr:0,pend:0,towed:0,on:1,ap:o.ap,idx:o.idx,ty:o.ty,t0:o.t0,s0:o.s0,ins:o.ins||'',key:0,helm:'',thr:0,crane:0,blown:0,open:0,det:0,tow:'',towing:null,al:0,jamT:0,jamCD:0,chkT:0,chkDue:0,fightT:0,camT:0,cut:{},aboard:0,remT:null,remA:null});
  const ins=o.ap=='inside',dp=ins?bfDockPath():null;bargeStart(o.s0,{t0:o.t0,crew:o.ap=='loud'?6:5,path:dp,hold:ins?{s:dp.sd,dur:200}:null});
  if(o.ap=='loud'){const f=BG.foes[(o.key|0)%BG.foes.length];if(f){f.bkey=1;f.hp=f.max=110}}
  {const s=bhS();if(s&&s.mask){bhGiveMask();try{BF.prevFace=FIT.wear.face||'';FIT.wear.face='hmask';MP.lastSent=''}catch(e){}}
@@ -2980,20 +2981,24 @@ function bfCgRemove(o){if(o===S.car)exitCar();const i=cars.indexOf(o);if(i>=0){w
 function cgSiren(){if(typeof BF=='undefined'||!BF.cg.length)return 0;let d=1e9;for(const c of BF.cg)d=Math.min(d,Math.hypot(c.x-S.x,c.z-S.z));return d<240?.028*(1-d/240)*(S.mode=='helm'?.16:bfOnBarge()?.4:1):0}
 function bfOnBarge(){return S.mode=='helm'||(typeof BF!='undefined'&&BF.on&&S.mode=='walk'&&S.y>BGD-1.5&&bgOnDeck(S.x,S.z))}
 function cgSees(){if(!BF.cg.length)return false;for(const c of BF.cg)if(Math.hypot(c.x-S.x,c.z-S.z)<160)return true;return false}
-function bfCgTick(dt){if(!BF.cg.length)return;if(!S.wanted&&!BF.on||(!S.wanted&&BF.al&&BF.cgT>8)){for(const c of BF.cg)bfCgRemove(c);BF.cg=[];return}BF.cgT=(BF.cgT||0)+(S.wanted?0:dt);
- const tx=S.x,tz=S.z;let close=false;
- for(const c of BF.cg){if(c===S.car)continue;const dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz),K=KINDS.cgb;let dh=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));c.h+=clamp(dh,-1.3*dt,1.3*dt);
-  const onB=bfOnBarge(),stand=S.mode=='helm'?65:onB?30:0,sp=d>40+stand?K.v:onB?Math.max(0,(d-stand)*.5):Math.max(2,d*.5);c.v=lerp(c.v||0,sp,Math.min(1,dt*.8));const nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
+function bfCgTick(dt){if(bfSlave()){bfCgSlave(dt);return}if(!BF.cg.length)return;const hot=BF.on&&crewOn()?bfHot():S.wanted>0;if(!hot&&!BF.on||(!hot&&BF.al&&BF.cgT>8)){for(const c of BF.cg)bfCgRemove(c);BF.cg=[];return}BF.cgT=(BF.cgT||0)+(hot?0:dt);
+ let close=false;const tgs=[];if(S.wanted>0||!crewOn())tgs.push([S.x,S.z,bfOnBarge(),S.mode=='helm']);if(BF.on&&crewOn())for(const p of crewPeers()){const o=p&&p.obj,pr=p&&p.presence;if(o&&pr&&(pr.wn|0)>0&&!o.car||o&&pr&&(pr.wn|0)>0)tgs.push([o.x,o.z,bfPeerOnDeck(o),false])}if(!tgs.length)tgs.push([S.x,S.z,bfOnBarge(),S.mode=='helm']);
+ for(const c of BF.cg){if(c===S.car)continue;let tg=tgs[0],bd=1e9;for(const t of tgs){const dd=Math.hypot(t[0]-c.x,t[1]-c.z);if(dd<bd){bd=dd;tg=t}}const tx=tg[0],tz=tg[1],dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz),K=KINDS.cgb;let dh=Math.atan2(Math.sin(want-c.h),Math.cos(want-c.h));c.h+=clamp(dh,-1.3*dt,1.3*dt);
+  const onB=tg[2],stand=tg[3]?65:onB?30:0,sp=d>40+stand?K.v:onB?Math.max(0,(d-stand)*.5):Math.max(2,d*.5);c.v=lerp(c.v||0,sp,Math.min(1,dt*.8));const nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
   if(boatWet('cgb',nx+Math.sin(c.h)*4,nz+Math.cos(c.h)*4)&&!hit(nx,nz,1.2,0)[2]){c.x=nx;c.z=nz}else{c.h+=1.4*dt;c.v*=.6}
-  if(c.lb)c.lb.visible=(performance.now()/250|0)%2==0;if(d<9)close=true}
+  if(c.lb)c.lb.visible=(performance.now()/250|0)%2==0;if(Math.hypot(S.x-c.x,S.z-c.z)<9)close=true}
  // boxed in: stopped (or on foot) right next to a Coast Guard boat
- const slow=!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
-// ---- Loud, once the alarm's up: every deckhand goes for the nearest crew member who's on the barge
-function bfLoudOn(){return BF.on&&BF.ap=='loud'&&BF.al}
+ const slow=S.wanted>0&&!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
+// ---- once the alarm's up (any approach), or a deckhand's been hit: he goes for a crew member who's on the barge
+function bfLoudOn(){return BF.on&&BF.al}
 // only crew within about a third of the barge's length (48 m) draw a deckhand over
 const BF_REACH=48;
-function bfLoudTarget(f){let best=null,bd=BF_REACH;if(bfAboard()){const d=Math.hypot(S.x-f.x,S.z-f.z);if(d<bd){bd=d;best='me'}}
- for(const p of(crewOn()?crewPeers():[])){const o=p&&p.obj;if(!o||o.car||o.x==null)continue;if(!bgOnDeck(o.x,o.z)||Math.abs((o.y||0)-BGD)>2)continue;const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<bd){bd=d;best=o}}return best}
+const bfPeerOnDeck=o=>o&&!o.car&&o.x!=null&&bgOnDeck(o.x,o.z)&&Math.abs((o.y||0)-BGD)<2;
+// returns [ 'me' | peer object, that player's sid ] or null
+function bfLoudTarget(f){if(f.aggro&&performance.now()>f.aggroT)f.aggro=null;
+ if(!BF.al){if(!f.aggro)return null;if(f.aggro===MP.sid)return bfAboard()?['me',MP.sid]:null;const p=peerBySid(f.aggro);return p&&bfPeerOnDeck(p.obj)?[p.obj,f.aggro]:null}
+ let best=null,bd=BF_REACH;if(bfAboard()){const d=Math.hypot(S.x-f.x,S.z-f.z);if(d<bd){bd=d;best=['me',MP.sid]}}
+ for(const p of(crewOn()?crewPeers():[])){const o=p&&p.obj,sid=p&&p.presence&&p.presence.sid;if(!sid||!bfPeerOnDeck(o))continue;const d=Math.hypot(o.x-f.x,o.z-f.z);if(d<bd){bd=d;best=[o,sid]}}return best}
 // deckhands get around the containers by the side walkways and the gaps between the stacks
 const BF_CROSS=[-51.5,-34,-29.3,-15,0,15,29,31,45,60,75,89.3];
 function bfRoute(b,lx,lz){const p=b.lp,W=4.75,sd=v=>v>=0?1:-1;
@@ -3001,15 +3006,48 @@ function bfRoute(b,lx,lz){const p=b.lp,W=4.75,sd=v=>v>=0?1:-1;
  if(Math.abs(p[0])<=4.2){const onX=BF_CROSS.some(c=>Math.abs(c-p[1])<.6);if(onX)return[sd(lx)*W,p[1]];let c=BF_CROSS[0];for(const q of BF_CROSS)if(Math.abs(q-p[1])<Math.abs(c-p[1]))c=q;return[p[0],c]}
  let c=BF_CROSS[0];for(const q of BF_CROSS)if(Math.abs(q-p[1])+Math.abs(q-lz)<Math.abs(c-p[1])+Math.abs(c-lz))c=q;
  return Math.abs(p[1]-c)>.3?[p[0],c]:[sd(lx)*W,c]}
-// called for each deckhand every frame: true means this function moved him
-function bfLoudCrew(f,b,F,dt){f.peerT=null;if(!bfLoudOn()||f.st=='ko'){f.leash=0;return false}if(f.st=='wind'||f.st=='recover'||f.st=='stun')return false;const tg=bfLoudTarget(f);
- if(!tg){f.leash=0;return false}f.leash=1;const me=tg==='me',tx=me?S.x:tg.x,tz=me?S.z:tg.z;
+// called for each deckhand every frame on the crew's host: true means this function moved him
+function bfLoudCrew(f,b,F,dt){f.peerT=null;f.nst=null;if(!BF.on||f.st=='ko'||!(BF.al||f.aggro)){f.leash=0;f.tgtSid=f.st=='ko'?'':(f.st=='patrol'||f.st=='idle'?'':MP.sid);return false}
+ if(f.st=='wind'||f.st=='recover'||f.st=='stun'){f.tgtSid=MP.sid;return false}const T0=bfLoudTarget(f);
+ if(!T0){f.leash=0;f.tgtSid='';return false}f.leash=1;const tg=T0[0],me=tg==='me',tx=me?S.x:tg.x,tz=me?S.z:tg.z;f.tgtSid=T0[1];
  if(f.st=='chase'&&me&&Math.hypot(tx-f.x,tz-f.z)<7)return false;
  if(me&&Math.hypot(tx-f.x,tz-f.z)<4){f.st='chase';f.dis=null;return false}
- if(f.st!='patrol'){f.st='patrol';const l0=bgLocal(f.x,f.z,F);b.lp[0]=l0[0];b.lp[1]=l0[1]}f.dis=null;f.m.bang.visible=false;f.sus=0;
- const[lx,lz]=bgLocal(tx,tz,F),wp=bfRoute(b,lx,lz),dx=wp[0]-b.lp[0],dz=wp[1]-b.lp[1],d=Math.hypot(dx,dz),stop=me?0:1.6;
+ if(f.st!='patrol'){f.st='patrol';const l0=bgLocal(f.x,f.z,F);b.lp[0]=l0[0];b.lp[1]=l0[1]}f.dis=null;f.sus=0;
+ const[lx,lz]=bgLocal(tx,tz,F),wp=bfRoute(b,lx,lz),dx=wp[0]-b.lp[0],dz=wp[1]-b.lp[1],d=Math.hypot(dx,dz),stop=me?0:1.6,near=Math.hypot(tx-f.x,tz-f.z);
+ // swinging at a crew mate: wind up, strike (their own game takes the hit), recover
+ if(!me&&near<1.9){if(!(f.pw>0)&&!(f.pr>0))f.pw=f.wind||.55;if(f.pw>0){f.pw-=dt;f.nst='wind';if(f.pw<=0){f.pw=0;f.pr=f.rec||1;f.strike=(f.strike|0)+1;snd(160,.08,'square',.04)}}else if(f.pr>0){f.pr-=dt;f.nst='recover'}}else{f.pw=0;f.pr=0;f.nst='chase'}
+ f.m.bang.visible=f.nst=='wind';f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,f.nst=='wind'?1.4:0,Math.min(1,dt*12));
  if(d>.05&&!(Math.hypot(lx-b.lp[0],lz-b.lp[1])<stop)){const st=Math.min(d,(f.spd||4.4)*1.3*dt);b.lp[0]+=dx/d*st;b.lp[1]+=dz/d*st}
- const w=bgWorld(b.lp[0],b.lp[1],F);f.x=w[0];f.z=w[1];f.y=BGD;f.h=d>.05?Math.atan2(dx,dz)+F.h:Math.atan2(tx-f.x,tz-f.z);f.peerT=me?null:tg;return true}
+ const w=bgWorld(b.lp[0],b.lp[1],F);f.x=w[0];f.z=w[1];f.y=BGD;f.h=near<2.5||d<=.05?Math.atan2(tx-f.x,tz-f.z):Math.atan2(dx,dz)+F.h;f.peerT=me?null:tg;return true}
+// ---- crew sync: the crew leader's game runs the deckhands and the Coast Guard; everyone else mirrors it
+const BF_STC={idle:0,patrol:0,chase:1,wind:2,recover:3,stun:4,ko:5,home:6},BF_STN=['patrol','chase','wind','recover','stun','ko','home'];
+function bfSyncOn(){return BF.on&&crewOn()&&crewPeers().length>0}
+function bfSlave(){return bfSyncOn()&&crewMember()}
+function bfSnapFoes(){return BG.foes.map(f=>{const ko=!FOES.includes(f)||f.st=='ko',P=bgPartAt(f.x,f.z)||f.bg.p,FF=bgF(P),l=bgLocal(f.x,f.z,FF);return[P=='A'?1:0,+l[0].toFixed(2),+l[1].toFixed(2),+(f.h-FF.h).toFixed(2),ko?5:(BF_STC[f.nst||f.st]||0),Math.max(0,Math.round(f.hp)),f.tgtSid||'',f.strike|0,f.dis?1:0]})}
+// a crew member's game: pose, state and health come from the leader; this player's own eyes still decide if a deckhand sees them
+function bfSlaveFoe(f,b,F,dt){if(!bfSlave())return false;const sn=BF.snap,i=BG.foes.indexOf(f),q=sn&&sn[i];if(!q)return true;
+ const FF=bgF(q[0]?'A':'T'),w=bgWorld(q[1],q[2],FF),st=BF_STN[q[4]]||'patrol';f.nst=st;
+ if(st=='ko'){if(f.st!='ko'){f.remoteKO=1;foeKO(f)}return true}if(f.st=='ko')return true;
+ const far=Math.hypot(w[0]-f.x,w[1]-f.z)>6,k=far?1:Math.min(1,dt*10);f.x=lerp(f.x,w[0],k);f.z=lerp(f.z,w[1],k);f.y=BGD;const hh=q[3]+FF.h;f.h+=Math.atan2(Math.sin(hh-f.h),Math.cos(hh-f.h))*Math.min(1,dt*10);
+ f.st='patrol';f.m.bang.visible=st=='wind';f.m.arm.rotation.x=lerp(f.m.arm.rotation.x,st=='wind'?1.4:0,Math.min(1,dt*12));
+ if(Math.abs((f.hp|0)-q[5])>0){f.hp=q[5];foeBar(f)}f.dis=q[8]?(f.dis||{}):null;
+ // a swing aimed at me lands in my game
+ const sk=q[7]|0;if(f.lastStrike==null)f.lastStrike=sk;if(sk>f.lastStrike){f.lastStrike=sk;if(q[6]===MP.sid&&S.mode=='walk'&&Math.hypot(S.x-f.x,S.z-f.z)<2.6){if(isBlock())snd(300,.1,'square',.08);else try{playerHurt(f.dmg||14)}catch(e){}}}
+ // quiet runs: the alert bar fills from what this deckhand can see of me
+ if(!BF.al&&st=='patrol'){let seen=false,pd=99;if(S.mode=='walk'&&Math.abs(S.y-BGD)<2.5&&!bfInside()&&!f.dis){const px=S.x-f.x,pz=S.z-f.z;pd=Math.hypot(px,pz);if(pd<11){const fa=Math.cos(Math.atan2(px,pz)-f.h);seen=(pd<3||fa>.35)&&bgSight(f.x,f.z,S.x,S.z)}}
+  if(seen){const rate=pd<1.8?1.6:.15+.55*clamp(1-(pd-3)/8,0,1)+(pd<3?.3:0);f.sus=(f.sus||0)+rate*dt;f.susT=0}else if(f.sus){f.susT=(f.susT||0)+dt;if(f.susT>1)f.sus=Math.max(0,f.sus-.3*dt)}bgSusBar(f);if(f.sus>=1){f.sus=0;bgSusBar(f);bargeAlarm(f)}}
+ else if(f.sus){f.sus=0;bgSusBar(f)}
+ foePlace(f);return true}
+// hits and knockouts in a crew member's game go to the leader, who owns the deckhands' health
+function bfFoeHit(f,dmg){if(!bfSlave())return;const i=BG.foes.indexOf(f);if(i>=0)crewEv('bdh',i+'|'+Math.round(dmg)+'|'+MP.sid)}
+function bfFoeKO(f){if(!bfSlave()||f.remoteKO)return;const i=BG.foes.indexOf(f);if(i>=0)crewEv('bdo',i)}
+function bfLeadHit(i,dmg,sid){const f=BG.foes[i];if(!f||!FOES.includes(f)||f.st=='ko')return;f.hp-=dmg;foeBar(f);if(f.hp<=0){foeKO(f);return}f.aggro=sid;f.aggroT=performance.now()+20000;if(f.st=='patrol'||f.st=='idle'){f.sus=0;bgSusBar(f)}}
+// ---- the Coast Guard, mirrored the same way
+function bfCgMake(x,z,h){const o=addCar('cgb','#f2f2f0',x,z,h,false);o.y=0;o.fuel=100;o.cg=1;o.v=0;const q=new G(),f=tf(0,0,0,0);q.box(f,0,.12,-.2,K_W(o)*1.002,.28,KINDS.cgb.l*.98,'#e8611a');o.m.add(q.mesh(mat));const lb=new G();lb.box(f,-.3,1.45,.25,.5,.16,.3,'#ff2a2a');lb.box(f,.3,1.45,.25,.5,.16,.3,'#2a5bff');const lm=lb.mesh(new T.MeshBasicMaterial({vertexColors:true}),0);o.m.add(lm);o.lb=lm;boatPose(o,0);return o}
+function bfCgSlave(dt){const C=BF.cgs;if(!C)return;const a=C.a||[];if(!a.length&&BF.cg.length&&performance.now()-C.t<3000){for(const c of BF.cg)bfCgRemove(c);BF.cg=[];return}
+ while(BF.cg.length<a.length){const q=a[BF.cg.length];BF.cg.push(bfCgMake(q[0],q[1],q[2]))}while(BF.cg.length>a.length)bfCgRemove(BF.cg.pop());
+ let close=false;BF.cg.forEach((c,i)=>{const q=a[i];if(c===S.car)return;const far=Math.hypot(q[0]-c.x,q[1]-c.z)>30,k=far?1:Math.min(1,dt*6);c.x=lerp(c.x,q[0],k);c.z=lerp(c.z,q[1],k);c.h+=Math.atan2(Math.sin(q[2]-c.h),Math.cos(q[2]-c.h))*Math.min(1,dt*6);c.v=q[3];boatPose(c,dt);if(c.lb)c.lb.visible=(performance.now()/250|0)%2==0;if(Math.hypot(S.x-c.x,S.z-c.z)<9)close=true});
+ const slow=S.wanted>0&&!bfOnBarge()&&(S.mode=='walk'||(S.car&&Math.abs(S.car.v)<3));BF.cgHold=close&&slow?(BF.cgHold||0)+dt:0;if(BF.cgHold>3){BF.cgHold=0;try{arrest()}catch(e){}}}
 // ---- cameras, the jammer, the radio check-in, and fights that run long
 function bfInside(){return BF.on&&BF.ap=='inside'&&BF.ins===MP.sid&&!BF.blown&&!BF.al}
 function bfAboard(){return S.mode=='walk'&&S.y>BGD-.7&&bgOnDeck(S.x,S.z)}
@@ -3022,7 +3060,7 @@ function bfTick(dt){try{bfSpotTick(dt)}catch(e){}if(!BF.on)return;try{bfDockTick
   // the radio: once you're aboard, the pilothouse checks in on the deck crew every so often
   if(BF.aboard&&!bfInside()&&BF.ap!='inside'){if(BF.chkDue>0){const was=BF.chkDue;BF.chkDue-=dt;if(was>7&&BF.chkDue<=7)toast(`📻 Answer the radio now! ${Math.ceil(BF.chkDue)} seconds left (press E).`,3000);if(BF.chkDue<=0)bfAlarm('Nobody answered the radio check-in.')}else{BF.chkT-=dt;if(BF.chkT<=10&&BF.chkT+dt>10){toast('📻 Heads up: the pilothouse checks in on the radio in 10 seconds. Be ready to answer.',3600);snd(700,.08,'square',.04)}if(BF.chkT<=0){BF.chkDue=15;BF.chkT=100;toast('📻 Pilothouse: “Deck, check in.” Answer the radio within 15 seconds.',4000);snd(1200,.08,'square',.05);setTimeout(()=>snd(900,.08,'square',.05),120)}}}
   // a fight nobody finishes: someone gets on the radio
-  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(f.st));BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
+  const fighting=BG.foes.some(f=>FOES.includes(f)&&['chase','wind','recover','stun'].includes(bfSlave()?f.nst:(f.nst||f.st)));BF.fightT=fighting?BF.fightT+dt:Math.max(0,BF.fightT-dt*2);if(BF.fightT>15)bfAlarm('A deckhand got on the radio.')}
  // the towed barge reached the fence
  if(BF.tow===MP.sid&&BG.A.det&&FENCE.on){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}
  if(BF.helm===MP.sid&&FENCE.on&&BF.open){const[cx,cz]=bgWorld(0,60,BG.A);if(Math.hypot(cx-FENCE.tx,cz-FENCE.tz)<70)bfArrive()}
@@ -3066,7 +3104,7 @@ function bfCutterGame(k){if(bfInside()&&BG.foes.some(f=>FOES.includes(f)&&f.st!=
  const zone=()=>{const z=$('bcz');z.style.left=((.5-w/2)*100)+'%';z.style.width=(w*100)+'%'};zone();
  const step=()=>{if(!live)return;pos+=dir*.018*(1+hits*.35)/1.7;if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}const n=$('bcn');if(n)n.style.left=(pos*100)+'%';raf=requestAnimationFrame(step)};step();
  const end=()=>{live=false;cancelAnimationFrame(raf);window.removeEventListener('keydown',kd,true)};
- const go=()=>{if(!live)return;if(Math.abs(pos-.5)<w/2){hits++;w*=.75;snd(300+hits*120,.1,'square',.08);$('bcm').textContent=hits+' / 3';zone();if(hits>=3){end();dlg('menu',false);bfOpened(k)}}else{end();dlg('menu',false);snd(1400,.15,'square',.1);snd(900,.2,'square',.08);toast('CLANG! The blades slip off the lock.',2200);for(const f of BG.foes){if(!FOES.includes(f)||f.st!='patrol')continue;const d=Math.hypot(f.x-S.x,f.z-S.z);if(d<2){f.sus=0;bgSusBar(f);f.st='chase';toast('Deckhand: “What the—” He’s coming at you. Put him down before he gets on the radio!',3000)}else if(d<8){f.sus=Math.max(f.sus||0,.6);f.sx=S.x;f.sz=S.z;f.susT=0;bgSusBar(f)}}}};
+ const go=()=>{if(!live)return;if(Math.abs(pos-.5)<w/2){hits++;w*=.75;snd(300+hits*120,.1,'square',.08);$('bcm').textContent=hits+' / 3';zone();if(hits>=3){end();dlg('menu',false);bfOpened(k)}}else{end();dlg('menu',false);snd(1400,.15,'square',.1);snd(900,.2,'square',.08);toast('CLANG! The blades slip off the lock.',2200);if(bfSlave())crewEv('bcl',S.x.toFixed(1)+'|'+S.z.toFixed(1)+'|'+MP.sid);for(const f of BG.foes){if(!FOES.includes(f)||f.st!='patrol')continue;const d=Math.hypot(f.x-S.x,f.z-S.z);if(d<2){f.sus=0;bgSusBar(f);f.st='chase';toast('Deckhand: “What the—” He’s coming at you. Put him down before he gets on the radio!',3000)}else if(d<8){f.sus=Math.max(f.sus||0,.6);f.sx=S.x;f.sz=S.z;f.susT=0;bgSusBar(f)}}}};
  const kd=e=>{if(e.code=='Space'||e.code=='KeyE'){e.preventDefault();e.stopPropagation();go()}};window.addEventListener('keydown',kd,true);
  $('bcg').onclick=go;$('bcx').onclick=()=>{end();dlg('menu',false)};dlg('menu',true)}
 function bfBig(html,ms){let e=$('bfbig');if(!e){e=document.createElement('div');e.id='bfbig';e.style.cssText='position:fixed;left:50%;top:186px;transform:translateX(-50%);z-index:40;max-width:min(460px,86vw);background:#14201aee;color:#fff;border-radius:12px;padding:10px 18px;text-align:center;font:700 17px system-ui;box-shadow:0 4px 18px #0008;pointer-events:none;transition:opacity .4s,top .2s';document.body.appendChild(e)}e.innerHTML=html;e.style.opacity=1;e.style.display='block';
@@ -3127,6 +3165,9 @@ function bfEv(k,a,nm,lead){
  else if(k=='bft'){BF.tow=a||'';if(a)bfTowed();if(a&&a!==MP.sid){BF.towing=null;toast(`${nm} has the front barge on a tow line.`,3000)}}
  else if(k=='bfa'){if(!BF.al){BF.al=1;for(const o of BG.foes)if(FOES.includes(o)&&o.st!='ko')o.st='chase';if(+a){toast('The alarm’s up! The Coast Guard is on the way.',3600);bfHeat()}else toast(`${nm} stormed the barge. Find the box: once it’s open, the law will be on its way.`,3600)}else if(+a)bfHeat()}
  else if(k=='bfm'){bfSpotSet(+a,1);if(!BF.spotTold){BF.spotTold=1;toast(`${nm} is marking deckhands from the boat. Marked ones show red, through walls and on your minimap.`,3600)}}
+ else if(k=='bdh'&&lead){const[i,d,sid]=String(a).split('|');bfLeadHit(+i,+d||0,sid)}
+ else if(k=='bdo'&&lead){const f=BG.foes[+a];if(f&&FOES.includes(f)&&f.st!='ko')foeKO(f)}
+ else if(k=='bcl'&&lead){const[x,z,sid]=String(a).split('|');for(const f of BG.foes){if(!FOES.includes(f)||f.st!='patrol')continue;const d=Math.hypot(f.x-x,f.z-z);if(d<2){f.aggro=sid;f.aggroT=performance.now()+20000}}}
  else if(k=='bdk'){const g=BF.dock&&BF.dock[+a];if(g&&FOES.includes(g)&&g.st!='ko'){g.koRemote=1;foeKO(g)}}
  else if(k=='bfz'){if(!BF.fireUsed){BF.fireUsed=1;bfDistract();toast(`${nm} set the dumpster on the wharf on fire. The deckhands are crowding the rail to watch.`,3600)}}
  else if(k=='bfj'){BF.jamT=120;BF.jamCD=180;toast(`${nm} jammed the barge cameras.`,2400)}
@@ -3139,8 +3180,8 @@ function bfEv(k,a,nm,lead){
  else if(k=='bfp'&&!lead){const[p,ty]=String(a).split('|');const per=Math.max(0,Math.min(13000,+p||0));bfBank(per);bfClean();hud();bfPayUI(per,ty||'gold',2)}
  else if(k=='bfq'&&!lead){if(!BF.pend){BF.pend=1;BF.pendT=0;toast('The fence has the box, but he won’t pay out with the law on you. Lose the cops, then you get your cut.',5500)}}
  else if(k=='bff'&&!lead){bfClean();toast(`The barge job fell apart. ${nm} will try again another night.`,4000)}}
-function bfSend(o){if(BF.on&&BF.helm===MP.sid)o.bgt=[+BG.T.x.toFixed(1),+BG.T.z.toFixed(1),+BG.T.h.toFixed(3)];if(BF.on&&BF.tow===MP.sid&&BG.A.det)o.bga=[+BG.A.x.toFixed(1),+BG.A.z.toFixed(1),+BG.A.h.toFixed(3)]}
-function bfRecv(){if(BF.on&&BF.helm&&BF.helm!==MP.sid){const p=peerBySid(BF.helm),g=p&&p.presence&&p.presence.bgt;if(Array.isArray(g)&&g.length==3)BF.remT={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}if(!BF.on||!BG.A.det||BF.tow===MP.sid||!BF.tow)return;const p=peerBySid(BF.tow),g=p&&p.presence&&p.presence.bga;if(Array.isArray(g)&&g.length==3)BF.remA={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}
+function bfSend(o){if(bfSyncOn()&&!crewMember()&&BG.on){o.bgd=bfSnapFoes();o.cgd=BF.cg.map(c=>[+c.x.toFixed(1),+c.z.toFixed(1),+c.h.toFixed(2),+(c.v||0).toFixed(1)])}if(BF.on&&BF.helm===MP.sid)o.bgt=[+BG.T.x.toFixed(1),+BG.T.z.toFixed(1),+BG.T.h.toFixed(3)];if(BF.on&&BF.tow===MP.sid&&BG.A.det)o.bga=[+BG.A.x.toFixed(1),+BG.A.z.toFixed(1),+BG.A.h.toFixed(3)]}
+function bfRecv(){if(bfSlave()){const L=leadPeer(),pr=L&&L.presence;if(pr&&Array.isArray(pr.bgd))BF.snap=pr.bgd;if(pr&&Array.isArray(pr.cgd))BF.cgs={a:pr.cgd,t:performance.now()}}if(BF.on&&BF.helm&&BF.helm!==MP.sid){const p=peerBySid(BF.helm),g=p&&p.presence&&p.presence.bgt;if(Array.isArray(g)&&g.length==3)BF.remT={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}if(!BF.on||!BG.A.det||BF.tow===MP.sid||!BF.tow)return;const p=peerBySid(BF.tow),g=p&&p.presence&&p.presence.bga;if(Array.isArray(g)&&g.length==3)BF.remA={x:+g[0],z:+g[1],h:+g[2],t:performance.now()}}
 // ---- what to do next
 function bfNext(){if(!BF.on)return null;const[ax,az]=bgWorld(0,60,BG.A);{const n=bfNext2(ax,az);if(n)return n}
  if(!bfAboard()&&!BF.open)return{x:BG.T.x,z:BG.T.z,t:BF.jamT>0?'Get aboard the barge. The cameras are jammed.':'Catch the barge. The boat’s driver jams its cameras from the wheel; then climb aboard from the boat. The box is on the front barge.'};

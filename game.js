@@ -386,20 +386,22 @@ function stock(i,k,price,col){const[x,z]=i==6?LP(9,-6.5):i==7?LP(21,-6.5):LP(-18
 // ---- Competitor GRT Hellbird: an original wide-body muscle coupe with a hellish bird painted on both doors. Sold at Yes Automotive of Ironton on South 3rd Street.
 KINDS.hellbird={w:1.98,l:4.95,v:63.2,n:'Competitor GRT Hellbird',acc:1.3};
 // the door art: a snarling, flame-crested bird head in black paint with a glowing red eye. Drawn facing left (toward the nose on the car's right side); the left side uses a mirrored copy.
-function hbDecalTex(){const cv=document.createElement('canvas');cv.width=512;cv.height=320;const g=cv.getContext('2d');
+function hbDecalTex(flip){const cv=document.createElement('canvas');cv.width=512;cv.height=320;const g=cv.getContext('2d');if(flip){g.translate(512,0);g.scale(-1,1)}
  const P=[[38,150],[70,128],[110,110],[160,98],[205,92],[232,66],[256,92],[288,28],[312,84],[360,14],[378,82],[448,36],[432,108],[494,100],[446,150],[478,186],[424,194],[452,238],[392,228],[404,290],[342,252],[300,272],[252,242],[206,232],[168,226],[122,218],[92,208],[66,200],[104,190],[148,184],[178,170],[142,166],[100,166],[60,180],[46,166]];
  const path=()=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
- g.lineJoin='miter';g.miterLimit=3;path();g.lineWidth=14;g.strokeStyle='#9a9ea4';g.stroke();path();g.fillStyle='#0b0b0c';g.fill();
- // fangs along the beak
- g.fillStyle='#e9e7e2';for(const[x,y,d]of[[96,166,1],[120,166,1],[146,168,1],[112,190,-1],[138,186,-1]]){g.beginPath();g.moveTo(x-8,y);g.lineTo(x+8,y);g.lineTo(x,y+15*d);g.closePath();g.fill()}
- // feather cuts and a hard brow
- g.strokeStyle='#4a4d52';g.lineWidth=5;for(const[a,b,c,d]of[[262,120,330,96],[278,150,372,128],[300,182,402,172],[318,214,392,214],[236,190,300,214]]){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
- g.strokeStyle='#c9ccd1';g.lineWidth=6;g.beginPath();g.moveTo(170,132);g.lineTo(212,114);g.lineTo(272,104);g.stroke();
- // the eye: an angry red slit that glows
- g.shadowColor='#ff2020';g.shadowBlur=22;g.fillStyle='#ff1c1c';g.beginPath();g.moveTo(200,138);g.lineTo(254,120);g.lineTo(240,146);g.closePath();g.fill();g.fill();g.shadowBlur=0;
- g.fillStyle='#ffd0c8';g.beginPath();g.moveTo(226,133);g.lineTo(240,128);g.lineTo(236,136);g.closePath();g.fill();
+ // outline-only art in black paint: the inside stays clear so the car's own color fills it, like a factory decal
+ const K='#0b0b0c';g.lineJoin='miter';g.miterLimit=3;g.strokeStyle=K;g.fillStyle=K;
+ path();g.lineWidth=16;g.stroke();
+ // the open mouth is a black cavity, the fangs stay body color with black edges
+ g.beginPath();[[64,180],[104,168],[146,168],[176,172],[148,184],[104,190],[70,198]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+ for(const[x,y,d]of[[96,168,1],[120,168,1],[144,170,1],[112,188,-1],[136,184,-1]]){g.beginPath();g.moveTo(x-8,y);g.lineTo(x+8,y);g.lineTo(x,y+15*d);g.closePath();g.fillStyle='#000';g.globalCompositeOperation='destination-out';g.fill();g.globalCompositeOperation='source-over';g.lineWidth=3;g.strokeStyle=K;g.stroke()}
+ // a black mask sweeping back from the eye, and feather cuts
+ g.fillStyle=K;g.beginPath();[[176,140],[222,116],[292,100],[360,104],[300,128],[262,150],[214,156]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+ g.lineWidth=9;for(const[a,b,c,d]of[[284,152,372,128],[300,184,404,172],[316,216,392,216],[238,196,302,218],[250,70,280,112],[316,56,330,100],[384,52,390,98]]){g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+ // the eye: an angry red slit (it also glows on its own at night)
+ g.shadowColor='#ff2020';g.shadowBlur=16;g.fillStyle='#ff1c1c';g.beginPath();g.moveTo(200,138);g.lineTo(254,120);g.lineTo(240,146);g.closePath();g.fill();g.shadowBlur=0;
  const t=new T.CanvasTexture(cv);t.anisotropy=4;return t}
-let HB_TEX=null;
+let HB_TEX=null;const HB_SIDE=-1; // -1 = the driver's (left) side
 function hellbirdMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=new T.Group(),{w,l}=KINDS.hellbird,hw=w/2,dark='#141517',trim='#26282c',chrome='#c9ced4',glass='#1c262e';
  const nz=l/2,tz=-l/2;
  // lower body: long, slab-sided, with flared arches
@@ -425,17 +427,16 @@ function hellbirdMesh(c){const q=new G(),W=new G(),Hl=new G(),f=tf(0,0,0,0),o=ne
  Hl.box(f,0,.68,tz-.005,w*.86,.1,.04,'#ff1e1e');Hl.box(f,0,.7,tz-.02,w*.3,.06,.03,'#c01010');
  q.box(f,0,.22,tz+.08,w*.8,.12,.2,dark);for(const x of[-.58,.58]){q.box(f,x,.27,tz-.02,.2,.14,.12,chrome);q.box(f,x,.27,tz-.08,.14,.09,.02,'#0c0c0c')}
  // mirrors, door seams, side scoop ahead of the rear wheel
- for(const s of[-1,1]){q.box(f,s*(hw+.06),.92,.72,.16,.1,.2,c);q.box(f,s*(hw+.004),.36,.62,.02,.42,.02,trim);q.box(f,s*(hw+.004),.36,-.58,.02,.42,.02,trim);q.box(f,s*(hw+.006),.56,-.95,.03,.12,.3,dark)}
+ for(const s of[-1,1]){q.box(f,s*(hw+.06),.92,.72,.16,.1,.2,c);q.box(f,s*(hw+.004),.36,.62,.02,.42,.02,trim);q.box(f,s*(hw+.004),.36,-.2,.02,.42,.02,trim)}
  // wheels: fat tyres, black 5-spoke rims, red calipers
  for(const x of[-1,1])for(const z of[l*.31,-l*.3]){const cx=x*(hw-.12),r=.37;q.box(f,cx,.02,z,.34,.72,.62,'#121212');q.box(f,cx,.09,z,.34,.58,.72,'#121212');
   const rx=cx+x*.18;q.box(f,rx,.2,z,.02,.34,.34,'#34373c');for(let k=0;k<5;k++){const a=k/5*Math.PI*2;q.box(tf(rx,.37,z,0),0,Math.cos(a)*.12-.03,Math.sin(a)*.12,.025,.08,.07,'#5a5e65')}q.box(f,rx+x*.005,.34,z,.03,.08,.08,'#8a8f96');
   q.box(f,cx+x*.13,.42,z+.14,.04,.14,.14,'#c81e1e')}
  o.add(q.mesh(mat),W.mesh(mat,0),Hl.mesh(new T.MeshBasicMaterial({vertexColors:true}),0));
- // the door art, one on each side, always facing the nose
- try{if(!HB_TEX)HB_TEX=hbDecalTex();for(const s of[-1,1]){const tx=s>0?HB_TEX:(()=>{const t=HB_TEX.clone();t.wrapS=T.RepeatWrapping;t.repeat.x=-1;t.offset.x=1;t.needsUpdate=true;return t})();
-  const m=new T.Mesh(new T.PlaneGeometry(1.0,.625),new T.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(s*(hw+.012),.545,.05);m.rotation.y=s*Math.PI/2;m.renderOrder=2;o.add(m);
-  // the eye glows on its own, day or night
-  const e=new T.Mesh(new T.PlaneGeometry(.06,.022),new T.MeshBasicMaterial({color:0xff2424,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));e.position.set(s>0?-.057:.057,.053,.003);e.rotation.z=s>0?.3:-.3;e.renderOrder=3;m.add(e)}}catch(e){}
+ // the bird: one decal on the left rear quarter panel, just ahead of the rear wheel, facing the nose
+ try{const s=HB_SIDE;if(!HB_TEX)HB_TEX=hbDecalTex(s<0);const tx=HB_TEX;
+  const m=new T.Mesh(new T.PlaneGeometry(.84,.525),new T.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.position.set(s*(hw+.012),.565,-.62);m.rotation.y=s*Math.PI/2;m.renderOrder=2;o.add(m);
+  const e=new T.Mesh(new T.PlaneGeometry(.05,.019),new T.MeshBasicMaterial({color:0xff2424,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));e.position.set(s>0?-.048:.048,.044,.003);e.rotation.z=s>0?.3:-.3;e.renderOrder=3;m.add(e)}catch(e){}
  return o}
 // ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable out front
 const YSA={x:-1514.9,z:-765.9,dx:.569,dz:.822,clr:30,price:13000,col:'#b3202a'};

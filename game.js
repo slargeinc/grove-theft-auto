@@ -2382,7 +2382,7 @@ function crewApply(p,e){const nm=clean(nameOf(p)),lead=crewLeader(),now=performa
  else if(e.k=='heat'){const n=Math.max(1,Math.min(3,e.a|0));if(n>S.wanted&&S.mode!='title'){CR.echo=1;S.hw=1;S.hwMark=1;setWanted(n,`${nm} has the sheriff on the crew.`);CR.echo=0}}
  else if(e.k=='vh'&&['cut','gko','safe','alarm'].includes(e.a)){const was=CR.vh[e.a];CR.vh[e.a]=1;if(S.place=='vhall'&&!was){crewVhSync();if(e.a=='gko')toast(`${nm} took out the guard.`,2200);else if(e.a=='cut')toast(`${nm} cut the camera feed.`,2200);else if(e.a=='safe')toast(`${nm} cracked the safe. Get out!`,2600)}}
  else if(e.k=='start'&&!lead&&(CR.vh={}))toast(`${nm} started the Village Hall job. Follow the yellow light.`,4000);
- else if(typeof e.k=='string'&&e.k.startsWith('bf'))bfEv(e.k,e.a,nm,lead);
+ else if(typeof e.k=='string'&&(e.k.startsWith('bf')||e.k.startsWith('bd')||e.k=='bcl'))bfEv(e.k,e.a,nm,lead);
  else if(e.k=='bmk'||e.k=='bmt')bhMarEv(e.k,e.a,nm);
  else if(e.k=='bh'&&BH_MSG[e.a]){if(lead)bhSet(e.a);toast(`${nm} ${BH_MSG[e.a]}`,3200)}
  MP.lastSent=''}
@@ -3301,8 +3301,8 @@ function bfJamGame(){let pos=.5,tgt=.5,tv=0,prog=0,left=20,live=true,raf=0,last=
  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
  for(const[id,k]of[['jml','l'],['jmr','r']]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();held[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{held[k]=0}}
  $('jmx').onclick=()=>{end();dlg('menu',false)};dlg('menu',true);step()}
-// in a crew, the boat's driver stays at the wheel: only passengers climb onto the barge
-function bfDriverStays(){if(!BF.on||!isBoat(S.car)||!crewOn()||!crewPeers().length)return false;const L=boatLanding(S.car);if(L&&bgOnDeck(L[0],L[1])){toast('You’re the driver. Keep the boat alongside so your crew can climb aboard.',3200);return true}return false}
+// on a Quiet run in a crew, the boat's driver stays at the wheel (they jam the cameras): only passengers climb onto the barge. On Loud anyone can board.
+function bfDriverStays(){if(!BF.on||BF.ap!='quiet'||!isBoat(S.car)||!crewOn()||!crewPeers().length)return false;const L=boatLanding(S.car);if(L&&bgOnDeck(L[0],L[1])){toast('You’re the driver. Keep the boat alongside so your crew can climb aboard.',3200);return true}return false}
 // where a passenger lands when they step off a boat next to the barge
 function bgBoardSpot(x,z){if(!BG.on)return null;let best=null,bd=1e9;for(let r=0;r<=10;r+=.7)for(let k=0;k<(r?28:1);k++){const an=k/28*PI*2,X=x+Math.sin(an)*r,Z=z+Math.cos(an)*r;if(!bgOnDeck(X,Z))continue;if(hit(X,Z,.35,BGD)[2])continue;if(r<bd){bd=r;best=[X,Z,BGD]}}return best}
 // ---- Quiet run: the boat's driver can spot deckhands for the crew (Z, or the Spot button)

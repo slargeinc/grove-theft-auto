@@ -1730,13 +1730,14 @@ function manIntEnter(){S.place='h_mansion';S.mode='in';room.clear();
   for(let k=0;k<8;k++){const A=a1+(2.8-a1)*k/8,B=a1+(2.8-a1)*(k+1)/8;q.quad(miP(r1-.02,s*A,0),miP(r1-.02,s*B,0),miP(r1-.02,s*B,H-.35),miP(r1-.02,s*A,H-.35),'#f6f3ec')}}
  // the arch into the dining room, under the balcony
  for(const s of[-1,1]){const p=miP(r1,s*2.8,0),p2=miP(R,s*2.8,0);q.quad([p[0],0,p[2]],[p2[0],0,p2[2]],[p2[0],H-.35,p2[2]],[p[0],H-.35,p[2]],'#f4f1ea');g0.push([p[0],p[2],p2[0],p2[2]]);for(let k=0;k<8;k++){const A=a1+(2.8-a1)*k/8,B=a1+(2.8-a1)*(k+1)/8,u=miP(r1-.05,s*A,0),v=miP(r1-.05,s*B,0);g0.push([u[0],u[2],v[0],v[2]])}}
+ for(let k=0;k<64;k++){const a=k/64*PI*2,b=(k+1)/64*PI*2;q.quad(miP(R,a,-.002),miP(R*1.45,a,-.002),miP(R*1.45,b,-.002),miP(R,b,-.002),k%2?'#7a5232':'#83593a')}
  for(let k=0;k<64;k++){const a=k/64*PI*2,b=(k+1)/64*PI*2;q.quad(miP(R,a,C-.005),miP(R,b,C-.005),miP(R*1.45,b,C-.005),miP(R*1.45,a,C-.005),'#f6f3ec')}
  // ---- straight walls (with collision)
  // outer shell, ground and upstairs
  wall(0,-12,-11,12,-11,0,C,WALL,LOW);wall(0,-12,-11,-12,11,0,C,WALL,LOW);wall(0,12,-11,12,11,0,C,WALL,LOW);wall(0,-12,11,-1,11,0,C,WALL,LOW);wall(0,1,11,12,11,0,C,WALL,LOW);
  wall(1,-12,-11,12,-11,H,H+3,UP,LOW);wall(1,-12,-11,-12,-5.5,H,H+3,UP,LOW);wall(1,12,-11,12,-5.5,H,H+3,UP,LOW);
  // wing inner walls with doors from the rotunda pockets
- for(const s of[-1,1]){wallD(0,'z',s*6.5,-11,11,5.3,6.9,0,C,WALL,LOW);
+ for(const s of[-1,1]){wallD(0,'z',s*6.5,-11,-2,-9.4,-7.2,0,C,WALL,LOW);wallD(0,'z',s*6.5,-2,11,5.3,6.9,0,C,WALL,LOW);
   // the corner pockets: closed off at the front and back
   wall(0,s*2.3,7.5,s*6.5,7.5,0,C,WALL,LOW);wall(0,s*2.3,7,s*2.3,11,0,C,WALL,LOW);wall(0,s*2.2,-5.5,s*6.5,-5.5,0,C,WALL,LOW);
   // wing partitions (living | library, kitchen | game room)
@@ -1753,7 +1754,6 @@ function manIntEnter(){S.place='h_mansion';S.mode='in';room.clear();
  // ---- framed art
  const art=(x,y,z,w,h,r,c1,c2)=>{const ff=tf(x,y,z,r);q.box(ff,0,0,0,w,h,.06,'#141414');q.box(ff,0,.1,.035,w-.2,h-.2,.01,'#efe6d0');q.box(ff,0,h*.3,.045,w*.45,h*.4,.01,c1);q.box(ff,0,h*.38,.05,w*.22,h*.22,.01,c2)};
  for(const s of[-1,1]){const A=PI-.62,p=miP(R-.04,s*A,0);art(p[0],H+1.15,p[2],1.3,1.3,s*A+PI,'#2b2622','#d9c9a0')}
- {const p=miP(R-.04,.62,0),p2=miP(R-.04,-.62,0);art(p[0]-.1,1.3,p[2],.8,.9,.62+PI,'#3b2e24','#c9a45a');art(p2[0]+.1,1.3,p2[2],.8,.9,-.62+PI,'#3b2e24','#c9a45a')}
  art(0,1.2,-10.85,1,1,0,'#3a4a3a','#d6c79a');art(-11.85,1.3,-4.4,1.4,1,PI/2,'#6a3a2a','#e0c07a');art(11.85,1.3,3,1.2,1,-PI/2,'#2a3a5a','#e9e2cf');art(-6,H+1.2,-10.85,1.2,1,0,'#4a2a3a','#d9c09a');
  // ---- the grand chandelier: wrought iron rings with candle lights
  {const cy=5.5;q.box(f,0,cy+1.2,zc,.04,TOP+2.3-cy-1.2,.04,'#1b1916');miRev(q,0,cy-.3,zc,[[.02,0],[.12,.15],[.18,.5],[.1,.9],[.05,1.2]],10,'#24201b');

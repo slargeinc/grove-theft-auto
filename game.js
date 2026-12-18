@@ -507,7 +507,7 @@ function hhBuild(){const q=new G(),pv=new G(),gravel='#b7ad99',side='#6c6661',tr
  addOBB(H.x,H.z,r,hw,hd,y0-3,y0+pk);
  // the family's vehicles, parked off the east side of the house and along the drive like in the photo
  {const c=Math.cos(r),sn=Math.sin(r),at=(lx,lz)=>[H.x+lx*c+lz*sn,H.z-lx*sn+lz*c],nose=Math.atan2(-c,sn);
-  for(const[k,col,lx,lz,h]of[['pickup','#7b1e1e',10.5,-4.5,nose],['suv','#2c2f33',10.5,-1.2,nose],['sedan','#a7adb3',10.5,2.1,nose],['van','#e8e6e0',10.8,5.6,nose],['sedan','#1e2a4a',4,10.5,r+Math.PI+.35]]){const[x,z]=at(lx,lz);try{const o=addCar(k,col,x,z,h,0);o.hh=1}catch(e){}}}}
+  for(const[k,col,lx,lz,h]of[['pickup','#7b1e1e',10.5,-4.5,nose],['van','#e8e6e0',10.8,5.6,nose]]){const[x,z]=at(lx,lz);try{const o=addCar(k,col,x,z,h,0);o.hh=1}catch(e){}}}}
 //HH_END
 // ---- the mansion at the end of Valley View Drive: 3 stories, a paved drive and forecourt on its west side, a pool to the north, and a guest house east of the pool
 const MAN={x:428,z:-602,W:24,D:15,rot:-.28,L:60.5,pad:[398,-640,458,-578],gone:[[422,-572],[425,-552],[396,-549],[427,-532],[392,-519],[418,-492],[390,-503]],

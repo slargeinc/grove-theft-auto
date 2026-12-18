@@ -473,19 +473,22 @@ function hhBuild(){const q=new G(),pv=new G(),gravel='#b7ad99',side='#6c6661',tr
  const H=HH.house,r=Math.atan2(HH.yard.x-H.x,HH.yard.z-H.z),hw=HH.W/2,hd=HH.D/2;
  const fx=Math.sin(r),fz=Math.cos(r),y0=Math.min(tri(H.x+fx*hd,H.z+fz*hd),tri(H.x,H.z))-.15,F=tf(H.x,y0,H.z,r),B=(x,y,z,w,h,d,c)=>q.box(F,x,y,z,w,h,d,c);
  // walk-out level: block foundation on the sides and back, siding across the exposed front
- B(0,-2,0,HH.W,4.8,HH.D,con);B(0,.3,hd-.15,HH.W,2.5,.3,side);
+ B(0,-2,0,HH.W,4.8,HH.D,con);for(let k=1;k<6;k++)B(0,k*.46,hd+.005,HH.W,.02,.01,'#7d7b77');
  for(const x of[-2.6,2.6]){B(x,0,hd+.02,2.6,2.25,.06,trim);for(let k=1;k<4;k++)B(x,k*.56,hd+.06,2.5,.03,.02,'#cfccc4')}B(0,2.25,hd+.03,HH.W,.12,.05,trim);
  // two stories above
- B(0,2.8,0,HH.W,5.4,HH.D,side);B(0,2.8,0,HH.W+.08,.14,HH.D+.08,trim);B(0,5.5,0,HH.W+.06,.1,HH.D+.06,trim);
- for(const s of[-1,1])for(const k of[-1,1])B(s*(hw+.02),2.8,k*(hd-.06),.08,5.4,.12,trim);
- const winAt=(x,y,face)=>{if(face=='f'||face=='b'){const z=(face=='f'?1:-1)*(hd+.04);B(x,y,z,1.1,1.3,.05,trim);B(x,y+.08,z+(face=='f'?.02:-.02),.94,1.14,.04,win)}else{const xx=(face=='r'?1:-1)*(hw+.04);B(xx,y,0+x,.05,1.3,1.1,trim);B(xx+(face=='r'?.02:-.02),y+.08,x,.04,1.14,.94,win)}};
+ // log walls: stacked round logs with dark chinking between them, shades varying log to log
+ B(0,2.8,0,HH.W,5.4,HH.D,'#2e1d10');const LOG=['#6b4428','#5c3920','#76492a','#634026','#57361e','#704629'];
+ for(let i=0,y=2.82;y<8.18;i++,y+=.27){const c=LOG[(i*7+3)%LOG.length],c2=LOG[(i*5+1)%LOG.length];B(0,y,hd+.03,HH.W+.36,.23,.08,c);B(0,y,-hd-.03,HH.W+.36,.23,.08,c2);B(hw+.03,y,0,.08,.23,HH.D+.36,c2);B(-hw-.03,y,0,.08,.23,HH.D+.36,c);
+  if(i%3==0)for(const[x,z]of[[-3.1,hd+.075],[2.4,-hd-.075]])B(x,y+.08,z,.07,.07,.01,'#2a1a0e')}
+ B(0,2.8,0,HH.W+.4,.12,HH.D+.4,con);
+ const winAt=(x,y,face)=>{if(face=='f'||face=='b'){const z=(face=='f'?1:-1)*(hd+.09);B(x,y,z,1.1,1.3,.05,trim);B(x,y+.08,z+(face=='f'?.02:-.02),.94,1.14,.04,win)}else{const xx=(face=='r'?1:-1)*(hw+.09);B(xx,y,0+x,.05,1.3,1.1,trim);B(xx+(face=='r'?.02:-.02),y+.08,x,.04,1.14,.94,win)}};
  for(const x of[-3.6,-1.2,1.2,3.6]){winAt(x,3.6,'f');winAt(x,6.3,'f')}for(const x of[-3.6,3.6]){winAt(x,3.6,'b');winAt(x,6.3,'b')}for(const x of[-2.2,2.2]){winAt(x,3.6,'l');winAt(x,6.3,'l');winAt(x,3.6,'r');winAt(x,6.3,'r')}
  // the front door is up the hill, on the back wall, with a small stoop
- B(0,2.8,-hd-.04,1.1,2.2,.06,trim);B(0,2.85,-hd-.07,.92,2.05,.04,'#f4f2ec');B(0,2.6,-hd-1,2.2,.22,1.8,con);
+ B(0,2.8,-hd-.09,1.1,2.2,.06,trim);B(0,2.85,-hd-.12,.92,2.05,.04,'#f4f2ec');B(0,2.6,-hd-1,2.2,.22,1.8,con);
  // gable roof, ridge running side to side
  const P=(x,y,z)=>F(x,y,z),ry=8.2,pk=10.3,ox=hw+.45,oz=hd+.55;
  q.quad(P(-ox,ry,oz),P(ox,ry,oz),P(ox,pk,0),P(-ox,pk,0),roof);q.quad(P(ox,ry,-oz),P(-ox,ry,-oz),P(-ox,pk,0),P(ox,pk,0),roof);
- for(const s of[-1,1])q.tri(P(s*hw,ry,hd),P(s*hw,ry,-hd),P(s*hw,pk-.15,0),side);
+ for(const s of[-1,1])q.tri(P(s*(hw+.07),ry,hd),P(s*(hw+.07),ry,-hd),P(s*(hw+.07),pk-.15,0),'#5c3920');
  world.add(q.mesh(mat));
  addOBB(H.x,H.z,r,hw,hd,y0-3,y0+pk)}
 //HH_END

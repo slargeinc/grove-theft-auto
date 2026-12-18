@@ -991,7 +991,9 @@ function interceptorMesh(){const g=carMesh('sport','#15171b'),q=new G(),f=tf(0,0
  const lb=new G();lb.box(f,-.32,1.54,-.15,.5,.16,.32,'#ff2a2a');lb.box(f,.32,1.54,-.15,.5,.16,.32,'#2a5bff');const L1=lb.mesh(new T.MeshBasicMaterial({vertexColors:true}),0);g.add(q.mesh(mat,0),L1);g.userData.lights=L1;
  // one side: CGPD over INTERCEPTOR; the other: Sgt. Murphy
  {const t=sign(g,['CGPD','INTERCEPTOR'],0,.58,0,PI/2,1.9,.42,{bg:'#15171b',fg:'#f2f2f0',em:.3});t.position.set(.97,.58,0);t.rotation.y=PI/2}
- {const t=sign(g,'Sgt. Murphy',0,.58,0,-PI/2,1.9,.3,{bg:'#15171b',fg:'#f2f2f0',em:.3});t.position.set(-.97,.58,0);t.rotation.y=-PI/2}return g}
+ {const t=sign(g,'Chief Murphy',0,.58,0,-PI/2,1.9,.3,{bg:'#15171b',fg:'#f2f2f0',em:.3});t.position.set(-.97,.58,0);t.rotation.y=-PI/2}
+ // the chief's vanity plates, front and back
+ for(const e of[1,-1])sign(g,'BILL',0,.76,e*(KINDS.sport.l/2+.025),e>0?0:PI,.52,.26,{bg:'#f4f3ee',fg:'#1d2f6b',bd:'#1d2f6b',em:.25});return g}
 function makeInterceptor(c){if(!c||c.int)return;world.remove(c.m);c.m=interceptorMesh();world.add(c.m);c.int=1;place(c);if(!S.intTold||Date.now()-S.intTold>60000){S.intTold=Date.now();toast('The sheriff’s Interceptor has joined the chase!',3200);snd(820,.25,'sawtooth',.06)}}
 // the crew leader's chase goes after whichever crew member with the DESCO bag is closest to each car
 function bkChaseTargets(){if(!(crewOn()&&crewLeader()&&BK.cc))return null;const T=[];if(S.wanted>0&&S.mode!='in')T.push({x:S.x,z:S.z,y:S.y,me:1});

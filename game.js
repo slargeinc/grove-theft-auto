@@ -599,7 +599,7 @@ function dsEnter(){S.place='desco';S.mode='in';room.clear();const w=16,d=15,Hh=3
 // a guard: kind 0 baton, 1 pistol, 2 deputy (baton)
 function dsGuard(x,z,h,kind,i){const dep=kind==2,g=addFoe(x,z,{x,z},{gang:{n:dep?'Deputy':'Security'},yelled:1},true,true,dep?{shirt:'#3b4a35',hat:'#2a2a2a'}:null);
  g.st='patrol';g.bki=i;g.bkk=kind;g.h=h;g.h0=h;g.hp=g.max=kind==1?110:kind==2?100:130;g.strike=0;g.shot=0;g.stunT=0;g.pw=0;g.aim=0;
- if(kind==1){const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.18,.06,.12,.24,'#1a1a1a');q.box(ff,0,-.8,.12,.05,.12,.06,'#2a2a2a');g.m.arm.add(q.mesh(mat,0));g.gun=1}else giveBaton(g);
+ if(kind==1||kind==2){const q=new G(),ff=tf(0,0,0,0);q.box(ff,0,-.72,.18,.06,.12,.24,'#1a1a1a');q.box(ff,0,-.8,.12,.05,.12,.06,'#2a2a2a');g.m.arm.add(q.mesh(mat,0));g.gun=1}else giveBaton(g);
  BK.gl[i]=g;foeBar(g);return g}
 // ---- talking to a teller, and holding the place up
 function dsTellerUI(){const cd=dsCool(),s=djS(),ready=djReady(s),m=dsMasked();
@@ -657,10 +657,10 @@ function dsGuardAI(dt){const T0=[];if(S.place=='desco'&&S.mode=='in'&&S.hp>0)T0.
  for(const g of BK.gl){if(!g||!FOES.includes(g)||g.st=='ko')continue;if(g.st=='stun'){g.stunT=Math.max(g.stunT||0,g.t||2.5);g.st='patrol'}else if(g.st!='patrol')g.st='patrol';g.mv=0;
   if(g.stunT>0){g.stunT-=dt;g.pw=0;g.aim=0;foePlace(g);continue}
   if(!BK.rob){g.h=g.h0+Math.sin(performance.now()/1700+g.x)*.6;g.m.bang.visible=false;foePlace(g);continue}
-  let t=null,bd=1e9;for(const q of T0){const d=Math.hypot(q.x-g.x,q.z-g.z)+(g.bkk==1&&!dsLOS(g.x,g.z,q.x,q.z)?6:0);if(d<bd){bd=d;t=q}}if(!t){foePlace(g);continue}
+  let t=null,bd=1e9;for(const q of T0){const d=Math.hypot(q.x-g.x,q.z-g.z)+(g.bkk!=0&&!dsLOS(g.x,g.z,q.x,q.z)?6:0);if(d<bd){bd=d;t=q}}if(!t){foePlace(g);continue}
   const dx=t.x-g.x,dz=t.z-g.z,d=Math.hypot(dx,dz)||.01;g.h=Math.atan2(dx,dz);g.m.bang.visible=true;
   const step=(sp)=>{const s=Math.min(d-1.2,sp*dt);if(s>0){const[nx,nz]=roomPush(g.x+dx/d*s,g.z+dz/d*s);g.x=nx;g.z=nz;g.mv=1}};
-  if(g.bkk==1){const los=dsLOS(g.x,g.z,t.x,t.z);if(los&&d<16){g.aim+=dt;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,1.5,Math.min(1,dt*10));if(g.aim>=1.7){g.aim=0;const hit=Math.random()<clamp(.78-d*.04,.3,.7);g.shot=(g.shot|0)+1;g.shotT=t.sid;g.shotHit=hit?1:0;dsShotFx(g,t.x,t.z,hit);if(hit&&t.me)dsHurt(9,1)}}else{g.aim=0;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,.3,Math.min(1,dt*8));step(2.8)}}
+  if(g.bkk==1||g.bkk==2){const los=dsLOS(g.x,g.z,t.x,t.z);if(los&&d<16){g.aim+=dt;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,1.5,Math.min(1,dt*10));if(g.aim>=1.7){g.aim=0;const hit=Math.random()<clamp(.78-d*.04,.3,.7);g.shot=(g.shot|0)+1;g.shotT=t.sid;g.shotHit=hit?1:0;dsShotFx(g,t.x,t.z,hit);if(hit&&t.me)dsHurt(9,1)}}else{g.aim=0;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,.3,Math.min(1,dt*8));step(2.8)}}
   else{if(d>1.55&&!(g.pw<0)){g.pw=0;step(g.bkk==2?4.6:4.3);g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,0,Math.min(1,dt*10))}
    else if(g.pw<0){g.pw=Math.min(0,g.pw+dt)}else{g.pw+=dt;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,1.4,Math.min(1,dt*14));if(g.pw>=.5){g.pw=-.9;g.strike=(g.strike|0)+1;g.strT=t.sid;snd(160,.08,'square',.05);g.m.arm.rotation.x=0;if(t.me)dsHurt(14)}}}
   foePlace(g)}}
@@ -690,7 +690,7 @@ function dsTick(dt){if(!BK.g)return;dsRecv();const x=S.ix,z=S.iz;if(BK.rob&&!BK.
   if(BK.sus>=1){BK.sus=0;BK.susTold=0;BK.stud=null;DS.kick=Date.now();toast('Guard: “You’ve been staring at our cameras a long time. Time to go.” He walks you out. Come back in a couple of minutes.',4500);leave();return}
   dsBar();return}
  // the clock: deputies when it runs out, more every 12 seconds
- const t=(BK.end-Date.now())/1000;if(t<=0){if(!BK.depOn){BK.depOn=1;BK.wt=12;S.hw=1;S.hwMark=1;setWanted(Math.max(S.wanted,3),'The sheriff has the bank surrounded!');toast('Deputies are coming through the door! Fight your way out.',3500)}
+ const t=(BK.end-Date.now())/1000;if(t<=0){if(!BK.depOn){BK.depOn=1;BK.wt=12;S.hw=1;S.hwMark=1;setWanted(Math.max(S.wanted,3),'The sheriff has the bank surrounded!');toast('Armed deputies are coming through the door, two more every 12 seconds! Fight your way out.',3500)}
   if(dsHost()){BK.wt+=dt;if(BK.wt>=12){BK.wt=0;dsDeps()}}}
  // filling the bag: stay close while it happens
  const c=BK.cur;if(c){const[px,pz]=c.k=='t'?[BK_T[c.i],2]:BK_C[c.i];if((c.k=='t'?BK.dr:BK.cart)[c.i]){BK.cur=null}else if(Math.hypot(x-px,z-pz)>1.9){BK.cur=null;toast('You stepped away. Go back to finish.',1600)}else{c.p+=dt/(c.k=='t'?2.4:2.2);if(c.p>=1){BK.cur=null;const cash=c.k=='t'?1500+(Math.random()*501|0):4500+(Math.random()*1501|0);dsEvSend(c.k=='t'?'bkd':'bkc',`${c.i}|${cash}`);toast(c.k=='t'?`The teller shoves ${money(cash)} into the bag.`:`You sweep ${money(cash)} into the bag.`,2200);snd(990,.12);snd(1320,.15)}}}

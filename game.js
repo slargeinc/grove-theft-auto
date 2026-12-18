@@ -2782,9 +2782,9 @@ function highCam(c){if(!HIGH.on)return;const nw=performance.now(),dt=Math.min(.2
  R.domElement.style.filter=`saturate(${1+.9*k}) hue-rotate(${Math.sin(s*.35)*22*k}deg) contrast(${1+.08*k}) brightness(${1+.05*k}) blur(${(.6+Math.sin(s*1.3)*.4)*k}px)`;if(highVig)highVig.style.opacity=(.75+Math.sin(s*1.1)*.2)*k}
 // ---- booze: each drink adds to how drunk you are; the camera sways, the view blurs, and your feet (or steering) wander
 const DRUNK={t:0};let drunkVig=null;
-function drunkK(){return clamp((DRUNK.t||0)/150,0,1)}
+function drunkK(){return clamp((DRUNK.t||0)/120,0,1)}
 function drinkUp(kind){const D={beer:[50,'You crack open a cold beer.'],wine:[55,'A glass of red from the good bottle.'],whiskey:[100,'A double of the good whiskey. That burns all the way down.']}[kind]||[50,'You have a drink.'];
- DRUNK.t=Math.min(330,(DRUNK.t||0)+D[0]);DRUNK.lt=performance.now();snd(520,.08,'sine',.05);setTimeout(()=>snd(300,.15,'sine',.05),220);const k=drunkK();
+ DRUNK.t=Math.min(120,(DRUNK.t||0)+D[0]);DRUNK.lt=performance.now();snd(520,.08,'sine',.05);setTimeout(()=>snd(300,.15,'sine',.05),220);const k=drunkK();
  toast(D[1]+' '+(k<.4?'Nice and warm.':k<.75?'The room’s starting to tilt.':k<1?'You’re pretty drunk.':'You’re hammered. Maybe don’t drive.'),3200);
  if(!drunkVig){drunkVig=document.createElement('div');drunkVig.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(40,20,0,.6) 100%);mix-blend-mode:multiply';document.body.append(drunkVig)}}
 function drunkX(){if(!(DRUNK.t>0))return 0;const k=drunkK(),s=performance.now()/1000;return k*(Math.sin(s*.9)*.42+Math.sin(s*2.3+1)*.18)}

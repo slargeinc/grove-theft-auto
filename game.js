@@ -320,7 +320,7 @@ function enter(id){if(id=='home'){homeEnter();boardAdd();return}if(id=='church')
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;toast(`${pl.n}. ${pl.hi}`)}
 function leave(){if(S.place=='desco')try{dsExit()}catch(e){}try{for(const c of cops){c.stk=0;c.ghT=0;c.rev=0;c.path=null;c.rp=0;c.detT=0;c.fp=0;c.stuck=0}S.inStage=null}catch(e){}for(const f of FOES.filter(f=>f.room))foeRemove(f);if(S.pendingWanted){S.pendingWanted=0;S.pendHold=1;setTimeout(()=>{S.pendHold=0;setWanted(1,'The clerk hit the alarm.')},900)}const e=ents.find(e=>e.id==S.place);S.mode='walk';S.place=null;room.visible=false;room.clear();world.visible=sky.visible=sun.visible=hemi.visible=true;S.x=e.ox;S.z=e.oz;S.y=ground(S.x,S.z);S.yaw=Math.atan2(-e.nx,-e.nz);S.pitch=0}
 // ---- UI
-let tt;function toast(s,ms=3600){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)}
+let tt,tLock=0;function toast(s,ms=3600,force){if(!force&&performance.now()<tLock)return;const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,ms)}
 const money=v=>'$'+v.toFixed(2);let open=false;
 function liveDlg(){const on=id=>{const e=$(id);return e&&e.style.display=='flex'};return(on('map')||on('say'))&&!on('menu')&&!on('heist')&&!on('signin')}
 function dlg(id,v){$(id).style.display=v?'flex':'none';open=['menu','heist','map','say','signin'].some(i=>{const e=$(i);return e&&e.style.display=='flex'});if(v){keys={};joy.x=joy.y=0;if(document.exitPointerLock)document.exitPointerLock()}}
@@ -838,7 +838,9 @@ function bkGrace(){return(S.bkGr||0)>Date.now()}function bkGraceCops(){return(S.
 function bkHot(){try{return bkCarrying()&&!BK.pmiss&&!BK.won}catch(e){return false}}
 function bkDropOffer(){if(!bkCarrying()||BK.drop)return null;const d=Math.hypot(S.x-BKD.x,S.z-BKD.z);
  if(S.mode=='walk'&&d<4.5||S.mode=='drive'&&S.car&&Math.abs(S.car.v)<4&&d<7)return['Hand the bag to Jeremy’s guy',()=>{dsEvSend('bkg');bkDropped()}];return null}
-function bkDropped(nm){if(BK.dropTold)return;BK.dropTold=1;BK.drop=1;snd(660,.15);setTimeout(()=>snd(990,.2),150);toast(`${nm?nm+' handed off the bag. ':''}Jeremy’s guy: “Plane’s coming in low over the Boat Docks. Take the armored car off that ramp truck as fast as it’ll go. You get one shot.”`,6500)}
+function bkDropped(nm){if(BK.dropTold)return;BK.dropTold=1;BK.drop=1;snd(660,.15);setTimeout(()=>snd(990,.2),150);toastSeq([`${nm?nm+' handed off the bag.':'Bag handed off.'} “Every cop in town is out. The roads are shut.”`,'“Only way out is the Boat Docks. A plane’s coming in low.”','“Floor the armored car off the ramp truck into it. One shot.”'])}
+// a few short lines in a row; other messages wait until they're done
+function toastSeq(L,each=3200){tLock=performance.now()+L.length*each;L.forEach((m,i)=>setTimeout(()=>{toast(m,each+(i==L.length-1?900:0),1);if(i)snd(880,.08)},i*each))}
 // the cargo plane: high wing, four props, T-tail, the back ramp hanging open. Local +z is the nose; the door is at the back.
 function planeMesh(){const g=new T.Group(),q=new G(),f=tf(0,0,0,0),B='#8d949a',D='#6f767c',I='#2a2d31';
  q.box(f,0,0,0,4.6,.3,26,D);q.box(f,0,3.9,0,4.6,.3,26,B);for(const s of[-1,1])q.box(f,s*2.15,.3,0,.3,3.6,26,B);q.box(f,0,.31,0,4,.02,25.5,'#3a3d42');

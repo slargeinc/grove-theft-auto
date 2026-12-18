@@ -4129,7 +4129,7 @@ function admTeleport(x,z,label){try{if(S.mode=='in'){try{leave()}catch(e){S.mode
  S.x=X;S.z=Z;S.y=ground(X,Z);dlg('menu',false);toast(`Teleported${label?' to '+label:''}.`,1800);snd(880,.08)}catch(e){console.warn('teleport',e);toast('Couldn’t teleport there.',1800)}}
 function admPlaces(){const o=[];const add=(n,x,z)=>{if(x!=null&&isFinite(x))o.push([n,x,z])};
  add('The Realist (Memorial St)',REAL.x+2,REAL.z+2);{const h=realH();if(h)add('Hollow Boys house (Carey Dr)',h.px+10,h.pz)}add('River lot / boss deal',RV0.x-8,RV0.z+4);add('Police station (back door)',PD_BD.x,PD_BD.z-1.5);add('McGuire’s corner',CSPOT.x-3,CSPOT.z-3);for(const s of LKS)if(s.dx!=null)add('Lockup: '+s.n,s.dx,s.dz);
- {const v=ents.find(e=>e.id=='vhall');if(v)add('Village Hall',v.ox,v.oz)}{const d=homeDoor&&homeDoor();if(d)add('Your house',d.ox,d.oz)}
+ {const v=ents.find(e=>e.id=='vhall');if(v)add('Village Hall',v.ox,v.oz)}{const v=ents.find(e=>e.id=='desco');if(v)add('DESCO bank (Ironton)',v.ox,v.oz)}{const d=homeDoor&&homeDoor();if(d)add('Your house',d.ox,d.oz)}
  add('Dan Harmon (Family Dollar)',DAN.sx+2,DAN.sz+2);add("Wade's",WADE.x+Math.sin(WADE.r)*-26,WADE.z+Math.cos(WADE.r)*-26);
  for(const s of spots.slice().sort((a,b)=>a.n.localeCompare(b.n)))add(s.n,s.x,s.z);return o}
 async function admStory(real,rm,label,kp=2){KP.st=kp;KP.told=0;KP.armed=0;KP.d=0;KP.next=0;KP.n=kp>=2?1:0;try{kpClear()}catch(e){}try{localStorage.removeItem('gtaKPd')}catch(e){}try{localStorage.gtaKP=String(kp)}catch(e){}REAL.m=rm;S.rdrugs=0;S.rchain=0;REAL.rt=0;REAL.told=[2,4,6,8].includes(rm)?1:0;S.evid=0;S.evc=0;S.cornWon=0;try{cornClear();CORN.st=rm==9?'go':''}catch(e){}try{rvClear()}catch(e){}try{RAT.out='';ratClear()}catch(e){}
@@ -4148,7 +4148,7 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  <h3 style="margin:10px 0 4px">Teleport</h3><select id="atp" style="width:100%;font:inherit;font-size:16px;padding:10px;border-radius:9px;border:2px solid #c9c2aa">${pl.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('')}</select>
  <div>${B('ago','Go there','background:#2a5aa5;color:#fff')}${B('amap','Tap the map to teleport')}</div>
  <h3 style="margin:10px 0 4px">Player</h3><div>${B('aclr','Clear stars')}${B('aw1','1 star')}${B('aw3','3 stars')}${B('aheal','Full health + energy')}${B('adoob','+1 doobie')}</div>
- <h3 style="margin:10px 0 4px">Cooldowns</h3><div>${B('acdr','Skip McGuire’s wait')}${B('acdk','Skip Kingpin’s wait')}</div>
+ <h3 style="margin:10px 0 4px">Cooldowns</h3><div>${B('acdr','Skip McGuire’s wait')}${B('acdk','Skip Kingpin’s wait')}${B('acdb','Restock DESCO bank')}</div>
  <h3 style="margin:10px 0 4px">World</h3><div>${B('at7','7 AM')}${B('at13','1 PM')}${B('at22','10 PM')}${['clear','rain','storm','snow'].map(w=>B('awx_'+w,w[0].toUpperCase()+w.slice(1))).join('')}${B('awx_auto','Weather: auto')}</div>
  <h3 style="margin:10px 0 4px">Barge (testing)</h3><div>${B('abg1','Start a barge run near me')}${B('abg2','Put me on the barge')}${B('abg3','End the barge run')}${B('abg4','Boat next to me')}</div>
  <h3 style="margin:10px 0 4px">Barge job</h3><div>${B('abh1','Start it (free)')}${B('abh2','Finish all setups')}${B('abh3','Clear it')}${B('abh4','Open the final now (solo OK)')}${B('abh5','End the final')}</div>
@@ -4156,7 +4156,7 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  stages.forEach(([r,m,t,k],i)=>$('as'+i).onclick=async()=>{await admStory(r,m,t,k==null?2:k);admUI()});
  $('ago').onclick=()=>{const p=pl[+$('atp').value];if(p)admTeleport(p[1],p[2],p[0])};
  $('amap').onclick=()=>{ADM.tp=1;dlg('menu',false);mapOpen();toast('Tap anywhere on the map to teleport there.',2600)};
- $('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
+ {const b=$('acdb');if(b)b.onclick=()=>{try{localStorage.removeItem('gtaBank')}catch(e){}toast('DESCO is restocked. The vault and drawers are full again.',2200)}}$('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
  $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('acdr').onclick=()=>{REAL.rt=0;REAL.told=0;realSave();toast('McGuire’s next job is ready now.',1600)};$('acdk').onclick=()=>{KP.next=0;kpSave();toast('Kingpin has work for you now.',1600)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
  for(const t of[7,13,22])$('at'+t).onclick=()=>{S.t=t;hud();toast('Time set.',1200)};
  for(const w of['clear','rain','storm','snow','auto'])$('awx_'+w).onclick=()=>{window.__wx=w=='auto'?undefined:w;toast(w=='auto'?'Weather back to normal.':'Weather: '+w+'.',1400)};

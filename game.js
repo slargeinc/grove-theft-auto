@@ -611,7 +611,7 @@ function dsEvSend(k,a){if(dsLead())dsEvApply(k,a==null?'':String(a),MP.sid);else
 function dsEvLocal(k,a){const[i,c]=a.split('|').map(Number);if(k=='bkd'&&!BK.dr[i]){BK.dr[i]=1;BK.loot+=c||0}else if(k=='bkc'&&!BK.cart[i]){BK.cart[i]=1;BK.loot+=c||0;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}else if(k=='bkv')dsVaultOpen();else if(k=='bkm'&&!BK.cam){BK.cam=1;BK.end-=30000}if((k=='bkd'||k=='bkc')&&!(dsCool()>0))dsCoolStart()}
 function dsCoolStart(){try{localStorage.gtaBank=String(Date.now())}catch(e){}}
 function dsEvApply(k,a,sid,nm){const[i,c]=a.split('|').map(Number);
- if(k=='bkr'){if(BK.rob)return;BK.rob=1;BK.end=Date.now()+((+a)?60:35)*1000;BK.code=[];while(BK.code.length<3){const n=5+(Math.random()*90|0);if(BK.code.every(q=>Math.abs(q-n)>8))BK.code.push(n)}BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.out=0;BK.paid=0;BK.first=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;if(S.place=='desco')dsRobLocal();if(nm&&S.place!='desco')toast(`${nm} is holding up DESCO! Get there and cover the crew.`,4000);return}
+ if(k=='bkr'){if(BK.rob)return;BK.rob=1;BK.end=Date.now()+((+a)?60:35)*1000;BK.code=[];while(BK.code.length<3){const n=5+(Math.random()*90|0);if(BK.code.every(q=>Math.abs(q-n)>8))BK.code.push(n)}BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.mk=0;BK.out=0;BK.paid=0;BK.first=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;if(S.place=='desco')dsRobLocal();if(nm&&S.place!='desco')toast(`${nm} is holding up DESCO! Get there and cover the crew.`,4000);return}
  if(!BK.rob&&k!='bkx'&&k!='bkg'&&k!='bkq')return;
  const first=!BK.first&&(k=='bkd'||k=='bkc');
  if(k=='bkd'&&!BK.dr[i]){BK.dr[i]=1;BK.loot+=c||0}
@@ -619,11 +619,11 @@ function dsEvApply(k,a,sid,nm){const[i,c]=a.split('|').map(Number);
  else if(k=='bkv'&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}
  else if(k=='bkm'&&!BK.cam){BK.cam=1;BK.end-=30000}
  else if(k=='bkg')BK.drop=1;else if(k=='bkq')BK.pmiss=1;
- else if(k=='bkx'){BK.cc=crewOn()?1:0;if(!BK.out){BK.out=1;if(S.place!='desco'){S.hw=1;S.hwMark=1;setWanted(4,nm?`${nm} is out of DESCO with the bag.`:'')}}}
+ else if(k=='bkx'){BK.gr=Date.now()+10000;BK.cc=crewOn()?1:0;if(!BK.out){BK.out=1;if(S.place!='desco'){S.hw=1;S.hwMark=1;setWanted(4,nm?`${nm} is out of DESCO with the bag.`:'')}}}
  if(first){BK.first=1;dsCoolStart();try{djDone()}catch(e){}}}
 // a member's game mirrors the leader's robbery
 function dsRecv(){if(!crewMember())return;const L=leadPeer(),b=L&&L.presence&&L.presence.bks;if(!b)return;
- if(b.r&&!BK.rob){BK.rob=1;BK.paid=0;BK.out=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;if(S.place=='desco')dsRobLocal()}
+ if(b.r&&!BK.rob){BK.mk=0;BK.rob=1;BK.paid=0;BK.out=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;if(S.place=='desco')dsRobLocal()}
  if(!b.r&&BK.rob&&S.place!='desco')BK.rob=0;
  BK.end=+b.e||BK.end;const d=String(b.d||''),c=String(b.c||'');for(let i=0;i<3;i++)if(d[i]=='1')BK.dr[i]=1;for(let i=0;i<4;i++)if(c[i]=='1'&&!BK.cart[i]){BK.cart[i]=1;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}
  if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q)BK.pmiss=1;if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
@@ -718,12 +718,13 @@ function dsDialUI(){if(!BK.code)return;if(BK.open){toast('The vault is already o
 function dsVaultOpen(quick){BK.open=1;if(!RM||!BK.vd)return;const i=RM.obs.indexOf(BK.vob);if(i>=0)RM.obs.splice(i,1);if(quick){BK.vd.rotation.y=-1.75;return}snd(300,.5,'sawtooth',.06);setTimeout(()=>snd(180,.6,'square',.05),300);
  const t0=performance.now(),sw=now=>{const k=Math.min(1,(now-t0)/1800);BK.vd.rotation.y=-1.75*(1-Math.pow(1-k,3));if(k<1&&BK.vd.parent)requestAnimationFrame(sw)};requestAnimationFrame(sw);toast('The bolts slide back and the vault swings open! Load the cash from the carts.',3600)}
 // walking out with the robbery on: 4 stars, every time, and the whole crew is in one chase
-function dsExit(){const was=BK.rob;BK.g=null;BK.cur=null;BK.stud=null;BK.robLocal=0;BK.gl=[];if(was){BK.out=1;BK.cc=crewOn()?1:0;S.hw=1;S.hwMark=1;setWanted(4,'DESCO’s alarm is ringing all over town.');dsEvSend('bkx');if(!crewOn())BK.rob=0;
+function dsExit(){const was=BK.rob;BK.g=null;BK.cur=null;BK.stud=null;BK.robLocal=0;BK.gl=[];if(was){S.bkGr=Date.now()+10000;S.bust=0;BK.out=1;BK.cc=crewOn()?1:0;S.hw=1;S.hwMark=1;setWanted(4,'DESCO’s alarm is ringing all over town.');dsEvSend('bkx');if(!crewOn())BK.rob=0;
   setTimeout(()=>toast(BK.loot>0?`You’re out with ${money(BK.loot)}. 4 stars and an Interceptor on your tail. Get the bag to Jeremy’s guy in Woodland Cemetery!`:'You’re out, but the bag is empty. 4 stars anyway.',4200),2600)}dsBar()}
 function dsPay(){const amt=Math.round(BK.loot);BK.loot=0;BK.out=0;BK.cc=0;BK.paid=1;if(dsLead())BK.rob=0;if(amt<=0){dsBar();return}S.money+=amt;S.bkN=(S.bkN|0)+1;S.bkA=amt;save();hud();snd(990,.25);setTimeout(()=>snd(1320,.3),160);toast(`You lost them. The ${money(amt)} from DESCO is yours.`,4200);dsBar()}
 function dsLose(why){if(!(BK.loot>0||BK.rob||BK.out))return;const had=BK.loot;try{if(crewLeader()&&BK.cc)crewEv('bkb','1')}catch(e){}BK.loot=0;BK.out=0;BK.cc=0;BK.lost=1;BK.cur=null;if(dsLead())BK.rob=0;dsBar();if(had>0)setTimeout(()=>toast(`${why} The ${money(had)} from DESCO is gone.`,4000),3800)}
 // events from the crew
 function dsEv(k,a,nm,lead,p){const sid=p&&p.presence&&p.presence.sid;
+ if(k=='bki'){BK.mk=1;return}
  if(k=='bkh'){const[i,d,s2,st]=String(a).split('|');if(dsHost())dsHostHit(+i,+d||0,s2,+st);return}
  if(k=='bkw'){bkWin(nm);return}if(k=='bkq'){BKP.leaving=0;bkMiss(`${nm} missed the plane. You’re on your own: lose the cops and Jeremy’s guy will pay you out.`);return}if(k=='bkg'){BK.drop=1;bkDropped(nm);return}
  if(k=='bkb'){if(crewMember()&&BK.cc&&S.wanted>0){BK.cc=0;BK.split=1;toast(`${nm} got busted. You’re on your own now: lose the sheriff!`,3600)}return}
@@ -778,10 +779,14 @@ function djOffer(){{const d=bkDropOffer();if(d)return d}const s=djS();if(!s||!s.
  return[`Photograph ${DJ_PH[i]}`,()=>{bhFlash();const left=s.cs.filter(v=>!v).length-1;djDo('cs'+i,left?`Got it. ${left} more photo${left>1?'s':''} to go.`:'That’s the outside cased: the cameras and the back door.')}]}
 // ---- the armored getaway sedan
 const DJC={o:null};
+// the same kind of floating marker the boat driver puts on deckhands, in yellow, on the getaway car
+function bkCarMark(o){if(o.m.bkMk)return o.m.bkMk;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#000';g.beginPath();g.moveTo(6,8);g.lineTo(58,8);g.lineTo(32,56);g.closePath();g.fill();g.fillStyle='#ffd23a';g.beginPath();g.moveTo(13,13);g.lineTo(51,13);g.lineTo(32,47);g.closePath();g.fill();
+ const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false,fog:false,toneMapped:false}));sp.scale.set(.05,.05,1);sp.position.y=3.1;sp.renderOrder=999;sp.visible=false;o.m.add(sp);o.m.bkMk=sp;return sp}
 function djCarPlace(x,z,h){const o=addCar('aegis','#2b3036',x,z,h,0);o.fuel=100;o.djc=1;DJC.o=o;return o}
 function djTick(dt){if(S.mode=='title'||!DS.car)return;try{bkPlaneTick(dt)}catch(e){console.warn('plane',e)}if(crewMember())djRecvLead();else CR.dj=null;try{dsRecv();dsLeadTick()}catch(e){}
  const s=djS();if(!s||!s.job){if(DJC.o&&S.car!==DJC.o&&!DJC.o.djStash&&cars.includes(DJC.o)&&Math.hypot(DJC.o.x-S.x,DJC.o.z-S.z)>120){world.remove(DJC.o.m);cars.splice(cars.indexOf(DJC.o),1);DJC.o=null}return}
  let o=DJC.o;if(o&&!cars.includes(o)){o=DJC.o=null}
+ try{if(o){if(S.car===o&&BK.out&&!BK.mk){BK.mk=1;if(crewOn())crewEv('bki',1)}const on=!!(BK.out&&BK.loot>0&&!BK.mk&&!BK.won&&S.car!==o);if(on||o.m.bkMk)bkCarMark(o).visible=on}}catch(e){}
  if(!o){const h=Math.atan2(DS.d[0],DS.d[1]);if(s.car)o=djCarPlace(DS.stash[0],DS.stash[1],h);else o=djCarPlace(DS.car[0],DS.car[1],h+PI)}
  if(s.car){if(!o.djStash&&S.car!==o){o.x=DS.stash[0];o.z=DS.stash[1];o.y=ground(o.x,o.z);o.v=0;o.djStash=1;place(o)}return}
  if(S.car===o&&!o.took){o.took=1;S.hw=1;S.hwMark=1;setWanted(Math.max(2,S.wanted),'The armored sedan’s alarm is screaming. Someone called it in.');snd(1200,.2,'square',.06)}
@@ -812,7 +817,7 @@ function bkChaseSlave(dt){const L=crewMember()&&BK.cc&&!BK.split?leadPeer():null
  if(S.wanted<=0)return false;
  BK.slv=1;if(cops.length){for(const c of cops)world.remove(c.m);cops.length=0}const w=Math.max(1,pr.wn|0);if(S.wanted!=w){S.wanted=w;hud()}S.search=!!pr.sr;S.spotted=1;S.lsT=0;S.lkx=S.x;S.lkz=S.z;
  const G=GHM.get(pr.sid)||[];if(Array.isArray(pr.cp))BK.lastCp=pr.cp;let near=1e9,nc=null;for(const g of G){const d=Math.hypot(g.x-S.x,g.z-S.z);if(d<near){near=d;nc=g}}
- const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&S.mode!='ride'&&!(S.car&&!S.car.wreck)){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return true}}else S.bust=0;
+ const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&S.mode!='ride'&&!(S.car&&!S.car.wreck)&&!bkGrace()){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return true}}else S.bust=0;
  S.ramT=Math.max(0,(S.ramT||0)-dt);if(S.car&&nc&&near<3.4&&S.ramT<=0){S.ramT=1.4;carHit(S.car,7);const dx=S.car.x-nc.x,dz=S.car.z-nc.z,l=Math.hypot(dx,dz)||1;S.car.x+=dx/l*.6;S.car.z+=dz/l*.6;S.car.v*=.7}
  sirenOn(near<160?.025*(1-near/160):0);return true}
 //CH4_END
@@ -825,6 +830,7 @@ function bkContact(on){if(on&&!BKP.contact){const g=new T.Group(),p=person('#1d1
  if(!on&&BKP.contact){world.remove(BKP.contact);BKP.contact=null}}
 function bkCarrying(){return BK.out&&BK.loot>0&&!BK.paid&&!BK.lost}
 // before the plane jump (made or missed) the DESCO chase is very hard to shake
+function bkGrace(){return(S.bkGr||0)>Date.now()}function bkGraceCops(){return(S.bkGr||0)>Date.now()||(BK.gr||0)>Date.now()}
 function bkHot(){try{return bkCarrying()&&!BK.pmiss&&!BK.won}catch(e){return false}}
 function bkDropOffer(){if(!bkCarrying()||BK.drop)return null;const d=Math.hypot(S.x-BKD.x,S.z-BKD.z);
  if(S.mode=='walk'&&d<4.5||S.mode=='drive'&&S.car&&Math.abs(S.car.v)<4&&d<7)return['Hand the bag to Jeremy’s guy',()=>{dsEvSend('bkg');bkDropped()}];return null}
@@ -1039,7 +1045,7 @@ function police(dt){if(S.mode=='title')return;try{if(rideDelegated()){sirenOn(0)
   if(S.mode=='in'){S.lsT=0;S.search=0;S.spotted=1;const e=ents.find(e=>e.id==S.place);S.inStage=e?[e.ox+e.nx*6,e.oz+e.nz*6,e.nz,-e.nx]:null}else S.inStage=null;
   if(S.search){S.srT+=dt;if(bkHot())S.srT=Math.min(S.srT,8);if(S.srT>SEARCH_T[S.wanted]){clearCops();S.search=0;S.lsT=0;toast('The sheriff gave up the search. You’re in the clear.',3500);snd(880,.2);return}}
   let near=1e9;let tx=S.x+(S.car?Math.sin(S.car.h)*S.car.v*.5:0),tz=S.z+(S.car?Math.cos(S.car.h)*S.car.v*.5:0);{let wet=false;try{wet=(typeof bfOnBarge=='function'&&bfOnBarge())||(S.car&&isBoat(S.car))||copWet(tx,tz)}catch(e){}if(wet){S.shoreT=(S.shoreT||0)-dt;if(S.shoreT<=0||!S.shore){S.shoreT=1.5;const n=navShore(tx,tz);S.shore=n>=0?[NAV.P[2*n],NAV.P[2*n+1]]:null}if(S.shore){tx=S.shore[0];tz=S.shore[1]}}else S.shore=null}
-  const BKT=(()=>{try{return bkChaseTargets()}catch(e){return null}})();for(const c of cops){const d=Math.hypot(S.x-c.x,S.z-c.z);c.hitT=Math.max(0,(c.hitT||0)-dt);near=Math.min(near,d);if(c.block)continue;
+  const BKT=(()=>{try{return bkChaseTargets()}catch(e){return null}})(),GR=bkGraceCops();for(const c of cops){const d=Math.hypot(S.x-c.x,S.z-c.z);c.hitT=Math.max(0,(c.hitT||0)-dt);near=Math.min(near,d);if(c.block)continue;if(GR){let dm=d;if(BKT)for(const t of BKT)dm=Math.min(dm,Math.hypot(t.x-c.x,t.z-c.z));if(dm<22){c.v=Math.max(0,c.v-35*dt);continue}}
    let gx=tx,gz=tz;c.pdT=null;if(BKT&&BKT.length&&!S.search){let bt=null,bd=1e9;for(const t of BKT){const dd=Math.hypot(t.x-c.x,t.z-c.z);if(dd<bd){bd=dd;bt=t}}if(bt&&!bt.me){gx=bt.x;gz=bt.z;c.pdT=bd}}if(S.search){c.spT=(c.spT||0)-dt;if(!c.sp||c.spT<=0||Math.hypot(c.sp[0]-c.x,c.sp[1]-c.z)<12){const vl=Math.hypot(S.lkvx||0,S.lkvz||0),run=Math.min(vl*Math.min(S.srT,4),40),px=S.lkx+(vl?S.lkvx/vl:0)*run,pz=S.lkz+(vl?S.lkvz/vl:0)*run,cx=lerp(px,S.x,.6),cz=lerp(pz,S.z,.6),a=Math.random()*PI*2,r=(.3+Math.random()*.7)*Math.min(12+S.srT*3,50);c.sp=[cx+Math.sin(a)*r,cz+Math.cos(a)*r];if(copWet(c.sp[0],c.sp[1])){const n=navShore(c.sp[0],c.sp[1]);if(n>=0)c.sp=[NAV.P[2*n],NAV.P[2*n+1]]}c.spT=6;c.path=null;c.rp=0}gx=c.sp[0];gz=c.sp[1]}if(S.inStage){if(c.stg==null)c.stg=S.stgN=((S.stgN|0)+1);const o=((c.stg%4)-1.5)*6.5;gx=S.inStage[0]+S.inStage[2]*o;gz=S.inStage[1]+S.inStage[3]*o}const GX=gx,GZ=gz,dg=Math.hypot(GX-c.x,GZ-c.z);
    c.losT=(c.losT||0)-dt;if(c.losT<=0){c.losT=.35;const was=c.blk;c.blk=dg<=60&&losBlocked(c.x,c.z,GX,GZ,c.y);if(c.blk&&!was)c.rp=0;if(c.path)for(let k=0;k<3&&c.pi<c.path.length-1;k++){const n=c.path[c.pi+1];if(Math.hypot(NAV.P[2*n]-c.x,NAV.P[2*n+1]-c.z)<45&&!losBlocked(c.x,c.z,NAV.P[2*n],NAV.P[2*n+1],c.y))c.pi++;else break}}if(c.fp>0)c.fp-=dt;const detour=c.blk||c.fp>0;
    if(dg>45||detour){c.rp=(c.rp||0)-dt;if(c.rp<=0||!c.path){c.rp=2.5;const a=detour?navNearVis(c.x,c.z,c.y):navNear(c.x,c.z),b2=detour?navNearVis(GX,GZ,c.y):navNear(GX,GZ);c.path=a>=0&&b2>=0?navPath(a,b2):null;c.pi=0;if(c.path&&dg<250&&!detour){let L=Math.hypot(NAV.P[2*c.path[0]]-c.x,NAV.P[2*c.path[0]+1]-c.z);for(let k=1;k<c.path.length;k++)L+=Math.hypot(NAV.P[2*c.path[k]]-NAV.P[2*c.path[k-1]],NAV.P[2*c.path[k]+1]-NAV.P[2*c.path[k-1]+1]);if(L>2.2*dg)c.path=null}}if(c.path&&c.pi<c.path.length){let n=c.path[c.pi];while(c.pi<c.path.length-1&&Math.hypot(NAV.P[2*n]-c.x,NAV.P[2*n+1]-c.z)<9){c.pi++;n=c.path[c.pi]}gx=NAV.P[2*n];gz=NAV.P[2*n+1]}}
@@ -1053,7 +1059,7 @@ function police(dt){if(S.mode=='title')return;try{if(rideDelegated()){sirenOn(0)
   for(let i=cops.length-1;i>=0;i--){const c=cops[i];if(c.block){c.life-=dt;if(c.life<0)c.dead=1}if(c.dead){world.remove(c.m);cops.splice(i,1)}}
   const lit=(performance.now()/180|0)%2;for(const c of cops){const l=c.m.userData.lights;if(l)l.visible=!!lit||c.block}
   // busted: slow or on foot with a deputy right there
-  const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&S.mode!='ride'&&!(S.car&&!S.car.wreck)){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return}}else S.bust=0;
+  const spd=S.car?Math.abs(S.car.v):0;if(near<7&&spd<3&&S.mode!='in'&&S.mode!='ride'&&!(S.car&&!S.car.wreck)&&!bkGrace()){S.bust=(S.bust||0)+dt;if(S.bust>2.2){S.bust=0;arrest();return}}else S.bust=0;
   // losing them
   sirenT-=dt;sirenOn(Math.max(near<160?(S.search?.012:.025)*(1-near/160):0,cgSiren()))}
  else if(cops.length){for(const c of cops)world.remove(c.m);cops.length=0;sirenOn(cgSiren())}else sirenOn(cgSiren())}

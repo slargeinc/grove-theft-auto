@@ -595,7 +595,7 @@ function dsEnter(){S.place='desco';S.mode='in';room.clear();const w=16,d=15,Hh=3
  BK_G.forEach(([x,z,h,gun],i)=>dsGuard(x,z,h,gun?1:0,i));
  world.visible=false;sky.visible=false;room.visible=true;sun.visible=hemi.visible=false;S.ix=0;S.iz=d/2-1.1;S.yaw=0;S.pitch=0;
  if(BK.rob)dsRobLocal(true);else toast(dsCool()>0?'The lobby is quiet. The guards watch you a little too closely since the last robbery.':'Welcome to DESCO. Three tellers, four guards, cameras in the corners. The vault is in the back.',4200);
- for(let i=0;i<4;i++)if(BK.cart[i]&&carts[i])carts[i].visible=false;if(BK.open)dsVaultOpen(true);dsBar()}
+ if(!BK.rob&&!(dsCool()>0))dsVaultReset();for(let i=0;i<4;i++)if(BK.cart[i]&&carts[i])carts[i].visible=false;if(BK.open)dsVaultOpen(true);dsBar()}
 // a guard: kind 0 baton, 1 pistol, 2 deputy (baton)
 function dsGuard(x,z,h,kind,i){const dep=kind==2,g=addFoe(x,z,{x,z},{gang:{n:dep?'Deputy':'Security'},yelled:1},true,true,dep?{shirt:'#3b4a35',hat:'#2a2a2a'}:null);
  g.st='patrol';g.bki=i;g.bkk=kind;g.h=h;g.h0=h;g.hp=g.max=kind==1?110:kind==2?100:130;g.strike=0;g.shot=0;g.stunT=0;g.pw=0;g.aim=0;
@@ -611,7 +611,7 @@ function dsEvSend(k,a){if(dsLead())dsEvApply(k,a==null?'':String(a),MP.sid);else
 function dsEvLocal(k,a){const[i,c]=a.split('|').map(Number);if(k=='bkd'&&!BK.dr[i]){BK.dr[i]=1;BK.loot+=c||0}else if(k=='bkc'&&!BK.cart[i]){BK.cart[i]=1;BK.loot+=c||0;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}else if(k=='bkv')dsVaultOpen();else if(k=='bkm'&&!BK.cam){BK.cam=1;BK.end-=30000}if((k=='bkd'||k=='bkc')&&!(dsCool()>0))dsCoolStart()}
 function dsCoolStart(){try{localStorage.gtaBank=String(Date.now())}catch(e){}}
 function dsEvApply(k,a,sid,nm){const[i,c]=a.split('|').map(Number);
- if(k=='bkr'){if(BK.rob)return;BK.rob=1;BK.end=Date.now()+((+a)?60:35)*1000;BK.code=[];while(BK.code.length<3){const n=5+(Math.random()*90|0);if(BK.code.every(q=>Math.abs(q-n)>8))BK.code.push(n)}BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.mk=0;BK.out=0;BK.paid=0;BK.first=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;if(S.place=='desco')dsRobLocal();if(nm&&S.place!='desco')toast(`${nm} is holding up DESCO! Get there and cover the crew.`,4000);return}
+ if(k=='bkr'){if(BK.rob)return;BK.rob=1;BK.end=Date.now()+((+a)?60:35)*1000;BK.code=[];while(BK.code.length<3){const n=5+(Math.random()*90|0);if(BK.code.every(q=>Math.abs(q-n)>8))BK.code.push(n)}dsVaultReset();BK.loot=0;BK.cam=0;BK.cc=0;BK.mk=0;BK.out=0;BK.paid=0;BK.first=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;if(S.place=='desco')dsRobLocal();if(nm&&S.place!='desco')toast(`${nm} is holding up DESCO! Get there and cover the crew.`,4000);return}
  if(!BK.rob&&k!='bkx'&&k!='bkg'&&k!='bkq')return;
  const first=!BK.first&&(k=='bkd'||k=='bkc');
  if(k=='bkd'&&!BK.dr[i]){BK.dr[i]=1;BK.loot+=c||0}
@@ -623,7 +623,7 @@ function dsEvApply(k,a,sid,nm){const[i,c]=a.split('|').map(Number);
  if(first){BK.first=1;dsCoolStart()}}
 // a member's game mirrors the leader's robbery
 function dsRecv(){if(!crewMember())return;const L=leadPeer(),b=L&&L.presence&&L.presence.bks;if(!b)return;
- if(b.r&&!BK.rob){BK.mk=0;BK.rob=1;BK.paid=0;BK.out=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;if(S.place=='desco')dsRobLocal()}
+ if(b.r&&!BK.rob){BK.mk=0;BK.rob=1;BK.paid=0;BK.out=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;BK.loot=0;BK.cam=0;BK.cc=0;dsVaultReset();if(S.place=='desco')dsRobLocal()}
  if(!b.r&&BK.rob&&S.place!='desco')BK.rob=0;
  BK.end=+b.e||BK.end;const d=String(b.d||''),c=String(b.c||'');for(let i=0;i<3;i++)if(d[i]=='1')BK.dr[i]=1;for(let i=0;i<4;i++)if(c[i]=='1'&&!BK.cart[i]){BK.cart[i]=1;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}
  if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q&&!BK.pmiss){BK.pmiss=1;try{dsBar()}catch(e){}}if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
@@ -715,6 +715,8 @@ function dsDialUI(){if(!BK.code)return;if(BK.open){toast('The vault is already o
  const end=()=>{done=true;removeEventListener('keydown',kd);removeEventListener('keyup',ku)};addEventListener('keydown',kd);addEventListener('keyup',ku);
  const tick=now=>{if(done)return;if($('menu').style.display!='flex'){end();return}if(BK.open){end();dlg('menu',false);return}const dt=Math.min(.1,(now-lastT)/1000);lastT=now;if(hold){acc+=dt;while(acc>.08){acc-=.08;turn(hold)}}requestAnimationFrame(tick)};
  draw();dlg('menu',true);requestAnimationFrame(tick)}
+// restocked bank: vault door shut and bolted, carts and drawers full again
+function dsVaultReset(){BK.open=0;BK.dial=0;BK.dr=[0,0,0];BK.cart=[0,0,0,0];try{if(BK.vd)BK.vd.rotation.y=0;if(RM&&BK.vob&&!RM.obs.includes(BK.vob))RM.obs.push(BK.vob);if(BK.carts)for(const c of BK.carts)if(c)c.visible=true}catch(e){}}
 function dsVaultOpen(quick){BK.open=1;if(!RM||!BK.vd)return;const i=RM.obs.indexOf(BK.vob);if(i>=0)RM.obs.splice(i,1);if(quick){BK.vd.rotation.y=-1.75;return}snd(300,.5,'sawtooth',.06);setTimeout(()=>snd(180,.6,'square',.05),300);
  const t0=performance.now(),sw=now=>{const k=Math.min(1,(now-t0)/1800);BK.vd.rotation.y=-1.75*(1-Math.pow(1-k,3));if(k<1&&BK.vd.parent)requestAnimationFrame(sw)};requestAnimationFrame(sw);toast('The bolts slide back and the vault swings open! Load the cash from the carts.',3600)}
 // walking out with the robbery on: 4 stars, every time, and the whole crew is in one chase
@@ -4456,7 +4458,7 @@ function admUI(){if(!isAdmin()){toast('Admin tools need you signed in as the own
  stages.forEach(([r,m,t,k],i)=>$('as'+i).onclick=async()=>{await admStory(r,m,t,k==null?2:k);admUI()});
  $('ago').onclick=()=>{const p=pl[+$('atp').value];if(p)admTeleport(p[1],p[2],p[0])};
  $('amap').onclick=()=>{ADM.tp=1;dlg('menu',false);mapOpen();toast('Tap anywhere on the map to teleport there.',2600)};
- {const b=$('adjs');if(b)b.onclick=()=>{Object.assign(DJ,{job:1,cs:[1,1,1],st:[1,1,1,1],car:1,steth:1});djSave();if(DJC.o&&S.car!==DJC.o){DJC.o.djStash=0}toast('DESCO job: every setup is done. The armored sedan is behind the bank.',2600)}}{const b=$('acdb');if(b)b.onclick=()=>{try{localStorage.removeItem('gtaBank')}catch(e){}toast('DESCO is restocked. The vault and drawers are full again.',2200)}}{const b=$('aarm');if(b)b.onclick=()=>{S.armor=ADM_ARMOR;S.hp=100;gearSave();save();hud();snd(520,.12);toast(`Admin armor on: ${ADM_ARMOR} points, 20 times your health.`,2400)}}$('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
+ {const b=$('adjs');if(b)b.onclick=()=>{Object.assign(DJ,{job:1,cs:[1,1,1],st:[1,1,1,1],car:1,steth:1});djSave();if(DJC.o&&S.car!==DJC.o){DJC.o.djStash=0}toast('DESCO job: every setup is done. The armored sedan is behind the bank.',2600)}}{const b=$('acdb');if(b)b.onclick=()=>{try{localStorage.removeItem('gtaBank')}catch(e){}if(!BK.rob&&!(BK.out&&BK.loot>0))dsVaultReset();toast('DESCO is restocked. The vault and drawers are full again.',2200)}}{const b=$('aarm');if(b)b.onclick=()=>{S.armor=ADM_ARMOR;S.hp=100;gearSave();save();hud();snd(520,.12);toast(`Admin armor on: ${ADM_ARMOR} points, 20 times your health.`,2400)}}$('aclr').onclick=()=>{clearCops();setWanted(0);S.hw=0;hud();toast('Stars cleared.',1400)};$('aw1').onclick=()=>{setWanted(1,'Admin: 1 star.')};$('aw3').onclick=()=>{setWanted(3,'Admin: 3 stars.')};
  $('aheal').onclick=()=>{S.hp=100;S.energy=100;hud();toast('Healed.',1200)};$('acdr').onclick=()=>{REAL.rt=0;REAL.told=0;realSave();toast('McGuire’s next job is ready now.',1600)};$('acdk').onclick=()=>{KP.next=0;kpSave();toast('Kingpin has work for you now.',1600)};$('adoob').onclick=()=>{S.doob=(S.doob|0)+1;realSave();toast('+1 doobie.',1200)};
  for(const t of[7,13,22])$('at'+t).onclick=()=>{S.t=t;hud();toast('Time set.',1200)};
  for(const w of['clear','rain','storm','snow','auto'])$('awx_'+w).onclick=()=>{window.__wx=w=='auto'?undefined:w;toast(w=='auto'?'Weather back to normal.':'Weather: '+w+'.',1400)};

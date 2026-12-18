@@ -510,8 +510,8 @@ function hhBuild(){const q=new G(),pv=new G(),gravel='#b7ad99',side='#6c6661',tr
   for(const[k,col,lx,lz,h]of[['pickup','#7b1e1e',10.5,-4.5,nose],['suv','#2c2f33',10.5,-1.2,nose],['sedan','#a7adb3',10.5,2.1,nose],['van','#e8e6e0',10.8,5.6,nose],['sedan','#1e2a4a',4,10.5,r+Math.PI+.35]]){const[x,z]=at(lx,lz);try{const o=addCar(k,col,x,z,h,0);o.hh=1}catch(e){}}}}
 //HH_END
 // ---- the mansion at the end of Valley View Drive: 3 stories, a paved drive and forecourt on its west side, a pool to the north, and a guest house east of the pool
-const MAN={x:428,z:-600,W:26,D:16,L:60.5,pad:[398,-640,458,-586],gone:[[422,-572],[425,-552],[396,-549],[427,-532],[392,-519],[418,-492],[390,-503]],
- drive:[[409.3,-580.5],[406.5,-588],[406,-596],[407,-602]],court:[400,-611,414,-592],pool:{x:426,z:-622,w:14,d:7},deck:[414,-633,439,-610],guest:{x:447,z:-622,w:9,d:7.5}};
+const MAN={x:428,z:-602,W:24,D:15,rot:-.28,L:60.5,pad:[398,-640,458,-578],gone:[[422,-572],[425,-552],[396,-549],[427,-532],[392,-519],[418,-492],[390,-503]],
+ drive:[[409.3,-580.5],[413,-584],[418,-586]],court:[410,-592,446,-578],pool:{x:426,z:-622,w:14,d:7},deck:[414,-633,439,-610],guest:{x:447,z:-622,w:9,d:7.5}};
 // level the ground under the house, forecourt, pool and guest house, blending back into the hill around them
 function manSculpt(){const[x0,z0,x1,z1]=MAN.pad,B=14,sm=t=>t*t*(3-2*t);
  const i0=Math.max(0,Math.floor((x0-B-g.x0)/g.dx)),i1=Math.min(g.nx-1,Math.ceil((x1+B-g.x0)/g.dx)),j0=Math.max(0,Math.floor((z0-B-g.z0)/g.dx)),j1=Math.min(g.nz-1,Math.ceil((z1+B-g.z0)/g.dx));
@@ -519,23 +519,39 @@ function manSculpt(){const[x0,z0,x1,z1]=MAN.pad,B=14,sm=t=>t*t*(3-2*t);
 function manTreeOK(x,z){const[x0,z0,x1,z1]=MAN.pad;if(x>x0-3&&x<x1+3&&z>z0-3&&z<z1+3)return false;for(let i=0;i<MAN.drive.length-1;i++){const[a,b]=MAN.drive[i],[c,d]=MAN.drive[i+1],dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/L));if(Math.hypot(a+t*dx-x,b+t*dz-z)<4)return false}return true}
 function manBuild(){const q=new G(),pv=new G(),pave='#cfc9bd',deckc='#e4ddcf',wall='#efe9dd',trim='#ffffff',roof='#3e4247',win='#2a3946',stone='#b9b2a4',y=MAN.L;
  const R=(a,b,c,d)=>[a,b,c,b,c,d,a,d];
- strip(pv,MAN.drive,4.4,pave,.14);drape(pv,R(...MAN.court),pave,.12);drape(pv,R(...MAN.deck),deckc,.12);
+ strip(pv,MAN.drive,4.4,'#5a5c5e',.14);drape(pv,R(...MAN.court),'#5a5c5e',.12);drape(pv,R(...MAN.deck),deckc,.12);
  {const P=MAN.pool;drape(pv,R(P.x-P.w/2,P.z-P.d/2,P.x+P.w/2,P.z+P.d/2),'#3aa6d8',.16)}
  world.add(pv.mesh(areaMat,0));
- // the house: front (west) faces the forecourt
- const F=tf(MAN.x,y-.4,MAN.z,0),B=(x,yy,z,w,h,d,c)=>q.box(F,x,yy,z,w,h,d,c),hw=MAN.W/2,hd=MAN.D/2,H=10.6;
- B(0,0,0,MAN.W,.6,MAN.D,stone);B(0,.6,0,MAN.W,H-.6,MAN.D,wall);
- for(const yy of[3.85,7.25])B(0,yy,0,MAN.W+.2,.18,MAN.D+.2,trim);B(0,H,0,MAN.W+.6,.35,MAN.D+.6,trim);B(0,H+.35,0,MAN.W-.4,.7,MAN.D-.4,roof);B(0,H+.35,0,MAN.W+.3,.55,.3,trim);
- // windows on every face, three rows
- const rows=[1.4,4.7,8.1];
- for(const yy of rows){for(let x=-hw+2.2;x<=hw-2;x+=2.9)for(const s of[-1,1]){B(x,yy,s*(hd+.04),1.3,1.9,.06,trim);B(x,yy+.1,s*(hd+.08),1.05,1.7,.04,win)}
-  for(let z=-hd+2;z<=hd-1.8;z+=2.9)for(const s of[-1,1]){if(s<0&&Math.abs(z)<2.6&&yy<4)continue;B(s*(hw+.04),yy,z,.06,1.9,1.3,trim);B(s*(hw+.08),yy+.1,z,.04,1.7,1.05,win)}}
- // grand entrance on the west: steps, columns, portico roof, double doors
- B(-hw-.1,.6,0,.08,3.1,2.6,'#3a2a1c');B(-hw-.13,.6,0,.04,3.1,.04,'#c9a24a');
- B(-hw-3.2,0,0,3,.3,9,stone);B(-hw-3.6,.3,0,2.2,.3,8,stone);
- for(const z of[-3.6,-1.2,1.2,3.6])B(-hw-3.9,.6,z,.55,6.4,.55,trim);B(-hw-2.4,7,0,4.6,.5,9.4,trim);B(-hw-2.4,7.5,0,4.2,.3,9,roof);
- // fountain in the forecourt
- {const[a,b,c,d]=MAN.court,cx=(a+c)/2,cz=(b+d)/2,yy=tri(cx,cz);q.box(tf(cx,yy,cz,0),0,0,0,3,.5,3,stone);q.box(tf(cx,yy,cz,0),0,.5,0,.5,1.1,.5,stone);q.box(tf(cx,yy,cz,0),0,1.6,0,1.2,.2,1.2,stone)}
+ // the house, after the real one: grey stucco, white trim, front (garage + doors) facing south, turned a little west
+ const r=MAN.rot,F=tf(MAN.x,y-.3,MAN.z,r),B=(x,yy,z,w,h,d,c)=>q.box(F,x,yy,z,w,h,d,c),P=(x,yy,z)=>F(x,yy,z),hw=MAN.W/2,hd=MAN.D/2,E=9.6,st='#b9b5ad',st2='#a9a59d',wh='#f4f3ef',gl='#5d7f97',rf='#5a5d61';
+ B(0,0,0,MAN.W,E,MAN.D,st);for(const yy of[3.2,6.4])B(0,yy,0,MAN.W+.06,.12,MAN.D+.06,st2);
+ const mwin=(x,yy,z,w,h,face=1)=>{B(x,yy,z+face*.04,w+.24,h+.24,.06,wh);B(x,yy+.12,z+face*.08,w,h,.04,gl);const n=Math.max(1,Math.round(w/.9));for(let k=1;k<n;k++)B(x-w/2+k*w/n,yy+.12,z+face*.1,.06,h,.03,wh)};
+ const sw=(x,yy,z,w,h,face)=>{B(x+face*.04,yy,z,.06,h+.24,w+.24,wh);B(x+face*.08,yy+.12,z,.04,h,w,gl)};
+ // centre bay: stands forward, tall stacked windows with an arched top, big white garage door below
+ B(0,0,hd+.6,6.4,E+.8,1.2,st);
+ B(0,0,hd+1.22,4.8,2.75,.06,wh);for(let k=1;k<4;k++)B(0,k*.68,hd+1.26,4.7,.04,.02,'#d9d7d1');B(0,2.75,hd+1.22,5.2,.35,.08,wh);
+ mwin(0,3.7,hd+1.2,3.6,1.9);mwin(0,6.6,hd+1.2,3.6,1.9);mwin(0,9.1,hd+1.2,3.4,1.2);B(0,10.4,hd+1.32,2.6,.5,.04,gl);B(0,10.4,hd+1.28,2.9,.62,.03,wh);B(0,10.9,hd+1.33,1.6,.35,.04,gl);
+ // west part: french doors at ground, wide windows above
+ B(-6.4,0,hd+.03,2.4,2.5,.06,wh);for(const x of[-7,-5.8])B(x,.08,hd+.07,1.05,2.3,.04,'#9c6a3a');mwin(-6.4,3.7,hd,3.4,1.8);mwin(-6.6,6.9,hd,2.8,1.6);
+ // east part: a side door, then the covered upper porch at the southeast corner
+ B(3.9,0,hd+.03,1,2.3,.06,wh);mwin(6.8,.9,hd,1,1.2);mwin(5.2,3.7,hd,1.6,1.6);
+ B(9.4,3.2,hd+1.6,5,.25,3.2,st2);for(const x of[7.1,11.7])B(x,3.45,hd+3,.3,3,.3,st);B(9.4,6.45,hd+1.6,5.4,.25,3.6,st2);B(9.4,3.45,hd+3.1,4.6,1,.1,st);
+ for(const x of[-hw+2,-hw+6])for(const yy of[3.7,6.9])mwin(x,yy,-hd,2.2,1.6,-1);for(const x of[2,6.5,10])for(const yy of[3.7,6.9])mwin(x,yy,-hd,2,1.6,-1);
+ for(const z of[-3.5,3])for(const yy of[3.7,6.9])sw(hw,yy,z,2,1.6,1);sw(-hw,3.7,3.2,1.4,1.6,-1);
+ // outside staircase at the southeast corner, climbing to the upper porch
+ for(let k=0;k<12;k++){const t=k/12;B(hw+1.1,t*3.2,hd+5-t*4.6,2,3.2/12+.02,.42,'#9b968c')}for(const s of[-1,1])q.quad(P(hw+1.1+s*1.05,0,hd+5.2),P(hw+1.1+s*1.05,0,hd+.4),P(hw+1.1+s*1.05,4.1,hd+.4),P(hw+1.1+s*1.05,.9,hd+5.2),'#c8c3b8');
+ B(hw+1.1,3.2,hd-.4,2.2,.2,1.8,'#9b968c');
+ // the tall chimney stack on the west end
+ B(-hw-.7,0,-1.2,1.8,13.6,2.6,st);B(-hw-.7,13.6,-1.2,2.1,.35,2.9,wh);B(-hw-.7,10.6,-1.2,1.86,.12,2.66,st2);
+ // roofs: main gable running east-west, a tall front gable over the centre bay, lower roof over the east porch
+ const ox=hw+.5,oz=hd+.5,rk=12.4;B(0,E,0,MAN.W+.8,.2,MAN.D+.8,wh);
+ q.quad(P(-ox,E+.2,oz),P(ox,E+.2,oz),P(ox,rk,0),P(-ox,rk,0),rf);q.quad(P(ox,E+.2,-oz),P(-ox,E+.2,-oz),P(-ox,rk,0),P(ox,rk,0),rf);for(const s of[-1,1])q.tri(P(s*hw,E+.2,hd),P(s*hw,E+.2,-hd),P(s*hw,rk-.1,0),st);
+ const fz=hd+1.4,fp=13.4;q.quad(P(-3.6,E+.6,fz),P(0,fp,fz),P(0,fp,0),P(-3.6,E+.6,0),rf);q.quad(P(0,fp,fz),P(3.6,E+.6,fz),P(3.6,E+.6,0),P(0,fp,0),rf);q.tri(P(-3.2,E+.8,hd+1.2),P(3.2,E+.8,hd+1.2),P(0,fp-.3,hd+1.2),st);
+ for(let k=0;k<12;k++){const t=k/12,t2=(k+1)/12,h=fp-E-.6;q.quad(P(-3.6*(1-t),E+.6+h*t,fz+.02),P(-3.6*(1-t2),E+.6+h*t2,fz+.02),P(-3.6*(1-t2),E+.75+h*t2,fz+.02),P(-3.6*(1-t),E+.75+h*t,fz+.02),wh);q.quad(P(3.6*(1-t2),E+.6+h*t2,fz+.02),P(3.6*(1-t),E+.6+h*t,fz+.02),P(3.6*(1-t),E+.75+h*t,fz+.02),P(3.6*(1-t2),E+.75+h*t2,fz+.02),wh)}
+ q.quad(P(6.6,6.7,hd+3.6),P(12.2,6.7,hd+3.6),P(12.2,7.9,hd),P(6.6,7.9,hd),rf);
+ // shrubs along the front, two tall evergreens by the stairs
+ for(const[x,zz,s]of[[-10.5,hd+1.2,1.3],[-8.6,hd+1.3,1.1],[-11.6,hd-2,1.4],[8,hd+.9,.9],[hw+2.9,hd+3,1.1]]){const[wx,,wz]=P(x,0,zz),wy=tri(wx,wz);q.box(tf(wx,wy,wz,0),0,0,0,s*1.6,s*1.3,s*1.6,'#8a4a3a')}
+ for(const[x,zz]of[[hw+3.6,hd-1],[hw+4.4,hd+2.5]]){const[wx,,wz]=P(x,0,zz),wy=tri(wx,wz);q.box(tf(wx,wy,wz,0),0,0,0,1.1,4.2,1.1,'#2f5a33');q.box(tf(wx,wy,wz,0),0,4.2,0,.7,1.4,.7,'#2f5a33')}
  // pool: a stone coping around the water, loungers on the deck
  {const P=MAN.pool,yy=tri(P.x,P.z);const C=tf(P.x,yy,P.z,0);for(const s of[-1,1]){q.box(C,0,0,s*(P.d/2+.2),P.w+.8,.22,.4,stone);q.box(C,s*(P.w/2+.2),0,0,.4,.22,P.d,stone)}
   for(let i=0;i<4;i++){const lx=P.x-5+i*3.2,lz=P.z+P.d/2+2,ly=tri(lx,lz);q.box(tf(lx,ly,lz,0),0,.25,0,.8,.12,1.9,'#f4f2ec');q.box(tf(lx,ly,lz,0),0,.37,-.75,.8,.5,.12,'#f4f2ec')}}
@@ -548,7 +564,7 @@ function manBuild(){const q=new G(),pv=new G(),pave='#cfc9bd',deckc='#e4ddcf',wa
   for(const s of[-1,1])q.tri(P(s*ghw,3.68,ghd),P(s*ghw,3.68,-ghd),P(s*ghw,5.3,0),wall);
   addOBB(Gh.x,Gh.z,0,ghw,ghd,gy-2,gy+6)}
  world.add(q.mesh(mat));
- addOBB(MAN.x,MAN.z,0,hw,hd,y-3,y+H+2);addOBB(MAN.x-hw-3.9,MAN.z,0,.4,4,y-2,y+7)}
+ addOBB(MAN.x,MAN.z,r,hw,hd,y-3,y+14);{const[a,,b]=P(0,0,hd+.6);addOBB(a,b,r,3.2,.6,y-3,y+11)}{const[a,,b]=P(-hw-.7,0,-1.2);addOBB(a,b,r,.9,1.3,y-3,y+14)}}
 //MAN_END
 function buyUI(c){let col=PAINT[0][1];const draw=()=>{$('menub').innerHTML=`<h2>${KINDS[c.k].n[0].toUpperCase()+KINDS[c.k].n.slice(1)}</h2><p>$${c.price.toLocaleString()}. ${{sedan:'Easy on gas, easy to park.',van:'Room for the whole team.',pickup:'Tough and dependable.',suv:'Big, comfy, sits up high.',muscle:'Loud and quick off the line.',sport:'Quick, and it handles.',kestrel:'The fastest car in Coal Grove, and the quickest off the line. Grips harder than anything else on the lot.',bnw:'A boxy late-80s touring coupe. Just as quick off the line as the Gorche, a hair slower flat out, and the best-handling car in town: it slides into turns easily and holds a drift without spinning out.',hellbird:'Wide, loud and brutally fast: the quickest car in the Tri-State flat out and off the line, about 5 mph faster than the Gorche. It’s heavy, so the tail steps out if you’re rough with it.',moto:'Nearly as quick as the sports car on pavement, but it bogs down on grass and dirt.',dirt:'Slow on pavement, but it flies across yards, fields and hillsides.'}[c.k]||''} You have ${money(S.money)}.</p><p style="font-weight:700;margin-top:12px">Pick a color</p><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${PAINT.map(([n,h])=>`<button class="sw" data-c="${h}" aria-label="${n}" title="${n}" style="height:48px;border-radius:9px;background:${h};box-shadow:${h==col?'0 0 0 3px #14201a,0 0 0 6px #ffc61a':'inset 0 0 0 1px #0003'}"></button>`).join('')}</div><p style="margin-top:10px">${PAINT.find(p=>p[1]==col)[0]}. It goes in your garage: tap <b>My cars</b> anytime to spawn it beside you.</p><div class="act"><button id="ox">Never mind</button><button id="ok" class="p">Buy for $${c.price.toLocaleString()}</button></div>`;
   $('menub').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{col=b.dataset.c;draw()});$('ox').onclick=()=>dlg('menu',false);

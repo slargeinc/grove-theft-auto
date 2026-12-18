@@ -737,6 +737,10 @@ const DJ_COST=5000;
 var DJ=(()=>{const d={job:0,cs:[0,0,0],st:[0,0,0,0],car:0,steth:0,n:0,last:0};try{const v=JSON.parse(localStorage.gtaDJ||'{}');Object.assign(d,v);d.cs=[0,1,2].map(i=>v.cs&&v.cs[i]?1:0);d.st=[0,1,2,3].map(i=>v.st&&v.st[i]?1:0)}catch(e){}return d})();
 try{if(typeof PKEYS!='undefined'&&!PKEYS.includes('gtaDJ'))PKEYS.push('gtaDJ')}catch(e){}
 function djSave(){try{localStorage.gtaDJ=JSON.stringify(DJ)}catch(e){}try{MP.lastSent=''}catch(e){}}
+// mission music for the DESCO job
+function dsMusic(){try{if(!BK.lost&&!BK.paid&&(BK.rob||(BK.out&&BK.loot>0&&!BK.paid&&!BK.lost))||BKP.cut||BK.winShow)return'desco';const s=djS();if(!s||!s.job)return null;const door=ents.find(e=>e.id=='desco'),dd=door?Math.hypot(door.ox-S.x,door.oz-S.z):1e9;
+ if(djReady(s))return(S.place=='desco'||dd<300)?'approach':null;
+ if(S.place=='desco'||(DJC.o&&S.car===DJC.o))return'setup';const n=djNext();return n&&Math.hypot(n.x-S.x,n.z-S.z)<350?'setup':null}catch(e){return null}}
 function djUnlocked(){if((S.bgN|0)>0)return true;try{return!!isAdmin()}catch(e){return false}}
 function djS(){if(crewMember())return CR.dj||null;return DJ.job?DJ:null}
 const djReady=s=>!!(s&&s.job&&s.cs.every(Boolean)&&s.st.every(Boolean)&&s.car&&s.steth);
@@ -882,7 +886,7 @@ function bkCut(dt){const R=BKP.R,o=BKP.o,m=BKP.m;BKP.ct+=dt;const t=BKP.ct;if(!R
  if(t>5){BKP.cut=0;bkDone()}}
 function bkDone(){const o=BKP.o;bkPlaneOff();if(o&&cars.includes(o)){world.remove(o.m);cars.splice(cars.indexOf(o),1)}if(DJC.o===o)DJC.o=null;S.car=null;S.mode='walk';S.x=DROP.x;S.z=DROP.z;S.y=ground(S.x,S.z);S.yaw=0;S.pitch=0;bkWin(null)}
 // the success screen, on every crew member's game (the driver makes the jump, everybody gets their cut)
-function bkWin(nm){if(BK.won)return;BK.won=1;const lost=BK.lost||!(BK.loot>0),amt=lost?0:Math.round(BK.loot);try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;BK.out=0;BK.drop=1;BK.pmiss=0;BKP.leaving=0;
+function bkWin(nm){if(BK.won)return;BK.won=1;BK.winShow=1;const lost=BK.lost||!(BK.loot>0),amt=lost?0:Math.round(BK.loot);try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;BK.out=0;BK.drop=1;BK.pmiss=0;BKP.leaving=0;
  if(S.mode=='ride'){try{rideOut(true)}catch(e){}}
  if(amt>0){S.money+=amt;S.bkN=(S.bkN|0)+1;S.bkA=amt;save()}BK.loot=0;BK.paid=1;if(dsLead())BK.rob=0;hud();dsBar();
  const crew=crewOn()?[MP.nick,...crewPeers().map(p=>clean(nameOf(p)))]:[MP.nick];snd(660,.2);setTimeout(()=>snd(880,.2),180);setTimeout(()=>snd(1320,.4),360);
@@ -890,7 +894,7 @@ function bkWin(nm){if(BK.won)return;BK.won=1;const lost=BK.lost||!(BK.loot>0),am
   <p>${nm?`${nm} got the armored car onto the plane.`:'The armored car is in the plane’s belly.'} Zoar Air Cargo climbs out over the Ohio and the sheriff watches it go.</p>
   <div style="font:900 44px Overpass,Arial;color:#2e8b3e;margin:8px 0">${lost?'$0':money(amt)}</div><p style="margin-top:-6px;font-weight:700;opacity:.75">${lost?'You lost your share before the getaway.':'Your cut'}</p>
   <p style="font-size:14px;opacity:.8">Crew: ${crew.map(clean).join(', ')}. Every crew member who kept their share gets the same cut.</p></div><div class="act"><button id="bkwok" class="p">Nice</button></div>`;
- dlg('heist',true);$('bkwok').onclick=()=>dlg('heist',false);setTimeout(()=>{BK.won=0},4000)}
+ dlg('heist',true);$('bkwok').onclick=()=>{BK.winShow=0;dlg('heist',false)};setTimeout(()=>{BK.won=0},4000)}
 //PL_END
 // ---- the hillside house off Town Hwy 262: a long gravel drive up to a gravel yard, and a 2-story house with a walk-out garage level dug into the hill
 const HH={drive:[[1235.6,-198.3],[1236.6,-180],[1237,-150],[1237,-120],[1236,-100],[1231,-86]],yard:{x:1229,z:-71,r:19,rz:14},house:{x:1222.5,z:-80},rot:.205,clr:{x:1249.4,z:-210.3,r:47},W:11,D:9};
@@ -2609,10 +2613,12 @@ function wzOffer(){if(!WZ.box||!H.job||H.drill||Math.hypot(S.x-WZ.box.x,S.z-WZ.b
 // ---- Mission music: looping tracks from Pixabay Music (free for use in games).
 // The Realist's Ty job: "Secret Spy Operation Background Music for Stealth Missions" by DesiFreeMusic while tailing, then "Hip Hop - Stealth" by AntipodeanWriter from the meet on.
 // Setups: "Night Investigation (True Crime)" by leberch. The break-in: "Grey Colors (Tension Crime)" by leberch, from 10 PM once the preps are done until the payout.
+// DESCO job: setups use "Night Investigation" too. Heading to the bank once the setups are done: "Action in Suspense" by Sonican (Pixabay).
+// From the hold-up through the chase and the plane until the success screen is closed: "Jessica Circuit" by Colorcast (CC BY 4.0, Free Music Archive; the Flick FM file).
 // The Realist's river job: "Gangster Hip-Hop Beat" by Tunetank, from the fight through the chase and the boss.
 // HMG evens out how loud each file is mastered (measured in LUFS) so every mission track plays at the same level (about -14 LUFS before the music volume).
 const HM={want:(()=>{try{return localStorage.gtaHMus!='0'}catch(e){return true}})(),cur:null,buf:{},loading:{},src:null,g:null,out:null,chk:0,vol:.105};
-const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3',rat1:'music/rat1.mp3',rat2:'music/rat2.mp3'},HMG={setup:1.88,heist:1.03,boss:.58,rat1:1.09,rat2:1.08};
+const HMF={setup:'music/setup.mp3?v=2',heist:'music/heist.mp3?v=2',boss:'music/boss.mp3',rat1:'music/rat1.mp3',rat2:'music/rat2.mp3',approach:'music/approach.mp3',desco:'radio/flick11.mp3'},HMG={setup:1.88,heist:1.03,boss:.58,rat1:1.09,rat2:1.08,approach:.83,desco:1.2};
 function hmLoad(k){if(HM.buf[k]||HM.loading[k])return;HM.loading[k]=1;fetch(HMF[k]).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(d=>{HM.buf[k]=d;HM.loading[k]=0;if(HM.cur==k&&!HM.src)hmPlay(k)}).catch(()=>{HM.loading[k]=0})}
 function hmPlay(k){const b=HM.buf[k];if(!b)return hmLoad(k);const A=AC,now=A.currentTime;if(!HM.out){HM.out=A.createGain();HM.out.gain.value=1;HM.out.connect(A.destination)}
  const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(HM.vol*(HMG[k]||1),now+2);s.connect(g).connect(HM.out);s.start(now);HM.src=s;HM.g=g}
@@ -2621,6 +2627,7 @@ function hmSet(k){if(k==HM.cur)return;if(!AC){if(!k)return;audio();if(!AC)return
 function hmPhase(){try{if(S.mode=='title'||!HM.want)return null;if(typeof BF!='undefined'&&BF.on)return'heist';if(S.place=='pd'&&S.mode=='in')return PDV.alarm?'boss':'rat1';if(REAL.m==9&&CORN.st=='hold')return'boss';
  if(REAL.m==3&&RV.on&&!S.rchain&&(RV.st=='fight'||RV.st=='flee'||RV.st=='boss'))return'boss';
  if(REAL.m==5&&RAT.ty){if(RAT.met&&['meet','saw','choice','run','bolt'].includes(RAT.st))return'rat2';if(!RAT.met&&(RAT.st=='walk'||RAT.st=='run'))return'rat1'}
+ {const d=dsMusic();if(d)return d}
  if(S.place=='vhall'||S.hLoot>0)return'heist';if(!H.job){const s=bhS();if(s&&s.job&&!bhReady(s)){const n=bhNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;return(near||S.hw||(MAR.boat&&S.car===MAR.boat)||(BG.on&&s.sc.includes(0)&&dusk()&&Math.hypot(BG.x-S.x,BG.z-S.z)<400))?'setup':null}return null}
  if(prepsDone()&&!H.dhot)return night()?'heist':null;
  const n=heistNext(),near=n&&Math.hypot(n.x-S.x,n.z-S.z)<350;

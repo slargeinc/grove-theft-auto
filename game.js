@@ -189,7 +189,7 @@ function front(b,Q,W){const[dx,dz,nx,nz,len]=b.d,r=Math.atan2(nx,nz),y=b.fy,f=tf
 function trees(){const b=atob(D.trees),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const t=new Int16Array(u.buffer);
  const mk=n=>{const q=new G(),f=tf(0,0,0,0);q.box(f,0,-.6,0,.36,3.2,.36,'#5b4636');const i=new T.IcosahedronGeometry(1,0).attributes.position.array;for(const[x,y,z,s]of n)for(let k=0;k<i.length;k+=9){const v=j=>[x+i[k+j]*s*(1+((k*7)%5)*.04),y+i[k+j+1]*s*1.08,z+i[k+j+2]*s];q.tri(v(0),v(3),v(6),'#ffffff')}const m=q.mesh(mat);return m.geometry};
  const geo=[mk([[0,4.6,0,2.4],[.9,6,.4,1.6]]),mk([[0,4.4,0,2.1],[-.8,5.5,.5,1.7],[.7,6.6,-.3,1.4]])],pal=['#5d7a33','#6c8438','#4f6c2f','#8a8b3a','#b8862f','#c06a2a','#a34c27','#c79a35'].map(h=>new T.Color(h)),M=new Map();
- for(let i=0;i<t.length;i+=2){const x=t[i]/10,z=t[i+1]/10;if(Math.hypot(x-LOT.x,z-LOT.z)<32||Math.hypot(x-WASH.x,z-WASH.z)<15)continue;const k=key(Math.floor(x/400)+50,Math.floor(z/400)+50)*2+(i/2%2);if(!M.has(k))M.set(k,[]);M.get(k).push([x,z]);cell(colG,24,x-1,z-1,x+1,z+1,{x,z,r:0,w:.15,d:.15,y0:-50,y1:200})}
+ for(let i=0;i<t.length;i+=2){const x=t[i]/10,z=t[i+1]/10;if(Math.hypot(x-LOT.x,z-LOT.z)<32||Math.hypot(x-WASH.x,z-WASH.z)<15||!hhTreeOK(x,z))continue;const k=key(Math.floor(x/400)+50,Math.floor(z/400)+50)*2+(i/2%2);if(!M.has(k))M.set(k,[]);M.get(k).push([x,z]);cell(colG,24,x-1,z-1,x+1,z+1,{x,z,r:0,w:.15,d:.15,y0:-50,y1:200})}
  const O=new T.Object3D(),tm=L();for(const[k,a]of M){const m=new T.InstancedMesh(geo[k%2],tm,a.length);a.forEach(([x,z],i)=>{const s=.75+rnd()*.75;O.position.set(x,tri(x,z),z);O.scale.set(s,s*(.9+rnd()*.35),s);O.rotation.y=rnd()*6;O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,pal[rnd()*8|0])});m.castShadow=!touch;m.computeBoundingSphere();world.add(m)}}
 function props(){const q=new G();
  for(const p of D.power){for(let i=0;i<p.length;i+=2){const x=p[i],z=p[i+1],f=tf(x,tri(x,z),z,0);q.box(f,0,-1,0,.7,20,.7,'#8b8f90');q.box(f,0,16,0,7,.3,.3,'#8b8f90');addOBB(x,z,0,.5,.5,-50,200);if(i)for(const o of[-3,3]){const a=[p[i-2]+o,tri(p[i-2],p[i-1])+16,p[i-1]],b=[x+o,tri(x,z)+16,z];for(let k=0;k<8;k++){const c=s=>[lerp(a[0],b[0],s),lerp(a[1],b[1],s)-Math.sin(s*PI)*3,lerp(a[2],b[2],s)],A=c(k/8),B=c((k+1)/8);q.quad(A,B,[B[0],B[1]+.07,B[2]],[A[0],A[1]+.07,A[2]],'#333')}}}}
@@ -462,10 +462,10 @@ function hbStock(){const[x,z]=YP(14,5),o=addCar('hellbird',YSA.col,x,z,Math.atan
 function ysPark(){const[x,z]=YP(-2,1);return[x,z,Math.atan2(-YSA.dz,YSA.dx)]}
 //HB_END
 // ---- the hillside house off Town Hwy 262: a long gravel drive up to a gravel yard, and a 2-story house with a walk-out garage level dug into the hill
-const HH={drive:[[1235.6,-198.3],[1236.6,-180],[1237,-150],[1237,-120],[1236,-100],[1231,-86]],yard:{x:1226.6,z:-60,r:26},house:{x:1222.5,z:-80},clr:{x:1249.4,z:-210.3,r:47},W:11,D:9};
+const HH={drive:[[1235.6,-198.3],[1236.6,-180],[1237,-150],[1237,-120],[1236,-100],[1231,-86]],yard:{x:1229,z:-71,r:19,rz:14},house:{x:1222.5,z:-80},rot:.205,clr:{x:1249.4,z:-210.3,r:47},W:11,D:9};
 // reshape the hill around the house before the terrain is built: high ground behind and along the west wall, level with the first log floor
 // (so the front door steps straight out onto it), sloping down to garage level on the east side and in front (the yard)
-function hhPose(){const H=HH.house,r=Math.atan2(HH.yard.x-H.x,HH.yard.z-H.z),hd=HH.D/2,fx=Math.sin(r),fz=Math.cos(r);if(HH.y0==null)HH.y0=Math.min(tri(H.x+fx*hd,H.z+fz*hd),tri(H.x,H.z))-.15;return{r,c:Math.cos(r),s:Math.sin(r)}}
+function hhPose(){const H=HH.house,r=HH.rot,hd=HH.D/2,fx=Math.sin(r),fz=Math.cos(r);if(HH.y0==null)HH.y0=Math.min(tri(H.x+fx*hd,H.z+fz*hd),tri(H.x,H.z))-.15;return{r,c:Math.cos(r),s:Math.sin(r)}}
 function hhSculpt(){const{r,c,s}=hhPose(),H=HH.house,hw=HH.W/2,hd=HH.D/2,lo=HH.y0,hi=HH.y0+2.8,R0=7,R1=18,sm=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
  const i0=Math.max(0,Math.floor((H.x-30-g.x0)/g.dx)),i1=Math.min(g.nx-1,Math.ceil((H.x+30-g.x0)/g.dx)),j0=Math.max(0,Math.floor((H.z-30-g.z0)/g.dx)),j1=Math.min(g.nz-1,Math.ceil((H.z+30-g.z0)/g.dx));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=g.x0+i*g.dx,z=g.z0+j*g.dx,dx=x-H.x,dz=z-H.z,lx=dx*c-dz*s,lz=dx*s+dz*c;
@@ -473,14 +473,18 @@ function hhSculpt(){const{r,c,s}=hhPose(),H=HH.house,hw=HH.W/2,hd=HH.D/2,lo=HH.y
   const ox=Math.max(0,Math.abs(lx)-hw),oz=Math.max(0,Math.abs(lz)-hd),d=Math.hypot(ox,oz),w=1-sm(R0,R1,d);if(w<=0)continue;
   const east=sm(1,hw+1.5,lx),front=sm(hd-3,hd+1,lz),k=(1-east)*(1-front),target=lo+(hi-lo)*k,k0=j*g.nx+i,cur=HT[k0]/50;
   HT[k0]=Math.round(lerp(cur,target,w)*50)}}
+// no trees on the yard, the drive or the house
+function hhTreeOK(x,z){const Y=HH.yard;if(((x-Y.x)/(Y.r+3))**2+((z-Y.z)/(Y.rz+3))**2<1)return false;if(Math.hypot(x-HH.house.x,z-HH.house.z)<11)return false;
+ for(let i=0;i<HH.drive.length-1;i++){const[a,b]=HH.drive[i],[c,d]=HH.drive[i+1],dx=c-a,dz=d-b,L=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/L));if(Math.hypot(a+t*dx-x,b+t*dz-z)<4)return false}
+ try{if(Math.hypot(x-YSA.x,z-YSA.z)<YSA.clr)return false}catch(e){}return true}
 function hhBuild(){const q=new G(),pv=new G(),gravel='#b7ad99',side='#6c6661',trim='#ece9e2',roof='#4a4c50',win='#2b3742',con='#8c8a85';
  // gravel drive and yard
- strip(pv,HH.drive,3.8,gravel,.16);{const P=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=HH.yard.r*(1+.08*Math.sin(a*3));P.push(HH.yard.x+Math.cos(a)*r,HH.yard.z+Math.sin(a)*r*.85)}drape(pv,P,gravel,.15)}
+ strip(pv,HH.drive,3.8,gravel,.16);{const P=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,k=1+.06*Math.sin(a*3);P.push(HH.yard.x+Math.cos(a)*HH.yard.r*k,HH.yard.z+Math.sin(a)*HH.yard.rz*k)}drape(pv,P,gravel,.15)}
  world.add(pv.mesh(areaMat,0));
  // wooden posts where the drive leaves the road, like the real one
  for(const[px,pz]of[[1232.2,-194],[1240.6,-191.5]]){const y=tri(px,pz);q.box(tf(px,y-.2,pz,0),0,0,0,.22,1.6,.22,'#5b4634');q.box(tf(px,y-.2,pz,0),0,1.25,.12,.18,.12,.02,'#ecebe6')}
  // the house: front (garage doors) faces the yard, downhill
- const H=HH.house,r=Math.atan2(HH.yard.x-H.x,HH.yard.z-H.z),hw=HH.W/2,hd=HH.D/2;
+ const H=HH.house,r=HH.rot,hw=HH.W/2,hd=HH.D/2;
  hhPose();const y0=HH.y0,F=tf(H.x,y0,H.z,r),B=(x,y,z,w,h,d,c)=>q.box(F,x,y,z,w,h,d,c);
  // walk-out level: block foundation on the sides and back, siding across the exposed front
  B(0,-2,0,HH.W,4.8,HH.D,con);for(let k=1;k<6;k++)B(0,k*.46,hd+.005,HH.W,.02,.01,'#7d7b77');
@@ -500,7 +504,10 @@ function hhBuild(){const q=new G(),pv=new G(),gravel='#b7ad99',side='#6c6661',tr
  q.quad(P(-ox,ry,oz),P(ox,ry,oz),P(ox,pk,0),P(-ox,pk,0),roof);q.quad(P(ox,ry,-oz),P(-ox,ry,-oz),P(-ox,pk,0),P(ox,pk,0),roof);
  for(const s of[-1,1])q.tri(P(s*(hw+.07),ry,hd),P(s*(hw+.07),ry,-hd),P(s*(hw+.07),pk-.15,0),'#5c3920');
  world.add(q.mesh(mat));
- addOBB(H.x,H.z,r,hw,hd,y0-3,y0+pk)}
+ addOBB(H.x,H.z,r,hw,hd,y0-3,y0+pk);
+ // the family's vehicles, parked off the east side of the house and along the drive like in the photo
+ {const c=Math.cos(r),sn=Math.sin(r),at=(lx,lz)=>[H.x+lx*c+lz*sn,H.z-lx*sn+lz*c],nose=Math.atan2(-c,sn);
+  for(const[k,col,lx,lz,h]of[['pickup','#7b1e1e',10.5,-4.5,nose],['suv','#2c2f33',10.5,-1.2,nose],['sedan','#a7adb3',10.5,2.1,nose],['van','#e8e6e0',10.8,5.6,nose],['sedan','#1e2a4a',4,10.5,r+Math.PI+.35]]){const[x,z]=at(lx,lz);try{const o=addCar(k,col,x,z,h,0);o.hh=1}catch(e){}}}}
 //HH_END
 function buyUI(c){let col=PAINT[0][1];const draw=()=>{$('menub').innerHTML=`<h2>${KINDS[c.k].n[0].toUpperCase()+KINDS[c.k].n.slice(1)}</h2><p>$${c.price.toLocaleString()}. ${{sedan:'Easy on gas, easy to park.',van:'Room for the whole team.',pickup:'Tough and dependable.',suv:'Big, comfy, sits up high.',muscle:'Loud and quick off the line.',sport:'Quick, and it handles.',kestrel:'The fastest car in Coal Grove, and the quickest off the line. Grips harder than anything else on the lot.',bnw:'A boxy late-80s touring coupe. Just as quick off the line as the Gorche, a hair slower flat out, and the best-handling car in town: it slides into turns easily and holds a drift without spinning out.',hellbird:'Wide, loud and brutally fast: the quickest car in the Tri-State flat out and off the line, about 5 mph faster than the Gorche. It’s heavy, so the tail steps out if you’re rough with it.',moto:'Nearly as quick as the sports car on pavement, but it bogs down on grass and dirt.',dirt:'Slow on pavement, but it flies across yards, fields and hillsides.'}[c.k]||''} You have ${money(S.money)}.</p><p style="font-weight:700;margin-top:12px">Pick a color</p><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${PAINT.map(([n,h])=>`<button class="sw" data-c="${h}" aria-label="${n}" title="${n}" style="height:48px;border-radius:9px;background:${h};box-shadow:${h==col?'0 0 0 3px #14201a,0 0 0 6px #ffc61a':'inset 0 0 0 1px #0003'}"></button>`).join('')}</div><p style="margin-top:10px">${PAINT.find(p=>p[1]==col)[0]}. It goes in your garage: tap <b>My cars</b> anytime to spawn it beside you.</p><div class="act"><button id="ox">Never mind</button><button id="ok" class="p">Buy for $${c.price.toLocaleString()}</button></div>`;
   $('menub').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{col=b.dataset.c;draw()});$('ox').onclick=()=>dlg('menu',false);

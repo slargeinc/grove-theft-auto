@@ -618,7 +618,7 @@ function dsEvApply(k,a,sid,nm){const[i,c]=a.split('|').map(Number);
  else if(k=='bkc'&&!BK.cart[i]){BK.cart[i]=1;BK.loot+=c||0;if(BK.carts&&BK.carts[i]&&S.place=='desco')BK.carts[i].visible=false}
  else if(k=='bkv'&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}
  else if(k=='bkm'&&!BK.cam){BK.cam=1;BK.end-=30000}
- else if(k=='bkg')BK.drop=1;else if(k=='bkq')BK.pmiss=1;
+ else if(k=='bkg'){BK.drop=1;try{dsBar()}catch(e){}}else if(k=='bkq'){BK.pmiss=1;try{dsBar()}catch(e){}}
  else if(k=='bkx'){BK.gr=Date.now()+10000;BK.cc=crewOn()?1:0;if(!BK.out){BK.out=1;if(S.place!='desco'){S.hw=1;S.hwMark=1;setWanted(4,nm?`${nm} is out of DESCO with the bag.`:'')}}}
  if(first){BK.first=1;dsCoolStart();try{djDone()}catch(e){}}}
 // a member's game mirrors the leader's robbery
@@ -626,7 +626,7 @@ function dsRecv(){if(!crewMember())return;const L=leadPeer(),b=L&&L.presence&&L.
  if(b.r&&!BK.rob){BK.mk=0;BK.rob=1;BK.paid=0;BK.out=0;BK.split=0;BK.lost=0;BK.slv=0;BK.dial=0;BK.drop=0;BK.pmiss=0;BK.dropTold=0;BK.won=0;BKP.wreckTold=0;BK.loot=0;BK.cam=0;BK.cc=0;BK.dr=[0,0,0];BK.cart=[0,0,0,0];BK.open=0;if(S.place=='desco')dsRobLocal()}
  if(!b.r&&BK.rob&&S.place!='desco')BK.rob=0;
  BK.end=+b.e||BK.end;const d=String(b.d||''),c=String(b.c||'');for(let i=0;i<3;i++)if(d[i]=='1')BK.dr[i]=1;for(let i=0;i<4;i++)if(c[i]=='1'&&!BK.cart[i]){BK.cart[i]=1;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}
- if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q)BK.pmiss=1;if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
+ if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q&&!BK.pmiss){BK.pmiss=1;try{dsBar()}catch(e){}}if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
  if(!BK.paid&&!BK.lost&&(b.r||b.l>0))BK.loot=Math.max(+b.l||0,BK.rob?BK.loot:0);if(BK.loot>0&&!(dsCool()>0))dsCoolStart()}
 function dsSend(o){if(!crewOn())return;if(crewLeader()&&(BK.rob||BK.out))o.bks={r:BK.rob?1:0,e:BK.end,d:BK.dr.join(''),c:BK.cart.join(''),v:BK.open?1:0,l:Math.round(BK.loot),m:BK.cam?1:0,g:BK.drop?1:0,q:BK.pmiss?1:0,k:BK.code?BK.code.join(','):'',x:BK.cc?1:0};
  if(crewLeader()&&BK.cc&&S.wanted>0)o.bkcc=1;if(BK.out&&S.wanted>0)o.bkp=1;
@@ -699,7 +699,7 @@ function dsBar(){let b=$('bkbar');if(!b){b=document.createElement('div');b.id='b
  const inside=S.place=='desco'&&BK.g,carrying=BK.loot>0&&BK.out&&!BK.paid,bar=p=>`<div style="height:8px;border-radius:4px;background:#444;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,p*100)}%;background:${p>1?'#ff6a5a':'#4fbf5a'}"></div></div>`;
  if(inside&&!BK.rob&&BK.stud){b.style.display='block';b.innerHTML=`Studying ${BK_STN[BK.stud.i]}${bar(BK.stud.p)}${BK.sus>.05?`<div style="font-size:12px;margin-top:4px;color:#ffb0a0">Guard suspicion</div><div style="height:6px;border-radius:3px;background:#444;overflow:hidden"><div style="height:100%;width:${Math.min(100,BK.sus*100)}%;background:#ff6a5a"></div></div>`:''}`;return}
  if(!(inside&&BK.rob)&&!carrying){b.style.display='none';return}b.style.display='block';
- const c=BK.cur,t=Math.max(0,(BK.end-Date.now())/1000);b.innerHTML=inside&&BK.rob?`${t<=0?'<span style="color:#ff6a5a">THE SHERIFF IS HERE</span>':`Sheriff arrives in <span style="color:${t<15?'#ff6a5a':'#ffd84a'}">${Math.floor(t/60)}:${String(Math.floor(t)%60).padStart(2,'0')}</span>`} · Bag ${money(BK.loot)}${c?bar(c.p):''}`:BK.drop?(BK.pmiss?`Lose the cops: Jeremy’s guy pays out ${money(BK.loot)}`:`Hit the ramp by the Boat Docks in the armored car`):`Bag ${money(BK.loot)}: drop it with Jeremy’s guy in Woodland Cemetery`}
+ const c=BK.cur,t=Math.max(0,(BK.end-Date.now())/1000);b.innerHTML=inside&&BK.rob?`${t<=0?'<span style="color:#ff6a5a">THE SHERIFF IS HERE</span>':`Sheriff arrives in <span style="color:${t<15?'#ff6a5a':'#ffd84a'}">${Math.floor(t/60)}:${String(Math.floor(t)%60).padStart(2,'0')}</span>`} · Bag ${money(BK.loot)}${c?bar(c.p):''}`:BK.drop?(BK.pmiss?`Bag ${money(BK.loot)}: lose the cops and Jeremy’s guy pays you out`:`Bag ${money(BK.loot)}: take the ramp at the Boat Docks into the back of the escape plane`):`Bag ${money(BK.loot)}: drop it with Jeremy’s guy in Woodland Cemetery`}
 // cracking the vault dial: three numbers, right, left, right; at the right number the tumbler clicks (the stethoscope is what lets you hear it)
 function dsDialUI(){if(!BK.code)return;if(BK.open){toast('The vault is already open.',1800);return}if(!(BK.dial>=0&&BK.dial<3))BK.dial=0;const need=[1,-1,1],names=['right','left','right'];let cur=Math.random()*100|0,last=0,hold=0,acc=0,done=false,lastT=performance.now();
  const draw=()=>{const i=BK.dial,lit=cur===BK.code[i]&&last===need[i];$('menub').innerHTML=`<h2>Crack the vault</h2><p>Stethoscope on the door. Turn the dial <b>${names[i]}</b> (${need[i]>0?'D or the ▶ button':'A or the ◀ button'}) and listen. When the tumbler <b>clicks</b>, press <b>Set</b> (Space). Number ${i+1} of 3.</p>
@@ -838,7 +838,7 @@ function bkGrace(){return(S.bkGr||0)>Date.now()}function bkGraceCops(){return(S.
 function bkHot(){try{return bkCarrying()&&!BK.pmiss&&!BK.won}catch(e){return false}}
 function bkDropOffer(){if(!bkCarrying()||BK.drop)return null;const d=Math.hypot(S.x-BKD.x,S.z-BKD.z);
  if(S.mode=='walk'&&d<4.5||S.mode=='drive'&&S.car&&Math.abs(S.car.v)<4&&d<7)return['Hand the bag to Jeremy’s guy',()=>{dsEvSend('bkg');bkDropped()}];return null}
-function bkDropped(nm){if(BK.dropTold)return;BK.dropTold=1;BK.drop=1;snd(660,.15);setTimeout(()=>snd(990,.2),150);toastSeq([`${nm?nm+' handed off the bag.':'Bag handed off.'} “Every cop in town is out. The roads are shut.”`,'“Only way out is the Boat Docks. A plane’s coming in low.”','“Floor the armored car off the ramp truck into it. One shot.”'])}
+function bkDropped(nm){if(BK.dropTold)return;BK.dropTold=1;BK.drop=1;try{dsBar()}catch(e){}snd(660,.15);setTimeout(()=>snd(990,.2),150);toastSeq([`${nm?nm+' handed off the bag.':'Bag handed off.'} “Every cop in town is out. The roads are shut.”`,'“Only way out is the Boat Docks. A plane’s coming in low.”','“Floor the armored car off the ramp truck into it. One shot.”'])}
 // a few short lines in a row; other messages wait until they're done
 function toastSeq(L,each=3200){tLock=performance.now()+L.length*each;L.forEach((m,i)=>setTimeout(()=>{toast(m,each+(i==L.length-1?900:0),1);if(i)snd(880,.08)},i*each))}
 // the cargo plane: high wing, four props, T-tail, the back ramp hanging open. Local +z is the nose; the door is at the back.

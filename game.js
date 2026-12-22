@@ -628,7 +628,7 @@ function dsRecv(){if(!crewMember())return;const L=leadPeer(),b=L&&L.presence&&L.
  BK.end=+b.e||BK.end;const d=String(b.d||''),c=String(b.c||'');for(let i=0;i<3;i++)if(d[i]=='1')BK.dr[i]=1;for(let i=0;i<4;i++)if(c[i]=='1'&&!BK.cart[i]){BK.cart[i]=1;if(BK.carts&&BK.carts[i])BK.carts[i].visible=false}
  if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q&&!BK.pmiss){BK.pmiss=1;try{dsBar()}catch(e){}}if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
  if(!BK.paid&&!BK.lost&&(b.r||b.l>0))BK.loot=Math.max(+b.l||0,BK.rob?BK.loot:0);if(BK.loot>0&&!(dsCool()>0))dsCoolStart()}
-function dsSend(o){if(!crewOn())return;if(crewLeader()&&(BK.rob||BK.out))o.bks={r:BK.rob?1:0,e:BK.end,d:BK.dr.join(''),c:BK.cart.join(''),v:BK.open?1:0,l:Math.round(BK.loot),m:BK.cam?1:0,g:BK.drop?1:0,q:BK.pmiss?1:0,k:BK.code?BK.code.join(','):'',x:BK.cc?1:0};
+function dsSend(o){if(!crewOn())return;try{impSend(o)}catch(e){}if(crewLeader()&&(BK.rob||BK.out))o.bks={r:BK.rob?1:0,e:BK.end,d:BK.dr.join(''),c:BK.cart.join(''),v:BK.open?1:0,l:Math.round(BK.loot),m:BK.cam?1:0,g:BK.drop?1:0,q:BK.pmiss?1:0,k:BK.code?BK.code.join(','):'',x:BK.cc?1:0};
  if(crewLeader()&&BK.cc&&S.wanted>0)o.bkcc=1;if(BKP.on&&BKP.m&&!BKP.cut&&!BKP.ghost&&S.mode=='drive'&&S.car&&S.car.k=='aegis'&&isFinite(BKP.ds))o.bpl=[+BKP.ds.toFixed(1),+BKP.dy.toFixed(1)];if(BK.out&&S.wanted>0)o.bkp=1;
  if(dsHost()&&crewPeers().length&&BK.gl.length)o.bkg=BK.gl.map(g=>{const ko=!g||!FOES.includes(g)||g.st=='ko';return g?[+g.x.toFixed(2),+g.z.toFixed(2),+g.h.toFixed(2),ko?5:g.stunT>0?6:g.pw>0?2:g.aim>0?3:g.mv?1:0,Math.max(0,Math.round(g.hp)),g.bkk,g.strike|0,g.strT||'',g.shot|0,g.shotT||'',g.shotHit|0]:[0,0,0,5,0,0,0,'',0,'',0]})}
 // the robbery is on: the gate swings open, the tellers lean back, everybody in the bank is now wanted
@@ -745,7 +745,7 @@ function dsLose(why){if(!(BK.loot>0||BK.rob||BK.out))return;const had=BK.loot;tr
 function dsEv(k,a,nm,lead,p){const sid=p&&p.presence&&p.presence.sid;
  if(k=='bki'){BK.mk=1;return}
  if(k=='bkhk'){if(!BK.hack){BK.hack=1;if(BK.rob&&BK.st)BK.end=Math.max(BK.end,BK.st+60000);toast(`${nm} spoofed DESCO’s alarm line: the sheriff gets there in 60 seconds instead of 15.`,3600);dsBar()}return}
- if(k=='bkim'){if(a=='a')impAlert(null,1);else if(a=='k')impKO(1);else if(a=='o')impGateSet(1,1);else if(a=='s')impGateSet(2,1);return}
+ if(k=='bkim'){a=String(a);if(a.startsWith('h|')){if(impIsHost())impHostHit(+a.slice(2)||0);return}if(a=='c'){IMP.al=0;IMP.sus=0;if(IMP.g)IMP.g.m.bang.visible=false;return}if(a=='a')impAlert(null,1);else if(a=='k')impKO(1);else if(a=='o')impGateSet(1,1);else if(a=='s')impGateSet(2,1);return}
  if(k=='bksp'){const[x,z,h]=String(a).split('|').map(Number);if(isFinite(x)&&isFinite(z))spkPlace(x,z,h||0,1,nm);return}
  if(k=='bkh'){const[i,d,s2,st]=String(a).split('|');if(dsHost())dsHostHit(+i,+d||0,s2,+st);return}
  if(k=='bkf'){bkFailCrew(nm,a);return}
@@ -912,32 +912,55 @@ function impGateBlock(){if(!IMP.gm||IMP.gate)return;const hit=(x,z,r)=>{const[a,
 function impSees(g,x,z){const dx=x-g.x,dz=z-g.z,d=Math.hypot(dx,dz)||.01;if(d>16)return false;if((dx*Math.sin(g.h)+dz*Math.cos(g.h))/d<.55)return false;try{return losClear(g.x,g.z,x,z,g.y)}catch(e){return true}}
 function impShotFx(g,tx,ty,tz,hit){const a=new T.Vector3(g.x+Math.sin(g.h)*.4,g.y+1.35,g.z+Math.cos(g.h)*.4),b=new T.Vector3(tx+(hit?0:(Math.random()-.5)*1.4),ty+1.2+(hit?0:Math.random()*.6),tz+(hit?0:(Math.random()-.5)*1.4));
  const ln=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),new T.LineBasicMaterial({color:0xffe27a}));world.add(ln);setTimeout(()=>{world.remove(ln);ln.geometry.dispose()},70);snd(170,.09,'square',.14);snd(1100,.03,'sawtooth',.06)}
+// ---- crew: one game runs the officer (the crew member near the impound with the lowest id); everyone else mirrors him and sends their hits there
+function impNearPeers(){const out=[];try{if(crewOn())for(const p of crewPeers()){const g=p.presence&&p.presence.g;if(!g||g.m=='i'||!isFinite(g.x))continue;if(Math.hypot(g.x-IMP.c[0],g.z-IMP.c[1])<240)out.push(p)}}catch(e){}return out}
+function impHostSid(){const s=impNearPeers().map(p=>p.presence.sid);if(Math.hypot(S.x-IMP.c[0],S.z-IMP.c[1])<240&&S.mode!='in')s.push(MP.sid);s.sort();return s[0]||null}
+const impIsHost=()=>!crewOn()||impHostSid()===MP.sid;
+// everyone the officer might see or shoot at: you, and crewmates near the lot
+function impTargets(){const T=[];const me=S.mode=='drive'&&S.car?S.car:S.mode=='walk'?S:null;if(me)T.push({x:me.x,z:me.z,y:me.y||ground(me.x,me.z),sid:MP.sid||'me',mv:S.mode=='drive'&&Math.abs(S.car.v)>1,car:S.mode=='drive'});
+ try{if(crewOn())for(const p of crewPeers()){const g=p.presence&&p.presence.g,o=p.obj;if(!g||!o||g.m=='i'||g.m=='r')continue;if(Math.hypot(o.x-IMP.c[0],o.z-IMP.c[1])>80)continue;T.push({x:o.x,z:o.z,y:o.y||ground(o.x,o.z),sid:p.presence.sid,mv:g.m=='d'&&Math.hypot(g.vx||0,g.vz||0)>1,car:g.m=='d'})}}catch(e){}return T}
+function impSend(o){const g=IMP.g;if(!g||!impIsHost()||!crewPeers().length)return;const ko=!FOES.includes(g)||g.st=='ko';o.imp=[+g.x.toFixed(2),+g.z.toFixed(2),+g.h.toFixed(2),ko?2:IMP.al?1:0,Math.max(0,Math.round(g.hp)),g.aim>0?1:0,IMP.shot|0,IMP.shotT||'',IMP.shotHit|0,+IMP.sus.toFixed(2)]}
+function impMirror(dt){const g=IMP.g;let sn=null;try{const sid=impHostSid(),p=sid&&sid!==MP.sid?peerBySid(sid):null;sn=p&&p.presence&&p.presence.imp}catch(e){}
+ if(g.st!='ko'&&g.st!='patrol')g.st='patrol';if(!Array.isArray(sn)){foePlace(g);impBarUI();return}
+ if(sn[3]==2){if(g.st!='ko'){g.koRemote=1;foeKO(g)}IMP.sus=0;impBarUI();return}if(g.st=='ko')return;
+ const far=Math.hypot(sn[0]-g.x,sn[1]-g.z)>4,k=far?1:Math.min(1,dt*10);g.x=lerp(g.x,sn[0],k);g.z=lerp(g.z,sn[1],k);g.y=ground(g.x,g.z);g.h+=Math.atan2(Math.sin(sn[2]-g.h),Math.cos(sn[2]-g.h))*Math.min(1,dt*10);
+ if(sn[3]==1&&!IMP.al)impAlert(null,1);if(sn[3]==0&&IMP.al){IMP.al=0}IMP.sus=IMP.al?1:sn[9]||0;g.hp=sn[4];try{foeBar(g)}catch(e){}g.m.bang.visible=!!IMP.al;
+ g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,sn[5]?1.5:IMP.al?.3:.2,Math.min(1,dt*10));
+ if((sn[6]|0)!==(IMP.lShot|0)){const first=IMP.lShot==null;IMP.lShot=sn[6]|0;if(!first){const t=sn[7]===MP.sid?{x:(S.car&&S.mode=='drive'?S.car:S).x,z:(S.car&&S.mode=='drive'?S.car:S).z}:(()=>{const pp=peerBySid(sn[7]),o=pp&&pp.obj;return o?{x:o.x,z:o.z}:{x:g.x+Math.sin(g.h)*8,z:g.z+Math.cos(g.h)*8}})();impShotFx(g,t.x,ground(t.x,t.z),t.z,!!sn[8]);if(sn[7]===MP.sid&&sn[8]){if(S.mode=='walk')playerHurt(9);else if(S.car&&S.car.k!='aegis')playerHurt(4)}}}
+ foePlace(g);impBarUI()}
+// a crewmate hit the mirrored officer: the game running him applies it
+function impFoeHit(f,dmg){if(!f||!f.imp||impIsHost())return;if(crewOn())crewEv('bkim','h|'+Math.round(dmg))}
+function impHostHit(dmg){const g=IMP.g;if(!g||!FOES.includes(g)||g.st=='ko')return;g.hp-=dmg;try{foeBar(g)}catch(e){}if(!IMP.al)impAlert('“Hey! You’re under arrest!”');if(g.hp<=0)impKO()}
 function impTick(dt){if(!IMP.c||S.mode=='title')return;const d0=Math.hypot(S.x-IMP.c[0],S.z-IMP.c[1]);
  impGateBlock();
  if(!IMP.g&&d0<170&&S.mode!='in')impSpawnGuard();
- if(IMP.g&&d0>240){if(FOES.includes(IMP.g))foeRemove(IMP.g);IMP.g=null;IMP.al=0;IMP.sus=0;impGateReset();impBarUI();return}
- const g=IMP.g;if(!g||!FOES.includes(g)){IMP.g=null;return}if(g.st=='ko'){impBarUI();return}
+ if(IMP.g&&d0>240){if(FOES.includes(IMP.g))foeRemove(IMP.g);IMP.g=null;IMP.al=0;IMP.sus=0;IMP.lShot=null;impGateReset();impBarUI();return}
+ const g=IMP.g;if(!g||!FOES.includes(g)){IMP.g=null;return}
+ // run him over and he's done (on anyone's game)
+ if(g.st!='ko'&&S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-g.x,S.car.z-g.z)<KINDS[S.car.k].l*.42+.6){impKO();return}
+ if(!impIsHost()){impMirror(dt);return}
+ if(g.st=='ko'){impBarUI();return}
  if(g.st!='patrol'){g.st='patrol';if(!IMP.al)impAlert('“Hey! You’re under arrest!”')}
- // run him over and he's done
- if(S.mode=='drive'&&S.car&&Math.abs(S.car.v)>5&&Math.hypot(S.car.x-g.x,S.car.z-g.z)<KINDS[S.car.k].l*.42+.6){impKO();return}
- const me=S.mode=='drive'&&S.car?S.car:S.mode=='walk'?S:null,px=me?me.x:S.x,pz=me?me.z:S.z,dx=px-g.x,dz=pz-g.z,d=Math.hypot(dx,dz)||.01;
+ const TG=impTargets();
  if(!IMP.al){
   if(IMP.wait>0){IMP.wait-=dt;g.h+=Math.sin(performance.now()/650)*dt*1.4;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,.2,Math.min(1,dt*6))}
   else{const[ta,tb]=IMP_WP[IMP.wi],[tx,tz]=IP(ta,tb),ex=tx-g.x,ez=tz-g.z,e=Math.hypot(ex,ez);if(e<.4){IMP.wi=(IMP.wi+1)%IMP_WP.length;IMP.wait=2.4}else{const s=Math.min(e,1.45*dt);g.x+=ex/e*s;g.z+=ez/e*s;const want=Math.atan2(ex,ez);g.h+=Math.atan2(Math.sin(want-g.h),Math.cos(want-g.h))*Math.min(1,dt*5)}}
   g.y=ground(g.x,g.z);
   // what he notices: anyone inside the fence (or right at it) in front of him
-  if(me&&(impIn(px,pz,-1.5)||d<6)&&impSees(g,px,pz)){const moving=S.mode=='drive'&&Math.abs(S.car.v)>1;if(moving&&impIn(px,pz,-1)){impAlert('The officer sees the car moving: “Stop right there!”')}else IMP.sus=Math.min(1,IMP.sus+dt*(d<5?1.6:Math.max(.35,1.15-d*.05)))}
-  else IMP.sus=Math.max(0,IMP.sus-dt*.3);
-  if(IMP.sus>=1&&!IMP.al)impAlert('The officer spots you: “Hey! Hands where I can see ’em!”')}
+  let rate=0;for(const t of TG){const d=Math.hypot(t.x-g.x,t.z-g.z)||.01;if(!((impIn(t.x,t.z,-1.5)||d<6)&&impSees(g,t.x,t.z)))continue;if(t.mv&&impIn(t.x,t.z,-1)){impAlert('The officer sees the car moving: “Stop right there!”');break}rate=Math.max(rate,d<5?1.6:Math.max(.35,1.15-d*.05))}
+  if(!IMP.al){IMP.sus=rate>0?Math.min(1,IMP.sus+dt*rate):Math.max(0,IMP.sus-dt*.3);if(IMP.sus>=1)impAlert('The officer spots you: “Hey! Hands where I can see ’em!”')}}
  else{
-  // alert: faces you, shoots when he has a line, closes in on foot but stays near his lot
-  const want=Math.atan2(dx,dz);g.h+=Math.atan2(Math.sin(want-g.h),Math.cos(want-g.h))*Math.min(1,dt*8);g.m.bang.visible=true;
-  const see=d<24&&(()=>{try{return losClear(g.x,g.z,px,pz,g.y)}catch(e){return true}})();
-  if(see&&me){g.aim+=dt;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,1.5,Math.min(1,dt*10));IMP.calmT=0;
-   if(g.aim>=1.4){g.aim=0;const hit=Math.random()<clamp(.75-d*.03,.25,.7);impShotFx(g,px,me.y||ground(px,pz),pz,hit);if(hit){if(S.mode=='walk')playerHurt(9);else if(S.car&&S.car.k!='aegis')playerHurt(4)}}}
+  // alert: goes after whoever's nearest, shoots when he has a line, closes in on foot but stays near his lot
+  let tg=null,d=1e9;for(const t of TG){const dd=Math.hypot(t.x-g.x,t.z-g.z);if(dd<d){d=dd;tg=t}}d=Math.max(d,.01);
+  const px=tg?tg.x:g.x+Math.sin(g.h),pz=tg?tg.z:g.z+Math.cos(g.h),dx=px-g.x,dz=pz-g.z;
+  const want=Math.atan2(dx,dz);if(tg)g.h+=Math.atan2(Math.sin(want-g.h),Math.cos(want-g.h))*Math.min(1,dt*8);g.m.bang.visible=true;
+  const see=tg&&d<24&&(()=>{try{return losClear(g.x,g.z,px,pz,g.y)}catch(e){return true}})();
+  if(see){g.aim+=dt;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,1.5,Math.min(1,dt*10));IMP.calmT=0;
+   if(g.aim>=1.4){g.aim=0;const hit=Math.random()<clamp(.75-d*.03,.25,.7);impShotFx(g,px,tg.y,pz,hit);IMP.shot=(IMP.shot|0)+1;IMP.shotT=tg.sid;IMP.shotHit=hit?1:0;
+    if(hit&&tg.sid===(MP.sid||'me')){if(S.mode=='walk')playerHurt(9);else if(S.car&&S.car.k!='aegis')playerHurt(4)}}}
   else{g.aim=0;g.m.arm.rotation.x=lerp(g.m.arm.rotation.x,.3,Math.min(1,dt*8));IMP.calmT+=dt;
-   if(d>3&&Math.hypot(g.x-IMP.c[0],g.z-IMP.c[1])<40){const s=Math.min(d-2,2.9*dt);g.x+=dx/d*s;g.z+=dz/d*s;[g.x,g.z]=hit(g.x,g.z,.35,g.y);g.y=ground(g.x,g.z)}
-   if(IMP.calmT>30&&d>60){IMP.al=0;IMP.sus=0;g.m.bang.visible=false}}}
+   if(tg&&d>3&&Math.hypot(g.x-IMP.c[0],g.z-IMP.c[1])<40){const s=Math.min(d-2,2.9*dt);g.x+=dx/d*s;g.z+=dz/d*s;[g.x,g.z]=hit(g.x,g.z,.35,g.y);g.y=ground(g.x,g.z)}
+   if(IMP.calmT>30&&d>60){IMP.al=0;IMP.sus=0;g.m.bang.visible=false;if(crewOn())crewEv('bkim','c')}}}
  foePlace(g);impBarUI()}
 // ---- the alarm line: hack the box on DESCO's back wall and the silent alarm reaches the sheriff late (60 s instead of 15)
 function dsHackSpot(){return DS.ph&&DS.ph[2]?[DS.ph[2][0],DS.ph[2][2]]:null}
@@ -1704,7 +1727,7 @@ const fightSpace=()=>S.mode=='in'?'room':S.mode=='walk'?'world':null;
 function roomPush(x,z){x=clamp(x,-RM.w/2+.4,RM.w/2-.4);z=clamp(z,-RM.d/2+.6,RM.d/2-.4);for(const[ox,oz,w,d]of RM.obs){const a=x-ox,b=z-oz,ex=w-Math.abs(a),ez=d-Math.abs(b);if(ex>0&&ez>0){if(ex<ez)x=ox+Math.sign(a||1)*w;else z=oz+Math.sign(b||1)*d}}return[x,z]}
 function punch(){const sp=fightSpace();if(!sp||open||S.punchT>0||isBlock())return;if(S.weapon=='none'){S.weapon='fists';gearSave();gearUI();toast('Fists up',800)}const W=wpn(),inR=sp=='room',PX=inR?S.ix:S.x,PZ=inR?S.iz:S.z;S.punchT=W.cd;fistT=.16;fistSide=S.weapon=='fists'?fistSide^1:1;snd(240,.07,'sawtooth',.04);S.energy=Math.max(0,S.energy-.3);
  const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let best=null,bd=W.range;for(const f of FOES){if(f.st=='ko'||!!f.room!==inR)continue;const dx=f.x-PX,dz=f.z-PZ,d=Math.hypot(dx,dz);if(d<bd&&(inR||Math.abs(f.y-S.y)<1.6)&&(dx*fx+dz*fz)/(d||1)>W.cone){bd=d;best=f}}
- if(!best){if(!inR&&!pvpPunch())pedPunch(W,PX,PZ);return}if(best.imp&&typeof impPunch=='function'&&impPunch(best,PX,PZ)){foeKO(best,false);return}if(W.taser){taserHit(best);return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=W.dmg+(counter?W.counter:0);f.hp-=dmg;if((f.bg||f.dgi!=null)&&typeof bfFoeHit=='function')bfFoeHit(f,dmg);if(f.bki!=null)try{dsFoeHit(f,dmg)}catch(e){}const d=bd||1;const kb=W.kb||.45;f.x+=(f.x-PX)/d*kb;f.z+=(f.z-PZ)/d*kb;[f.x,f.z]=inR?roomPush(f.x,f.z):hit(f.x,f.z,.35,f.y);
+ if(!best){if(!inR&&!pvpPunch())pedPunch(W,PX,PZ);return}if(best.imp&&typeof impPunch=='function'&&impPunch(best,PX,PZ)){foeKO(best,false);return}if(W.taser){taserHit(best);return}const f=best,inter=f.st=='wind'&&Math.random()<(f.guard?.25:.4),counter=inter||f.st=='stun',dmg=W.dmg+(counter?W.counter:0);f.hp-=dmg;if((f.bg||f.dgi!=null)&&typeof bfFoeHit=='function')bfFoeHit(f,dmg);if(f.bki!=null)try{dsFoeHit(f,dmg)}catch(e){}if(f.imp)try{impFoeHit(f,dmg)}catch(e){}const d=bd||1;const kb=W.kb||.45;f.x+=(f.x-PX)/d*kb;f.z+=(f.z-PZ)/d*kb;[f.x,f.z]=inR?roomPush(f.x,f.z):hit(f.x,f.z,.35,f.y);
  snd(counter?W.sound+30:W.sound,.16,'square',.14);snd(60,.18,'sine',.22);if(counter){toast('Counter!',800)}if(f.st=='idle'||f.st=='home'||f.st=='patrol')f.st='chase';
  if(f.hp<=0){foeKO(f,false);return}if(inter){f.st='stun';f.t=.55;f.m.bang.visible=false;f.m.arm.rotation.x=0}foeBar(f)}
 function foeTick(dt){const onFoot=S.mode=='walk',fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);S.punchT=Math.max(0,S.punchT-dt);S.hpT+=dt;if(S.hpT>5&&S.hp<100){S.hp=Math.min(100,S.hp+dt*4);if((S.hp|0)%5==0)hud()}
@@ -2246,7 +2269,7 @@ Object.assign(WEAPONS,{
 #fists[data-w=knife] .wp::after{content:"";position:absolute;left:-4px;top:95px;width:24px;height:90px;border-radius:5px;background:#2b2018;box-shadow:0 0 0 3px #120c08}
 #fists[data-w=taser] .wp{display:block;width:46px;height:110px;bottom:120px;border-radius:10px;background:linear-gradient(90deg,#1d1d1d,#3c3c3c 50%,#1d1d1d);box-shadow:inset 0 14px 0 #f2c400,0 0 0 3px #000}
 #fists[data-w=taser] .wp::after{content:"";position:absolute;left:12px;top:-14px;width:22px;height:14px;background:#2a2a2a;box-shadow:0 0 0 3px #000}`;document.head.append(st)}
-function taserHit(f){snd(1900,.22,'square',.08);snd(2600,.15,'sawtooth',.05);if(f.hg){f.hp=0;foeKO(f,false);toast('Guard down. Nobody heard a thing.',2200);return}f.hp-=15;if((f.bg||f.dgi!=null)&&typeof bfFoeHit=='function')bfFoeHit(f,15);if(f.bki!=null)try{dsFoeHit(f,15,1)}catch(e){}if(f.hp<=0){foeKO(f,false);return}f.st='stun';f.t=2.5;f.m.bang.visible=false;f.m.arm.rotation.x=0;foeBar(f);toast('Zapped!',700)}
+function taserHit(f){snd(1900,.22,'square',.08);snd(2600,.15,'sawtooth',.05);if(f.hg){f.hp=0;foeKO(f,false);toast('Guard down. Nobody heard a thing.',2200);return}f.hp-=15;if((f.bg||f.dgi!=null)&&typeof bfFoeHit=='function')bfFoeHit(f,15);if(f.bki!=null)try{dsFoeHit(f,15,1)}catch(e){}if(f.imp)try{impFoeHit(f,15)}catch(e){}if(f.hp<=0){foeKO(f,false);return}f.st='stun';f.t=2.5;f.m.bang.visible=false;f.m.arm.rotation.x=0;foeBar(f);toast('Zapped!',700)}
 // --- houses you can buy; owning any one unlocks Jeremy's jobs
 const HOMES={small:{n:'Small house on Lane Street',price:3250,x:250.6,z:-114.0,w:8,d:7},mid:{n:'House on Riverside Drive',price:4000,x:-427.9,z:803.7,w:11,d:9},big:{n:'The big house on High Street',price:12000},hill:{n:'Log house on Town Hwy 262',price:8000},mansion:{n:'The mansion on Valley View Drive',price:50000}};
 let OWN=null;try{OWN=localStorage.gtaHome||null}catch(e){}if(!HOMES[OWN])OWN=null;

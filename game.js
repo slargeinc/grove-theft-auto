@@ -629,7 +629,7 @@ function dsRecv(){if(!crewMember())return;const L=leadPeer(),b=L&&L.presence&&L.
  if(b.v&&!BK.open){if(S.place=='desco')dsVaultOpen();else BK.open=1}if(b.m)BK.cam=1;if(b.g&&!BK.drop){BK.drop=1;bkDropped()}if(b.q&&!BK.pmiss){BK.pmiss=1;try{dsBar()}catch(e){}}if(b.k)BK.code=String(b.k).split(',').map(Number);if(b.x)BK.cc=1;
  if(!BK.paid&&!BK.lost&&(b.r||b.l>0))BK.loot=Math.max(+b.l||0,BK.rob?BK.loot:0);if(BK.loot>0&&!(dsCool()>0))dsCoolStart()}
 function dsSend(o){if(!crewOn())return;if(crewLeader()&&(BK.rob||BK.out))o.bks={r:BK.rob?1:0,e:BK.end,d:BK.dr.join(''),c:BK.cart.join(''),v:BK.open?1:0,l:Math.round(BK.loot),m:BK.cam?1:0,g:BK.drop?1:0,q:BK.pmiss?1:0,k:BK.code?BK.code.join(','):'',x:BK.cc?1:0};
- if(crewLeader()&&BK.cc&&S.wanted>0)o.bkcc=1;if(BK.out&&S.wanted>0)o.bkp=1;
+ if(crewLeader()&&BK.cc&&S.wanted>0)o.bkcc=1;if(BKP.on&&BKP.m&&!BKP.cut&&!BKP.ghost&&S.mode=='drive'&&S.car&&S.car.k=='aegis'&&isFinite(BKP.ds))o.bpl=[+BKP.ds.toFixed(1),+BKP.dy.toFixed(1)];if(BK.out&&S.wanted>0)o.bkp=1;
  if(dsHost()&&crewPeers().length&&BK.gl.length)o.bkg=BK.gl.map(g=>{const ko=!g||!FOES.includes(g)||g.st=='ko';return g?[+g.x.toFixed(2),+g.z.toFixed(2),+g.h.toFixed(2),ko?5:g.stunT>0?6:g.pw>0?2:g.aim>0?3:g.mv?1:0,Math.max(0,Math.round(g.hp)),g.bkk,g.strike|0,g.strT||'',g.shot|0,g.shotT||'',g.shotHit|0]:[0,0,0,5,0,0,0,'',0,'',0]})}
 // the robbery is on: the gate swings open, the tellers lean back, everybody in the bank is now wanted
 function dsRobLocal(late){if(BK.robLocal)return;BK.robLocal=1;try{dsAutoMask()}catch(e){}const i=RM.obs.indexOf(BK.gob);if(i>=0)RM.obs.splice(i,1);if(BK.gate)BK.gate.rotation.y=-1.4;for(const t of BK.tellers||[])t.rotation.x=-.12;S.hw=1;S.hwMark=1;
@@ -749,6 +749,7 @@ function dsEv(k,a,nm,lead,p){const sid=p&&p.presence&&p.presence.sid;
  if(k=='bksp'){const[x,z,h]=String(a).split('|').map(Number);if(isFinite(x)&&isFinite(z))spkPlace(x,z,h||0,1,nm);return}
  if(k=='bkh'){const[i,d,s2,st]=String(a).split('|');if(dsHost())dsHostHit(+i,+d||0,s2,+st);return}
  if(k=='bkf'){bkFailCrew(nm,a);return}
+ if(k=='bkcut'){bkCutRemote(nm,a);return}
  if(k=='bkw'){bkWin(nm);return}if(k=='bkq'){BKP.leaving=0;bkMiss(`${nm} missed the plane. You’re on your own: lose the cops and Jeremy’s guy will pay you out.`);return}if(k=='bkg'){BK.drop=1;bkDropped(nm);return}
  if(k=='bkb'){if(crewMember()&&BK.cc&&S.wanted>0){BK.cc=0;BK.split=1;toast(`${nm} got busted. You’re on your own now: lose the sheriff!`,3600)}return}
  if(lead)dsEvApply(k,String(a),sid,nm)}
@@ -1045,7 +1046,7 @@ function bkPlaneTick(dt){bkContact(bkCarrying()&&!BK.drop);if(BKP.cut){bkCut(dt)
  const mine=S.mode=='drive'&&o&&o.k=='aegis';
  // the armored car is gone: no way onto the plane
  if(!BKP.wreckTold&&DJC.o&&(!cars.includes(DJC.o)||DJC.o.wreck)&&!mine){BKP.wreckTold=1;dsEvSend('bkq');bkMiss('The armored car is wrecked. The plane can’t pick you up: lose the cops and Jeremy’s guy will pay you out.')}
- if(!mine){if(BKP.on&&!BKP.air)bkPlaneOff();return}
+ if(!mine){bkPlaneGhost(R);return}
  const sc=(o.x-R.lx)*R.dx+(o.z-R.lz)*R.dz,lat=Math.abs((o.x-R.lx)*R.dz-(o.z-R.lz)*R.dx);
  // the pass starts once you're lined up on the ramp and close
  if(!BKP.on&&sc>-320&&sc<-5&&lat<40){BKP.on=1;BKP.m=planeMesh();world.add(BKP.m);BKP.air=0;toast('Here comes the plane! Floor it up the ramp!',2600);snd(90,1.2,'sawtooth',.05)}
@@ -1062,7 +1063,7 @@ function bkMiss(msg){if(BK.pmiss)return;BK.pmiss=1;toast(msg,5000);snd(200,.4,'s
 function bkLeave(dt,R){BKP.lt=(BKP.lt||0)+dt;if(!BKP.m||!R){BKP.leaving=0;return}bkPlaneSet(R,BKP.ds+60*dt*(BKP.lt+1),BKP.dy+12*dt*(1+BKP.lt),.25);if(BKP.lt>6){BKP.leaving=0;bkPlaneOff()}}
 // caught: the car rolls up into the hold, the plane climbs away, and everyone in the crew is clear
 function bkCatch(R){const o=S.car;BKP.cut=1;BKP.ct=0;BKP.R=R;BKP.o=o;BKP.cx=o.x;BKP.cz=o.z;BKP.cy=o.y;o.v=0;S.mode='cut';snd(90,1.4,'sawtooth',.06);snd(1320,.3);
- try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;hud();crewEv('bkw',String(Math.round(BK.loot)));toast('You’re in! The ramp comes up behind you.',3000)}
+ try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;hud();crewEv('bkcut',`${(+BKP.ds||0).toFixed(2)}|${(+BKP.dy||0).toFixed(2)}|${o.x.toFixed(2)}|${o.y.toFixed(2)}|${o.z.toFixed(2)}`);toast('You’re in! The ramp comes up behind you.',3000)}
 function bkCut(dt){const R=BKP.R,o=BKP.o,m=BKP.m;BKP.ct+=dt;const t=BKP.ct;if(!R||!m||!o){BKP.cut=0;bkDone();return}
  const sd=BKP.ds+t*(42+t*6),yd=BKP.dy+t*t*3.2,pitch=Math.min(.32,t*.12);m.position.set(R.lx+R.dx*(sd+13),yd,R.lz+R.dz*(sd+13));m.rotation.set(0,RAMP.h,0);m.rotateX(-pitch);m.updateMatrixWorld(true);
  // the car settles into the hold
@@ -1070,7 +1071,19 @@ function bkCut(dt){const R=BKP.R,o=BKP.o,m=BKP.m;BKP.ct+=dt;const t=BKP.ct;if(!R
  // camera: off to the side, watching it go
  const side=new T.Vector3(R.dz,0,-R.dx);cam.position.set(R.lx+side.x*38-R.dx*10,R.ly+8,R.lz+side.z*38-R.dz*10);cam.lookAt(m.position.x,m.position.y+2,m.position.z);
  if(t>5){BKP.cut=0;bkDone()}}
-function bkDone(){const o=BKP.o;bkPlaneOff();if(o&&cars.includes(o)){world.remove(o.m);cars.splice(cars.indexOf(o),1)}if(DJC.o===o)DJC.o=null;S.car=null;S.mode='walk';S.x=DROP.x;S.z=DROP.z;S.y=ground(S.x,S.z);S.yaw=0;S.pitch=0;bkWin(null)}
+function bkDone(){const o=BKP.o;bkPlaneOff();BKP.ghost=0;if(o&&o.tmp)world.remove(o.m);if(o&&cars.includes(o)){world.remove(o.m);cars.splice(cars.indexOf(o),1)}if(DJC.o===o)DJC.o=null;S.car=null;S.mode='walk';
+ // the whole crew meets at the Zoar church lot, spread out a little
+ const a=Math.random()*PI*2,r=crewOn()?1.5+Math.random()*2.5:0;S.x=DROP.x+Math.cos(a)*r;S.z=DROP.z+Math.sin(a)*r;S.y=ground(S.x,S.z);try{[S.x,S.z]=hit(S.x,S.z,.5,S.y)}catch(e){}S.yaw=0;S.pitch=0;const nm=BKP.nm||null;BKP.nm=null;bkWin(nm)}
+// crewmates who aren't driving: the plane they see is the driver's, from presence
+function bkPlaneGhost(R){let pl=null;try{for(const p of crewPeers()){const b=p.presence&&p.presence.bpl;if(Array.isArray(b)&&isFinite(b[0])&&isFinite(b[1])){pl=b;break}}}catch(e){}
+ if(pl){if(!BKP.m){BKP.m=planeMesh();world.add(BKP.m)}BKP.on=1;BKP.ghost=1;const sd=isFinite(BKP.ds)&&BKP.ghostT?lerp(BKP.ds,pl[0],.35):pl[0],yd=isFinite(BKP.dy)&&BKP.ghostT?lerp(BKP.dy,pl[1],.35):pl[1];BKP.ghostT=1;bkPlaneSet(R,sd,yd,0)}
+ else if(BKP.ghost){bkPlaneOff();BKP.ghost=0;BKP.ghostT=0}}
+// a crewmate made the jump: everybody watches the armored car roll into the hold, then everybody ends up at the church
+function bkCutRemote(nm,a){if(BKP.cut||BK.won)return;const R=bkRampInfo();if(!R){bkWin(nm);return}const[ds,dy,x,y,z]=String(a).split('|').map(Number);if(![ds,dy,x,y,z].every(isFinite)){bkWin(nm);return}
+ if(S.mode=='ride'){try{rideOut(true)}catch(e){}}if(S.mode=='drive'&&S.car){S.car.v=0;S.car=null}if(S.place||S.mode=='in'){try{leave()}catch(e){}S.car=null}
+ if(!BKP.m){BKP.m=planeMesh();world.add(BKP.m)}BKP.on=1;BKP.ghost=0;BKP.ghostT=0;BKP.leaving=0;bkPlaneSet(R,ds,dy,0);
+ const m=carMesh('aegis','#2b3036');m.position.set(x,y,z);m.rotation.set(0,RAMP.h,0);world.add(m);BKP.o={x,y,z,m,tmp:1};BKP.cx=x;BKP.cy=y;BKP.cz=z;BKP.R=R;BKP.ct=0;BKP.cut=1;BKP.nm=nm;S.mode='cut';
+ try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;hud();toast(`${nm} made it! The armored car rolls up into the plane.`,3000);snd(1320,.3)}
 // the success screen, on every crew member's game (the driver makes the jump, everybody gets their cut)
 function bkWin(nm){if(BK.won)return;BK.won=1;BK.winShow=1;BK.hack=0;try{djDone()}catch(e){}const lost=BK.lost||!(BK.loot>0),amt=lost?0:Math.round(BK.loot);try{clearCops()}catch(e){}S.wanted=0;S.search=0;BK.cc=0;BK.out=0;BK.drop=1;BK.pmiss=0;BKP.leaving=0;
  if(S.mode=='ride'){try{rideOut(true)}catch(e){}}
@@ -1418,7 +1431,7 @@ function mpSend(){if(!MP.room||S.mode=='title')return;const c=S.car;if(c&&!c.hex
  // estimate own velocity (smoothed) so other players can predict movement between updates
  if(MP.lmo!=S.mode){MP.lmo=S.mode;MP.vx=MP.vz=0;MP.pt=0}if(MP.pt){const dt=(now-MP.pt)/1000;if(dt>0.01&&dt<3){const ax=(S.x-MP.px)/dt,az=(S.z-MP.pz)/dt;if(Math.hypot(ax,az)<90){MP.vx=(MP.vx||0)*.5+ax*.5;MP.vz=(MP.vz||0)*.5+az*.5}}}MP.px=S.x;MP.pz=S.z;MP.pt=now;
  const sp=Math.hypot(MP.vx||0,MP.vz||0),still=sp<.3,vx=still?0:+(MP.vx||0).toFixed(1),vz=still?0:+(MP.vz||0).toFixed(1);
- const g={x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),h:+(c?c.h:S.yaw).toFixed(2),vx,vz,m:S.mode=='drive'?'d':S.mode=='in'?'i':S.mode=='ride'?'r':'w',k:c?c.k:'',c:c?c.hex:'',pl:plKey()};if(S.mode=='in'){g.ix=+S.ix.toFixed(2);g.iz=+S.iz.toFixed(2);g.h=+S.yaw.toFixed(2)}if(S.ride){g.rd=S.ride.sid;g.st=S.ride.st}
+ const g={x:+S.x.toFixed(1),y:+S.y.toFixed(1),z:+S.z.toFixed(1),h:+(c?c.h:S.yaw).toFixed(2),vx,vz,m:S.mode=='drive'?'d':(S.mode=='in'||S.mode=='cut')?'i':S.mode=='ride'?'r':'w',k:c?c.k:'',c:c?c.hex:'',pl:plKey()};if(S.mode=='in'){g.ix=+S.ix.toFixed(2);g.iz=+S.iz.toFixed(2);g.h=+S.yaw.toFixed(2)}if(S.ride){g.rd=S.ride.sid;g.st=S.ride.st}
  const o={g,n:MP.nick,who:{c:MP.col,f:fitStr()}};if(MP.msg)o.msg=MP.msg;o.id=MP.me;o.sid=MP.sid;pvpSendExtra(o);try{const t=ratNet();if(t)o.ty=t}catch(e){}
  // what counts as a real change: not tiny jitter
  const L=MP.lg,big=!L||L.m!=g.m||L.k!=g.k||L.c!=g.c||L.pl!=g.pl||L.rd!=g.rd||L.st!=g.st||(o.pv|0)!=(MP.lpv|0)||(o.dr|0)!=(MP.ldr|0)||o.hp!=MP.lhp||o.w!=MP.lw||o.n!=MP.ln||(MP.msg&&MP.msg.t)!=MP.lm||o.who.f!==MP.lf||MP.lastSent=='';

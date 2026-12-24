@@ -155,8 +155,9 @@ function step(dt) {
         b = bk ? 0.95 : K.l * 0.3,
         k2 = a * b,
         bn = o.k == 'bnw',
-        mu =
-          o.k == 'bus'
+        mu = K.mu
+          ? K.mu[on ? 0 : 1]
+          : o.k == 'bus'
             ? 8
             : o.k == 'moto' || o.k == 'dirt'
               ? 13.5
@@ -288,9 +289,9 @@ function step(dt) {
       S.pitch *= Math.exp(-dt * 3);
     }
     S.pitch = clamp(S.pitch, -0.9, 0.35);
-    const dist = o.k == 'bus' ? 13 : 7.6,
+    const dist = o.k == 'bus' ? 13 : K.cam || 7.6,
       ca = o.h + S.yaw + clamp(Math.atan2(o.sl || 0, Math.max(4, Math.abs(o.v))) * 0.55, -0.5, 0.5),
-      hgt = 2.9 - S.pitch * 6;
+      hgt = 2.9 + (K.camy || 0) - S.pitch * 6;
     cp.set(o.x - Math.sin(ca) * dist, 0, o.z - Math.cos(ca) * dist);
     cp.y = Math.max(o.y + hgt, ground(cp.x, cp.z, o.y + 3) + 1);
     const k = Math.min(1, dt * 9);

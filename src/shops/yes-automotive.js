@@ -1,6 +1,6 @@
 // Yes Automotive of Ironton
 
-// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable out front
+// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable and the Ridgeback on a dirt pad out front
 const YSA = { x: -1514.9, z: -765.9, dx: 0.569, dz: 0.822, clr: 30, price: 13000, col: '#b3202a' };
 const YP = (a, b) => [YSA.x + YSA.dx * a - YSA.dz * b, YSA.z + YSA.dz * a + YSA.dx * b]; // a along the road (toward Coal Grove), b toward the road
 function ysBuild() {
@@ -34,6 +34,29 @@ function ysBuild() {
     d2.position.set(px, py + 0.03, pz);
     world.add(d2);
   }
+  // a packed-dirt pad ringed with rocks for the Ridgeback
+  {
+    const [px, pz] = YP(-15.4, 4.6),
+      py = tri(px, pz);
+    const d = new T.Mesh(new T.CylinderGeometry(4.3, 4.6, 0.3, 28), new T.MeshLambertMaterial({ color: 0x7a5c3e }));
+    d.position.set(px, py, pz);
+    world.add(d);
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * PI * 2,
+        r = 4.45 + 0.12 * Math.sin(i * 5.3),
+        w = 0.34 + 0.14 * Math.sin(i * 3.7);
+      q.box(
+        tf(px + Math.sin(a) * r, py, pz + Math.cos(a) * r, i * 1.9),
+        0,
+        0,
+        0,
+        w,
+        0.2 + 0.1 * Math.cos(i * 2.9),
+        w * 0.8,
+        i % 3 ? '#8a857c' : '#6f6a62',
+      );
+    }
+  }
   world.add(pv.mesh(areaMat, 0));
   // office with a glass front
   const [ox, oz] = YP(-12, -10),
@@ -64,26 +87,33 @@ function ysBuild() {
     sign(world, ['YES', 'AUTOMOTIVE'], sx, sy + 5.6, sz, rot, 4.2, 1.8, { bg: '#f2c200', fg: '#14325c', em: 0.4 });
   }
   world.add(q.mesh(mat));
-  hbStock();
+  for (const k in YS_CARS) ysStock(k);
 }
-function hbStock() {
-  const [x, z] = YP(14, 5),
-    o = addCar('hellbird', YSA.col, x, z, Math.atan2(-YSA.dz, YSA.dx) + 0.8, 0);
+// the two vehicles for sale: [price, color, along the road, toward the road, turned, tag, tag color, tag height]
+const YS_CARS = {
+  hellbird: [YSA.price, YSA.col, 14, 5, 0.8, 'GRT HELLBIRD', '#ff3b30', 2.7],
+  ridgeback: [10000, '#e2570f', -15.4, 4.6, 0.55, 'RIDGEBACK HD', '#ffb03a', 3.5],
+};
+function ysStock(k) {
+  const [price, col, a, b, turn, name, fg, ty] = YS_CARS[k],
+    [x, z] = YP(a, b),
+    rot = Math.atan2(-YSA.dz, YSA.dx),
+    o = addCar(k, col, x, z, rot + turn, 0);
   o.forSale = 1;
-  o.price = YSA.price;
+  o.price = price;
   o.ys = 1;
-  const L = ['$' + YSA.price.toLocaleString(), 'GRT HELLBIRD'],
-    rot = Math.atan2(-YSA.dz, YSA.dx);
-  o.tag = sign(world, L, 0, 0, 0, 0, 1.8, 0.8, { bg: '#14161a', fg: '#ff3b30', em: 0.45 });
-  o.tag.position.set(x, o.y + 2.7, z);
-  o.tag.rotation.y = rot;
-  o.tagBack = sign(world, L, 0, 0, 0, 0, 1.8, 0.8, { bg: '#14161a', fg: '#ff3b30', em: 0.45 });
-  o.tagBack.position.set(x, o.y + 2.7, z);
-  o.tagBack.rotation.y = rot + PI;
-  YSA.car = o;
+  const tag = r => {
+    return sign(world, ['$' + price.toLocaleString(), name], x, o.y + ty, z, r, 1.8, 0.8, {
+      bg: '#14161a',
+      fg,
+      em: 0.45,
+    });
+  };
+  o.tag = tag(rot);
+  o.tagBack = tag(rot + PI);
   return o;
 }
-// where a bought Hellbird is parked: on the lot, nose to the road
+// where a bought car is parked: on the lot, nose to the road
 function ysPark() {
   const [x, z] = YP(-2, 1);
   return [x, z, Math.atan2(-YSA.dz, YSA.dx)];

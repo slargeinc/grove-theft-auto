@@ -423,13 +423,13 @@ function findAction() {
   for (const c of traffic)
     if (c.m.visible && Math.hypot(c.x - S.x, c.z - S.z) < 4.4) return [`Take this ${KINDS[c.k].n}`, () => steal(c)];
   for (const c of cars)
-    if (c.forSale && Math.hypot(c.x - S.x, c.z - S.z) < 3.6)
+    if (c.forSale && Math.hypot(c.x - S.x, c.z - S.z) < (c.k == 'ridgeback' ? 4.4 : 3.6))
       return [`Buy ${KINDS[c.k].n} ($${c.price.toLocaleString()})`, () => buyUI(c)];
   let b = null,
     bd = 3.6;
   for (const c of cars) {
     if (c.forSale || c.cg) continue;
-    const d = Math.hypot(c.x - S.x, c.z - S.z) - (c.k == 'bus' ? 2.5 : isBoat(c) ? 1.3 : 0);
+    const d = Math.hypot(c.x - S.x, c.z - S.z) - (c.k == 'bus' ? 2.5 : isBoat(c) ? 1.3 : c.k == 'ridgeback' ? 0.8 : 0);
     if (d < bd) {
       bd = d;
       b = c;

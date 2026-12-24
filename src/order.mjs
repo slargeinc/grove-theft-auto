@@ -10,6 +10,7 @@ export default [
   'ui/hud.js',
   'shops/marion-pike-lot.js',
   'vehicles/hellbird.js',
+  'vehicles/ridgeback.js',
   'shops/yes-automotive.js',
   'heists/desco/bank.js',
   'heists/desco/robbery.js',

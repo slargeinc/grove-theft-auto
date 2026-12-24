@@ -26,6 +26,11 @@ const SEATS = {
     [0.24, -0.3],
     [-0.24, -0.3],
   ],
+  ridgeback: [
+    [-0.22, 0.05],
+    [0.22, -0.09],
+    [-0.22, -0.09],
+  ],
   bus: [
     [-0.3, 0.33],
     [0.3, 0.15],
@@ -205,9 +210,9 @@ function rideStep(dt) {
     S.pitch *= Math.exp(-dt * 3);
   }
   S.pitch = clamp(S.pitch, -0.9, 0.35);
-  const dist = p.k == 'bus' ? 13 : 7.6,
+  const dist = p.k == 'bus' ? 13 : (KINDS[p.k] && KINDS[p.k].cam) || 7.6,
     ca = p.h + S.yaw,
-    hgt = 2.9 - S.pitch * 6;
+    hgt = 2.9 + ((KINDS[p.k] && KINDS[p.k].camy) || 0) - S.pitch * 6;
   cp.set(p.x - Math.sin(ca) * dist, 0, p.z - Math.cos(ca) * dist);
   cp.y = Math.max(p.y + hgt, ground(cp.x, cp.z, p.y + 3) + 1);
   const k = Math.min(1, dt * 9);

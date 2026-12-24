@@ -167,7 +167,7 @@ function vtSpawn() {
   VTS.called = 0;
 }
 // line of sight: walls and buildings block a worker's view
-const LOS_TALL = { van: 1, pickup: 1, suv: 1, bus: 1, armored: 1 };
+const LOS_TALL = { van: 1, pickup: 1, suv: 1, ridgeback: 1, bus: 1, armored: 1 };
 function losClear(ax, az, bx, bz, y) {
   const d = Math.hypot(bx - ax, bz - az);
   const vs = [];

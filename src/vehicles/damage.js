@@ -5,7 +5,7 @@ const hpOf = o => (o.hp == null ? 100 : o.hp);
 const PUFFS = [];
 function carHit(o, amt) {
   if (!o || o.wreck) return;
-  if (KINDS[o.k] && KINDS[o.k].tough) amt *= 0.35;
+  if (KINDS[o.k] && KINDS[o.k].tough) amt *= KINDS[o.k].tough < 1 ? KINDS[o.k].tough : 0.35;
   o.hp = Math.max(0, hpOf(o) - amt);
   S.shake = Math.min(0.55, (S.shake || 0) + amt / 45);
   snd(50 + rnd() * 25, 0.32, 'square', 0.2);

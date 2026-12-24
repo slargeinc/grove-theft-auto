@@ -21,6 +21,7 @@ function carMesh(k, c) {
   if (k == 'kestrel') return kestrelMesh(c);
   if (k == 'bnw') return bnwMesh(c);
   if (k == 'hellbird') return hellbirdMesh(c);
+  if (k == 'ridgeback') return ridgebackMesh(c);
   const q = new G(),
     W = new G(),
     f = tf(0, 0, 0, 0),
@@ -155,7 +156,7 @@ function airPlace(o, dt) {
     const ny = o.y + o.vy * dt;
     o.airT = (o.airT || 0) + dt;
     if (ny <= gy) {
-      const imp = -o.vy;
+      const imp = -o.vy * (K.soft || 1);
       o.air = 0;
       o.y = gy;
       o.vy = 0;

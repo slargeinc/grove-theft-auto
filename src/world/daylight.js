@@ -38,7 +38,7 @@ function light() {
     const o = S.car,
       s = Math.sin(o.h),
       c = Math.cos(o.h);
-    head.position.set(o.x + s * 2, o.y + 1, o.z + c * 2);
+    head.position.set(o.x + s * 2, o.y + (KINDS[o.k].hy || 1), o.z + c * 2);
     head.target.position.set(o.x + s * 22, o.y, o.z + c * 22);
   }
   if (S.mode == 'in') {

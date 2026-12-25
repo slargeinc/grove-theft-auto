@@ -38,6 +38,10 @@ const SEATS = {
   ],
   sport: [[-0.24, -0.02]],
   muscle: [[-0.24, -0.02]],
+  kestrel: [[-0.24, -0.02]],
+  // bikes: one passenger, right behind the rider
+  moto: [[0, -0.18]],
+  dirt: [[0, -0.18]],
 };
 const seatsOf = k => SEATS[k] || SEATS.sedan;
 function seatPos(p, i) {
@@ -104,10 +108,14 @@ function rideIn(sid, i, nm) {
   S.lk = 0;
   MP.lastSent = '';
   snd(520, 0.08);
+  const pg = peerBySid(sid),
+    bike = pg && pg.presence.g && ['moto', 'dirt'].includes(pg.presence.g.k);
   toast(
-    i == 0
-      ? `You hopped in up front with ${nm}. Tap Get out (or E) to leave.`
-      : `You hopped in the back with ${nm}. Tap Get out (or E) to leave.`,
+    bike
+      ? `You hopped on behind ${nm}. Tap Get out (or E) to leave.`
+      : i == 0
+        ? `You hopped in up front with ${nm}. Tap Get out (or E) to leave.`
+        : `You hopped in the back with ${nm}. Tap Get out (or E) to leave.`,
     3500,
   );
   hud();

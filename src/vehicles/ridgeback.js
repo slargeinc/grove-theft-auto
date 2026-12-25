@@ -1,16 +1,16 @@
 // Boone Ridgeback HD
 
 // ---- Boone Ridgeback HD: an original lifted crew-cab heavy-duty truck. Sold at Yes Automotive of Ironton.
-// Balance: about 75 mph on pavement (slower than any sports car), about 68 mph on grass and dirt (the fastest thing off-road).
+// Balance: about 86 mph on pavement (the sports cars are still faster), about 70 mph on grass and dirt (the fastest thing off-road).
 //   mu: tire grip [on the road, off it]   tough: share of crash damage it takes   cam, camy: chase camera distance and extra height
 //   soft: how much of a landing you feel  hy: headlight height
 KINDS.ridgeback = {
   w: 2.24,
   l: 6.3,
-  v: 50,
+  v: 54.7,
   acc: 1,
-  rd: 0.02,
-  od: 0.055,
+  rd: 0,
+  od: 0.0775,
   n: 'Boone Ridgeback HD',
   mu: [11, 13.5],
   tough: 0.65,

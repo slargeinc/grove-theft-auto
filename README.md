@@ -139,6 +139,7 @@ npm run format   # tidies the spacing
 - `maps.js`: Minimap and the big map
 - `inventory.js`: Inventory, controls list and The Realist's menu
 - `admin.js`: Owner-only testing tools
+- `objective.js`: The Objective box beside the map and the menu
 - `map-marker.js`: Your own map marker
 
 ### src/vehicles

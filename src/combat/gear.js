@@ -111,10 +111,11 @@ function gearBind(id) {
         }),
     );
 }
+// getting arrested costs you your weapons, except the ones that are yours for good (keep: the taser)
 function gearConfiscate() {
-  if (!S.owned.length) return '';
-  const names = S.owned.map(k => WEAPONS[k].n.toLowerCase());
-  S.owned = [];
+  const names = S.owned.filter(k => !WEAPONS[k].keep).map(k => WEAPONS[k].n.toLowerCase());
+  if (!names.length) return '';
+  S.owned = S.owned.filter(k => WEAPONS[k].keep);
   S.weapon = 'none';
   gearSave();
   gearUI();

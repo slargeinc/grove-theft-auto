@@ -79,7 +79,7 @@ function ysBuild() {
 // the vehicles for sale: [price, color, along the road, toward the road, turned, tag, tag color, tag height]
 const YS_CARS = {
   hellbird: [YSA.price, YSA.col, 14, 5, 0.8, 'GRT HELLBIRD', '#ff3b30', 2.7],
-  pamborini: [18000, '#8fce1f', 0, 10.4, 0.6, 'PAMBORINI', '#b8f03a', 2.4],
+  pamborini: [18000, '#8fce1f', 0, 10.4, 0.6, 'PAMBORINI LEVENTADOR', '#b8f03a', 2.4],
   ridgeback: [10000, '#e2570f', -15.4, 4.6, 0.55, 'RIDGEBACK HD', '#ffb03a', 3.5],
 };
 function ysStock(k) {

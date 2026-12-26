@@ -20,6 +20,10 @@ function buyUI(c) {
         toast(`You need ${money(c.price - S.money)} more. Try a heist or a pizza run.`, 3500);
         return;
       }
+      if (garage.length >= 30) {
+        toast('Your garage is full. Sell one at the car wash first.', 3500);
+        return;
+      }
       S.money -= c.price;
       save();
       const old = cars.find(o => o.mine);

@@ -1,6 +1,6 @@
 // Yes Automotive of Ironton
 
-// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable and the Ridgeback on a dirt pad out front
+// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable the Ridgeback on a dirt pad and the Pamborini on a lit stand up front
 const YSA = { x: -1514.9, z: -765.9, dx: 0.569, dz: 0.822, clr: 30, price: 13000, col: '#b3202a' };
 const YP = (a, b) => [YSA.x + YSA.dx * a - YSA.dz * b, YSA.z + YSA.dz * a + YSA.dx * b]; // a along the road (toward Coal Grove), b toward the road
 function ysBuild() {
@@ -33,6 +33,19 @@ function ysBuild() {
     const d2 = new T.Mesh(new T.CylinderGeometry(4.1, 4.1, 0.14, 40), new T.MeshLambertMaterial({ color: 0x1a1a1c }));
     d2.position.set(px, py + 0.03, pz);
     world.add(d2);
+  }
+  // a lit stand for the Pamborini, front and center
+  {
+    const [px, pz] = YP(0, 10.4),
+      py = tri(px, pz);
+    for (const [r, h, m] of [
+      [3.9, 0.12, new T.MeshBasicMaterial({ color: 0xb8f03a })],
+      [3.75, 0.18, new T.MeshLambertMaterial({ color: 0xf0eee8 })],
+    ]) {
+      const d = new T.Mesh(new T.CylinderGeometry(r, r, h, 44), m);
+      d.position.set(px, py + 0.02, pz);
+      world.add(d);
+    }
   }
   // a packed-dirt pad ringed with rocks for the Ridgeback
   {
@@ -89,9 +102,10 @@ function ysBuild() {
   world.add(q.mesh(mat));
   for (const k in YS_CARS) ysStock(k);
 }
-// the two vehicles for sale: [price, color, along the road, toward the road, turned, tag, tag color, tag height]
+// the vehicles for sale: [price, color, along the road, toward the road, turned, tag, tag color, tag height]
 const YS_CARS = {
   hellbird: [YSA.price, YSA.col, 14, 5, 0.8, 'GRT HELLBIRD', '#ff3b30', 2.7],
+  pamborini: [18000, '#8fce1f', 0, 10.4, 0.6, 'PAMBORINI', '#b8f03a', 2.4],
   ridgeback: [10000, '#e2570f', -15.4, 4.6, 0.55, 'RIDGEBACK HD', '#ffb03a', 3.5],
 };
 function ysStock(k) {

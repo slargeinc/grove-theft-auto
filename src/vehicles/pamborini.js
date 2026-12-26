@@ -1,9 +1,9 @@
-// Pamborini
+// Pamborini Leventador
 
-// ---- Pamborini: an original low, sharp-edged wedge supercar. Sold at Yes Automotive of Ironton.
+// ---- Pamborini Leventador: an original low, sharp-edged wedge supercar. Sold at Yes Automotive of Ironton.
 // The best all-around car: the Gorche's numbers scaled up. About 112 mph on pavement and 54 off it.
 //   mu: tire grip [on the road, off it]
-KINDS.pamborini = { w: 2.02, l: 4.6, v: 65.6, acc: 1.35, n: 'Pamborini', mu: [16.2, 15] };
+KINDS.pamborini = { w: 2.02, l: 4.6, v: 65.6, acc: 1.35, n: 'Pamborini Leventador', mu: [16.2, 15] };
 function pamboriniMesh(c) {
   const q = new G(),
     W = new G(),

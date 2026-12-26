@@ -90,7 +90,12 @@ function objMcGuire() {
         ? [N, 'Pick up the rest of McGuire’s supply. Some of it is still on the ground on Carey Drive.', h.px, h.pz]
         : home(N, `Take the supply back to ${at}.`);
     return h
-      ? [N, 'Take out the Hollow Boys on Carey Drive and get McGuire’s supply back. Wear a mask.', h.px, h.pz]
+      ? [
+          N,
+          'Take out the Hollow Boys on Carey Drive and get McGuire’s supply back. Put your mask on first, from your car’s trunk or at Wade’s.',
+          h.px,
+          h.pz,
+        ]
       : null;
   }
   if (REAL.m == 3) {

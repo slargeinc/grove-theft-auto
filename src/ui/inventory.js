@@ -281,7 +281,7 @@ function realUI() {
       `<h2>${REAL.n}</h2><p>“McGuire. But don’t nobody call me that. Call me The Realist, ’cause I keep it real with everybody.”</p>
   <p>“I seen you moving around town. Hollow Boys packed up and moved over to Carey Drive, so this spot’s mine now, and I got plans for this side of Coal Grove.”</p>
   <p>“Here, take this. You’re gonna want your face covered for the kind of work I do. Run up on a gang without it and somebody’s gonna call the law on you. Wear the shiesty and nobody can say who it was.”</p>
-  <p style="font-weight:800;color:#00693e">You got a shiesty mask. Wear it from Accessories or My closet at Wade’s.</p>`,
+  <p style="font-weight:800;color:#00693e">You got a shiesty mask. Put it on from the trunk of your car or at Wade’s.</p>`,
       B('What’s the work?', 'rn', 1),
     );
     $('rn').onclick = brief;

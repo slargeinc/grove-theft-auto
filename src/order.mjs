@@ -95,6 +95,7 @@ export default [
   'missions/hold-the-corner.js',
   'property/lockups.js',
   'ui/map-marker.js',
+  'ui/objective.js',
   'world/paul-porter-park.js',
   'core/gamepad.js',
   'core/main.js',

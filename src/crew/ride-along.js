@@ -39,6 +39,7 @@ const SEATS = {
   sport: [[-0.24, -0.02]],
   muscle: [[-0.24, -0.02]],
   kestrel: [[-0.24, -0.02]],
+  pamborini: [[-0.2, 0]],
   // bikes: one passenger, right behind the rider
   moto: [[0, -0.18]],
   dirt: [[0, -0.18]],

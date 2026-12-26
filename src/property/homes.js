@@ -37,7 +37,9 @@ Object.assign(WEAPONS, {
     kb: 0,
     price: 300,
     taser: 1,
-    blurb: 'Drops a security guard instantly and quietly. Stuns anyone else for a moment.',
+    keep: 1,
+    blurb:
+      'Drops a security guard instantly and quietly. Stuns anyone else for a moment. Yours for good: you keep it even if you get arrested or knocked out.',
   },
 });
 (() => {

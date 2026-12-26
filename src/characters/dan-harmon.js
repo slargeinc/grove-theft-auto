@@ -132,7 +132,7 @@ function danUI() {
     gearUI();
     hud();
     snd(880, 0.12);
-    toast('“Pleasure doing business.” Taser in hand. Press Q to switch weapons.', 3200);
+    toast('“Pleasure doing business.” Taser in hand, and it’s yours for good. Press Q to switch weapons.', 3600);
     danUI();
   };
   $('dx').onclick = () => dlg('menu', false);

@@ -30,6 +30,7 @@ function dlg(id, v) {
     keys = {};
     joy.x = joy.y = 0;
     if (document.exitPointerLock) document.exitPointerLock();
+    if (id == 'map' || id == 'say') objDraw();
   }
 }
 function orderUI(id) {

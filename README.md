@@ -166,3 +166,10 @@ npm run format   # tidies the spacing
 - `weather.js`: Rain, snow and storms
 - `ramp-and-bridges.js`: The ramp truck and the rail bridges
 - `paul-porter-park.js`: Paul Porter Park
+
+## Adding a car
+
+A new car has to be added in two places, or it won't save:
+
+1. In the game: `KINDS`, its model, and where it's sold.
+2. On the server: its name and price in the `gta_car_price` function in Supabase. The server turns down cars that aren't listed there and refunds them.

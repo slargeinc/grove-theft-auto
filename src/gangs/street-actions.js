@@ -65,6 +65,7 @@ function crimeTick(dt) {
   if (!STASH && D && D.b) stashInit();
   gangTick();
   bikeTick();
+  tagTick();
   try {
     boatsTick(dt);
   } catch (e) {}

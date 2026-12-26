@@ -132,7 +132,7 @@ function peerPopTick(o, pr, dt) {
   if (pr.gp != null && pr.gp !== o.gpN) {
     const first = o.gpN === undefined;
     o.gpN = pr.gp;
-    if (!first && pr.g && (pr.g.k == 'kestrel' || pr.g.k == 'bnw' || pr.g.k == 'hellbird')) {
+    if (!first && pr.g && (pr.g.k == 'kestrel' || pr.g.k == 'bnw' || pr.g.k == 'hellbird' || pr.g.k == 'pamborini')) {
       const d = Math.hypot(o.x - S.x, o.z - S.z);
       if (d < 120) popFire(o.car, Math.max(0.08, 1 - d / 120));
     }

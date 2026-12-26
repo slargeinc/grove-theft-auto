@@ -22,6 +22,7 @@ function carMesh(k, c) {
   if (k == 'bnw') return bnwMesh(c);
   if (k == 'hellbird') return hellbirdMesh(c);
   if (k == 'ridgeback') return ridgebackMesh(c);
+  if (k == 'pamborini') return pamboriniMesh(c);
   const q = new G(),
     W = new G(),
     f = tf(0, 0, 0, 0),

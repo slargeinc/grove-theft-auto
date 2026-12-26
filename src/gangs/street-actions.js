@@ -66,6 +66,7 @@ function crimeTick(dt) {
   gangTick();
   bikeTick();
   tagTick();
+  objTick();
   try {
     boatsTick(dt);
   } catch (e) {}

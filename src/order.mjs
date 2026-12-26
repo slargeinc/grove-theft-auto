@@ -8,6 +8,7 @@ export default [
   'vehicles/cars.js',
   'ui/interiors.js',
   'ui/hud.js',
+  'shops/car-stands.js',
   'shops/marion-pike-lot.js',
   'vehicles/hellbird.js',
   'vehicles/ridgeback.js',

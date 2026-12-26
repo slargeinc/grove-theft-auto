@@ -205,6 +205,23 @@ async function cloudLoad(code) {
   hud();
   return true;
 }
+// the server only keeps cars it knows and that were paid for: if it turns one down, take it back out of the garage and refund it
+function garageCheck(sent, kept) {
+  const n = {};
+  for (const e of sent) n[e.k] = (n[e.k] || 0) + 1;
+  for (const e of kept) n[e.k] = (n[e.k] || 0) - 1;
+  for (const k in n)
+    for (let i = n[k]; i > 0; i--) {
+      const at = garage.findIndex(e => e.k == k);
+      if (at < 0) break;
+      garage.splice(at, 1);
+      saveGarage();
+      S.money += carPrice(k) || 0;
+      save();
+      hud();
+      toast(`Your ${KINDS[k].n} couldn’t be saved, so you got your money back.`, 6000);
+    }
+}
 async function cloudSave() {
   const sb = getSB();
   if (!sb || !CLOUD.ok) return;
@@ -240,6 +257,7 @@ async function cloudSave() {
     j = JSON.stringify(body);
   if (j == CLOUD.last) return;
   CLOUD.last = j;
+  const sent = garage.map(e => ({ k: e.k }));
   const { data, error } = CLOUD.user
     ? await sb.rpc('gta_save_me', {
         p_name: body.p_name,
@@ -259,6 +277,7 @@ async function cloudSave() {
     S.money = +data.money;
     hud();
   }
+  if (data && Array.isArray(data.garage)) garageCheck(sent, data.garage);
   if (data && data.gear) {
     try {
       heistCloud(data.gear, false);

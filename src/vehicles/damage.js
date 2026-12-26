@@ -81,7 +81,6 @@ function wreckTick(dt) {
     if (c.wreckT > 30) {
       world.remove(c.m);
       if (c.tag) world.remove(c.tag);
-      if (c.tagBack) world.remove(c.tagBack);
       cars.splice(i, 1);
     }
   }

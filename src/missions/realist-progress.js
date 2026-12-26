@@ -169,7 +169,7 @@ function realMarks() {
     o.push(S.evid ? [REAL.x, REAL.z, 'The Realist', gold] : [PD_BD.x, PD_BD.z, 'Police station', gold]);
   else if (REAL.m == 9)
     o.push(
-      S.cornWon || CORN.st == 'won'
+      S.cornWon || (CORN.st != 'go' && CORN.st != 'hold')
         ? [REAL.x, REAL.z, 'The Realist', gold]
         : [CSPOT.x, CSPOT.z, 'McGuire’s corner', gold],
     );

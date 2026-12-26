@@ -38,7 +38,6 @@ function buyUI(c) {
       } catch (e) {}
       world.remove(c.m);
       world.remove(c.tag);
-      world.remove(c.tagBack);
       cars.splice(cars.indexOf(c), 1);
       setTimeout(
         () => (c.bs ? bikeStock(c.bs.i) : c.ys ? ysStock(c.k) : stock(c.slot, c.k, c.price, SALE[c.slot][2])),

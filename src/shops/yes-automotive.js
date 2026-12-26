@@ -23,43 +23,18 @@ function ysBuild() {
       0.1,
     );
   }
-  // the showroom turntable for the Hellbird
+  // the showroom stands: Hellbird, Pamborini (front and center) and the Ridgeback's packed dirt ringed with rocks
+  carStand(...YP(14, 5), 4.3, '#1a1a1c', '#d9d6cc', '#a9a69c');
+  carStand(...YP(0, 10.4), 3.8, '#f0eee8', '#b8f03a', '#8fbf2a');
   {
-    const [px, pz] = YP(14, 5),
-      py = tri(px, pz);
-    const d1 = new T.Mesh(new T.CylinderGeometry(4.4, 4.5, 0.12, 40), new T.MeshLambertMaterial({ color: 0xd9d6cc }));
-    d1.position.set(px, py + 0.02, pz);
-    world.add(d1);
-    const d2 = new T.Mesh(new T.CylinderGeometry(4.1, 4.1, 0.14, 40), new T.MeshLambertMaterial({ color: 0x1a1a1c }));
-    d2.position.set(px, py + 0.03, pz);
-    world.add(d2);
-  }
-  // a lit stand for the Pamborini, front and center
-  {
-    const [px, pz] = YP(0, 10.4),
-      py = tri(px, pz);
-    for (const [r, h, m] of [
-      [3.9, 0.12, new T.MeshBasicMaterial({ color: 0xb8f03a })],
-      [3.75, 0.18, new T.MeshLambertMaterial({ color: 0xf0eee8 })],
-    ]) {
-      const d = new T.Mesh(new T.CylinderGeometry(r, r, h, 44), m);
-      d.position.set(px, py + 0.02, pz);
-      world.add(d);
-    }
-  }
-  // a packed-dirt pad ringed with rocks for the Ridgeback
-  {
-    const [px, pz] = YP(-15.4, 4.6),
-      py = tri(px, pz);
-    const d = new T.Mesh(new T.CylinderGeometry(4.3, 4.6, 0.3, 28), new T.MeshLambertMaterial({ color: 0x7a5c3e }));
-    d.position.set(px, py, pz);
-    world.add(d);
+    const [px, pz] = YP(-15.4, 4.6);
+    carStand(px, pz, 4.2, '#7a5c3e', '#6e5237', '#64492f');
     for (let i = 0; i < 22; i++) {
       const a = (i / 22) * PI * 2,
-        r = 4.45 + 0.12 * Math.sin(i * 5.3),
+        r = 4.72 + 0.1 * Math.sin(i * 5.3),
         w = 0.34 + 0.14 * Math.sin(i * 3.7);
       q.box(
-        tf(px + Math.sin(a) * r, py, pz + Math.cos(a) * r, i * 1.9),
+        tf(px + Math.sin(a) * r, tri(px + Math.sin(a) * r, pz + Math.cos(a) * r), pz + Math.cos(a) * r, i * 1.9),
         0,
         0,
         0,
@@ -79,8 +54,7 @@ function ysBuild() {
   q.box(F2, 0, 3.8, 0, 14.4, 0.45, 8.4, '#14325c');
   q.box(F2, 0, 0, 4.03, 1.4, 2.4, 0.1, '#2c3a44');
   for (const x of [-4.4, 4.4]) q.box(F2, x, 0.6, 4.03, 4.4, 2.2, 0.1, '#3c4e5a');
-  sign(
-    world,
+  signBoard(
     ['YES AUTOMOTIVE', 'OF IRONTON'],
     ...(() => {
       const [sx, sz] = YP(-12, -10 + 4.7);
@@ -97,7 +71,7 @@ function ysBuild() {
     const [sx, sz] = YP(-20, 14),
       sy = tri(sx, sz);
     for (const x of [-1.8, 1.8]) q.box(tf(sx, sy, sz, rot), x, 0, 0, 0.18, 5.2, 0.18, '#3a3d42');
-    sign(world, ['YES', 'AUTOMOTIVE'], sx, sy + 5.6, sz, rot, 4.2, 1.8, { bg: '#f2c200', fg: '#14325c', em: 0.4 });
+    signBoard(['YES', 'AUTOMOTIVE'], sx, sy + 5.6, sz, rot, 4.2, 1.8, { bg: '#f2c200', fg: '#14325c', em: 0.4 });
   }
   world.add(q.mesh(mat));
   for (const k in YS_CARS) ysStock(k);
@@ -111,20 +85,11 @@ const YS_CARS = {
 function ysStock(k) {
   const [price, col, a, b, turn, name, fg, ty] = YS_CARS[k],
     [x, z] = YP(a, b),
-    rot = Math.atan2(-YSA.dz, YSA.dx),
-    o = addCar(k, col, x, z, rot + turn, 0);
+    o = addCar(k, col, x, z, Math.atan2(-YSA.dz, YSA.dx) + turn, 0);
   o.forSale = 1;
   o.price = price;
   o.ys = 1;
-  const tag = r => {
-    return sign(world, ['$' + price.toLocaleString(), name], x, o.y + ty, z, r, 1.8, 0.8, {
-      bg: '#14161a',
-      fg,
-      em: 0.45,
-    });
-  };
-  o.tag = tag(rot);
-  o.tagBack = tag(rot + PI);
+  carTag(o, name, ty, { bg: '#14161a', fg, em: 0.45 }, 1.8);
   return o;
 }
 // where a bought car is parked: on the lot, nose to the road

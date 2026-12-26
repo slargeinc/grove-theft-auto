@@ -130,12 +130,7 @@ function bikeStock(i) {
   o.forSale = 1;
   o.price = price;
   o.bs = { i, px: -157, pz: -5 };
-  const L = ['$' + price.toLocaleString(), KINDS[k].n.toUpperCase()];
-  o.tag = sign(world, L, 0, 0, 0, 0, 1.6, 0.8, { bg: '#fff', fg: '#14201a', em: 0.4 });
-  o.tag.position.set(x, o.y + 1.75, z);
-  o.tag.rotation.y = PI;
-  o.tagBack = sign(world, L, 0, 0, 0, 0, 1.6, 0.8, { bg: '#fff', fg: '#14201a', em: 0.4 });
-  o.tagBack.position.set(x, o.y + 1.75, z);
+  carTag(o, KINDS[k].n.toUpperCase(), 1.75, { bg: '#fff', fg: '#14201a', em: 0.4 });
   return o;
 }
 function bikeTick() {

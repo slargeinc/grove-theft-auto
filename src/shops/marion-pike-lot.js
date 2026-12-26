@@ -147,39 +147,23 @@ function carLot() {
     );
   }
   {
-    const [px, pz] = LP(9, -6.5),
-      py = tri(px, pz);
-    const d1 = new T.Mesh(new T.CylinderGeometry(4.5, 4.6, 0.12, 40), new T.MeshLambertMaterial({ color: 0xd9d6cc }));
-    d1.position.set(px, py + 0.02, pz);
-    d1.receiveShadow = true;
-    world.add(d1);
-    const d2 = new T.Mesh(new T.CylinderGeometry(4.2, 4.2, 0.14, 40), new T.MeshLambertMaterial({ color: 0x26282c }));
-    d2.position.set(px, py + 0.03, pz);
-    d2.receiveShadow = true;
-    world.add(d2);
+    const [px, pz] = LP(9, -6.5);
+    carStand(px, pz, 4.4, '#26282c', '#d9d6cc', '#a9a69c');
     const ro = Math.atan2(-LOT.dz, LOT.dx) + PI / 2,
       [sx, sz] = LP(9, -11.6),
       sy = tri(sx, sz);
-    sign(world, 'GORCHE 611', sx, sy + 3.2, sz, ro, 4.4, 0.8, { bg: '#14161a', fg: '#e8eef4', em: 0.4 });
+    signBoard('GORCHE 611', sx, sy + 3.2, sz, ro, 4.4, 0.8, { bg: '#14161a', fg: '#e8eef4', em: 0.4 });
     const F3 = tf(sx, sy, sz, ro);
     q.box(F3, -2, 0, -0.08, 0.12, 3.6, 0.12, '#3a3d42');
     q.box(F3, 2, 0, -0.08, 0.12, 3.6, 0.12, '#3a3d42');
   }
   {
-    const [px, pz] = LP(21, -6.5),
-      py = tri(px, pz);
-    const d1 = new T.Mesh(new T.CylinderGeometry(4, 4.1, 0.12, 40), new T.MeshLambertMaterial({ color: 0xd9d6cc }));
-    d1.position.set(px, py + 0.02, pz);
-    d1.receiveShadow = true;
-    world.add(d1);
-    const d2 = new T.Mesh(new T.CylinderGeometry(3.7, 3.7, 0.14, 40), new T.MeshLambertMaterial({ color: 0x1d2a44 }));
-    d2.position.set(px, py + 0.03, pz);
-    d2.receiveShadow = true;
-    world.add(d2);
+    const [px, pz] = LP(21, -6.5);
+    carStand(px, pz, 3.9, '#1d2a44', '#d9d6cc', '#a9a69c');
     const ro = Math.atan2(-LOT.dz, LOT.dx) + PI / 2,
       [sx, sz] = LP(21, -11.2),
       sy = tri(sx, sz);
-    sign(world, 'BNW L30', sx, sy + 3.2, sz, ro, 4, 0.8, { bg: '#f2f3f5', fg: '#1d2a44', em: 0.4 });
+    signBoard('BNW L30', sx, sy + 3.2, sz, ro, 4, 0.8, { bg: '#f2f3f5', fg: '#1d2a44', em: 0.4 });
     const F3 = tf(sx, sy, sz, ro);
     q.box(F3, -1.8, 0, -0.08, 0.12, 3.6, 0.12, '#3a3d42');
     q.box(F3, 1.8, 0, -0.08, 0.12, 3.6, 0.12, '#3a3d42');
@@ -196,7 +180,7 @@ function carLot() {
   for (const x of [-4.5, 4.5]) q.box(F2, x, 0.8, 4.03, 4, 1.6, 0.1, '#4a5c68');
   {
     const [sx, sz] = LP(-14, -9 + 4.6);
-    sign(world, 'AUTO SALES', sx, tri(ox, oz) + 4.6, sz, rot, 7, 1.1, { bg: '#1d4ed8', fg: '#fff', em: 0.3 });
+    signBoard('AUTO SALES', sx, tri(ox, oz) + 4.6, sz, rot, 7, 1.1, { bg: '#1d4ed8', fg: '#fff', em: 0.3 });
   }
   addOBB(ox, oz, rot, 7, 4, tri(ox, oz) - 3, tri(ox, oz) + 6);
   // pennant string along the front
@@ -257,20 +241,6 @@ function stock(i, k, price, col) {
   o.forSale = 1;
   o.price = price;
   o.slot = i;
-  const tag = sign(world, ['$' + price.toLocaleString(), KINDS[k].n.toUpperCase()], 0, 0, 0, 0, 1.6, 0.8, {
-    bg: '#fff',
-    fg: '#14201a',
-    em: 0.4,
-  });
-  o.tag = tag;
-  tag.position.set(x, o.y + 2.6, z);
-  tag.rotation.y = Math.atan2(-LOT.dz, LOT.dx);
-  o.tagBack = sign(world, ['$' + price.toLocaleString(), KINDS[k].n.toUpperCase()], 0, 0, 0, 0, 1.6, 0.8, {
-    bg: '#fff',
-    fg: '#14201a',
-    em: 0.4,
-  });
-  o.tagBack.position.set(x, o.y + 2.6, z);
-  o.tagBack.rotation.y = o.tag.rotation.y + PI;
+  carTag(o, KINDS[k].n.toUpperCase(), 2.6, { bg: '#fff', fg: '#14201a', em: 0.4 });
   return o;
 }

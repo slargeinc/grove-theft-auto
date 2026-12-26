@@ -11,6 +11,7 @@ export default [
   'shops/marion-pike-lot.js',
   'vehicles/hellbird.js',
   'vehicles/ridgeback.js',
+  'vehicles/pamborini.js',
   'shops/yes-automotive.js',
   'heists/desco/bank.js',
   'heists/desco/robbery.js',

@@ -613,6 +613,7 @@ function bkWin(nm) {
   }
   if (amt > 0) {
     S.money += amt;
+    did('big');
     S.bkN = (S.bkN | 0) + 1;
     S.bkA = amt;
     save();

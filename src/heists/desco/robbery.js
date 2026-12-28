@@ -971,6 +971,7 @@ function dsPay() {
     return;
   }
   S.money += amt;
+  did('big');
   S.bkN = (S.bkN | 0) + 1;
   S.bkA = amt;
   save();

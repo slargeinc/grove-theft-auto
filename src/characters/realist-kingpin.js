@@ -198,6 +198,7 @@ function kpUI() {
     const first = KP.st < 2,
       pay = first ? 200 : 400;
     S.money += pay;
+    did('kp');
     save();
     hud();
     KP.d = 0;

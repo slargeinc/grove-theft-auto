@@ -165,6 +165,7 @@ function clearCops() {
   hud();
 }
 function arrest() {
+  S.caughtT = performance.now();
   aidTellRiders();
   const dsF = (() => {
     try {

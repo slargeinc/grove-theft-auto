@@ -154,7 +154,7 @@ function knockedOut() {
         () =>
           toast(
             m
-              ? 'You got knocked out, so the barge job fell apart for your whole crew.'
+              ? 'You went down, so the barge job fell apart for your whole crew.'
               : 'The barge job fell apart. Your setups are still good: try it again another night.',
             5000,
           ),
@@ -203,7 +203,7 @@ function knockedOut() {
   S.pitch = 0;
   hud();
   $('heistb').innerHTML =
-    `<h2>Knocked out</h2>${pk ? `<p>${pk.by} knocked you out${lost ? ` and you dropped ${lost} package${lost > 1 ? 's' : ''} where you fell` : ''}. You came to on the bench outside the Village Hall.</p>` : `<p>You came to on the bench outside the Village Hall. Somebody went through your pockets: ${money(take)}${lost ? ` and ${lost} package${lost > 1 ? 's' : ''}` : ''} gone.</p>`}<div class="act"><button id="hgo" class="p">Get up</button></div>`;
+    `<h2>${S.drowned ? 'You drowned' : 'Knocked out'}</h2>${S.drowned ? `<p>The river got you. Somebody fished you out and left you on the bench outside the Village Hall, minus ${money(take)}${lost ? ` and ${lost} package${lost > 1 ? 's' : ''}` : ''}.</p>` : pk ? `<p>${pk.by} knocked you out${lost ? ` and you dropped ${lost} package${lost > 1 ? 's' : ''} where you fell` : ''}. You came to on the bench outside the Village Hall.</p>` : `<p>You came to on the bench outside the Village Hall. Somebody went through your pockets: ${money(take)}${lost ? ` and ${lost} package${lost > 1 ? 's' : ''}` : ''} gone.</p>`}<div class="act"><button id="hgo" class="p">Get up</button></div>`;
   dlg('heist', true);
   $('hgo').onclick = () => dlg('heist', false);
   if (dsF) bkFailMine('k');

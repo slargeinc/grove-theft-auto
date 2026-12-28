@@ -1,7 +1,7 @@
 // Swimming, and the drown timer
 
 // ---- deep water: you float with your head out and swim slower than you walk. You can only last so long before you go under
-const SWIM_T = 60, // seconds before you drown
+const SWIM_T = 20, // seconds before you drown
   SWIM_Y = -1.3; // where your feet hang while you float (the water is at 0)
 const SW = { t: 0, low: 0, said: 0 };
 // over your head, with nothing to stand on
@@ -27,7 +27,7 @@ function swimTick(dt) {
   swimBar();
   if (!wet) return;
   const left = SWIM_T - SW.t;
-  if (left < 10 && Math.ceil(left) != SW.low) {
+  if (left < 6 && Math.ceil(left) != SW.low) {
     SW.low = Math.ceil(left);
     snd(180, 0.12, 'sine', 0.12);
     HURT.style.transition = 'none';
@@ -70,7 +70,7 @@ function swimBar() {
   b.style.display = 'block';
   if (b.firstChild.textContent != t) b.firstChild.textContent = t;
   f.style.width = (left / SWIM_T) * 100 + '%';
-  f.style.background = left < 10 ? '#ff5a4a' : left < 20 ? '#ffc61a' : '#4ab3f0';
+  f.style.background = left < 6 ? '#ff5a4a' : left < 12 ? '#ffc61a' : '#4ab3f0';
 }
 // what the action button does in the water: climb into a boat, or up onto a dock or the bank
 function swimOffer() {

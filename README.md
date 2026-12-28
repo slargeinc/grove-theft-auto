@@ -84,6 +84,7 @@ npm run format   # tidies the spacing
 - `crew-sync.js`: The barge job: deckhands and boats shared with the crew
 - `actions.js`: The barge job: quiet runs, bombs, towing, getting paid
 - `loud-and-inside.js`: The barge job: the wheel, and the inside-man crane
+- `tie-up.js`: The loud barge job's ending: tying up at the coal dock, and the gangplank
 
 ### src/heists/desco
 
@@ -165,6 +166,7 @@ npm run format   # tidies the spacing
 - `hillside-house.js`: The hillside house off Town Hwy 262
 - `mansion.js`: The mansion on Valley View Drive (outside)
 - `daylight.js`: Sun, night and fog colors
+- `swimming.js`: Swimming, and the drown timer
 - `roundabouts.js`: The US 52 ramp roundabouts
 - `high-street-house.js`: The big house on High Street
 - `zoar-church.js`: Zoar Baptist Church and Jeremy

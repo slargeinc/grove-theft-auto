@@ -277,6 +277,7 @@ function findAction() {
     if (b) return b;
   }
   if (S.mode == 'ride') return ['Get out', () => rideOut()];
+  if (S.mode == 'walk' && S.swim) return swimOffer();
   if (S.mode == 'train') {
     if (trainLoot != trainPass && !S.heistCash) return ['Break into the boxcar', crackBoxcar];
     return ['Jump off', hopOff];

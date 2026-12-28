@@ -191,6 +191,9 @@ async function cloudLoad(code) {
       fitCloudIn(data.gear.fit);
     } catch (e) {}
     try {
+      repCloudIn(data.gear);
+    } catch (e) {}
+    try {
       localStorage.gtaDrugs = JSON.stringify({ c: S.drugs, s: S.stash });
       localStorage.gtaGear = JSON.stringify({ owned: S.owned, weapon: S.weapon, armor: S.armor, vests: S.vests | 0 });
     } catch (e) {}
@@ -248,6 +251,8 @@ async function cloudSave() {
           bka: Math.round(S.bkA || 0),
           fa: S.faN | 0,
           lkd: lkCloudOut(),
+          rep: Math.round(S.rep || 0),
+          day: dailyCloudOut(),
           fit: { own: FIT.own.slice(0, 60), wear: FIT.wear },
         },
         heistGear(),

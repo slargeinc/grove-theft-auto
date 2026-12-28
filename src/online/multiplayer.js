@@ -318,7 +318,7 @@ function mpSend() {
     g.rd = S.ride.sid;
     g.st = S.ride.st;
   }
-  const o = { g, n: MP.nick, who: { c: MP.col, f: fitStr() } };
+  const o = { g, n: MP.nick, who: { c: MP.col, f: fitStr(), r: repLv(S.rep) } };
   if (MP.msg) o.msg = MP.msg;
   o.id = MP.me;
   o.sid = MP.sid;
@@ -411,7 +411,7 @@ function mpFrame(dt) {
         body = person(col, '#2b2320');
       gr.add(body);
       const nm = nameOf(p),
-        lb = label(nm, '#00693e');
+        lb = nameTag(nm, who?.r);
       lb.position.y = 2.45;
       gr.add(lb);
       world.add(gr);
@@ -419,6 +419,7 @@ function mpFrame(dt) {
         g: gr,
         lb,
         nm,
+        rl: who?.r | 0,
         car: null,
         ck: '',
         x: g.x,
@@ -449,9 +450,11 @@ function mpFrame(dt) {
           riderFit(o.car, fitParse(w && w.f, typeof w?.c == 'string' && /^#[0-9a-f]{6}$/i.test(w.c) ? w.c : '#2b6cb0'));
       }
     }
-    if (nm != o.nm) {
+    const rl = p.presence.who?.r | 0;
+    if (nm != o.nm || rl != o.rl) {
       o.g.remove(o.lb);
-      o.lb = label(nm, '#00693e');
+      o.rl = rl;
+      o.lb = nameTag(nm, rl);
       o.lb.position.y = o.car ? 3.2 : 2.45;
       o.g.add(o.lb);
       o.nm = nm;
@@ -503,7 +506,7 @@ function mpFrame(dt) {
       if (txt && !MP.mute.has(muteKey(p))) {
         if (o.bub) o.g.remove(o.bub);
         o.bub = label(txt.length > 34 ? txt.slice(0, 33) + '…' : txt, '#14201a');
-        o.bub.position.y = (o.car ? 3.2 : 2.45) + 0.75;
+        o.bub.position.y = (o.car ? 3.2 : 2.45) + (o.rl > 0 ? 1.1 : 0.75);
         o.g.add(o.bub);
         o.bt = Math.min(12, 5 + txt.length / 12);
         if (S.mode != 'title') logLine(nm, txt);

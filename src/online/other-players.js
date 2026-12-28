@@ -126,17 +126,17 @@ function roomPeer(p, o, g, nm, dt) {
     if (o.rg) o.rg.visible = false;
     return;
   }
-  if (!o.rg || o.rgNm !== nm + ((p.presence.who && p.presence.who.f) || '')) {
+  if (!o.rg || o.rgNm !== nm + ((p.presence.who && p.presence.who.f) || '') + (p.presence.who?.r | 0)) {
     if (o.rg && o.rg.parent) o.rg.parent.remove(o.rg);
     const who = p.presence.who,
       col = typeof who?.c == 'string' && /^#[0-9a-f]{6}$/i.test(who.c) ? who.c : '#2b6cb0';
     o.rg = new T.Group();
     o.rg.add(fitBody(fitParse(who && who.f, col)));
-    const lb = label(nm, '#00693e');
+    const lb = nameTag(nm, who?.r);
     lb.position.y = 2.1;
     lb.scale.multiplyScalar(0.6);
     o.rg.add(lb);
-    o.rgNm = nm + ((p.presence.who && p.presence.who.f) || '');
+    o.rgNm = nm + ((p.presence.who && p.presence.who.f) || '') + (p.presence.who?.r | 0);
     o.rx = g.ix;
     o.rz = g.iz;
   }

@@ -1,6 +1,6 @@
 // Yes Automotive of Ironton
 
-// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable the Ridgeback on a dirt pad and the Pamborini on a lit stand up front
+// ---- Yes Automotive of Ironton, 3215 South 3rd Street: a small used-car lot with the Hellbird on a turntable the Ridgeback on a dirt pad the Pamborini on a lit stand up front and the Rugatti under its own name board
 const YSA = { x: -1514.9, z: -765.9, dx: 0.569, dz: 0.822, clr: 30, price: 13000, col: '#b3202a' };
 const YP = (a, b) => [YSA.x + YSA.dx * a - YSA.dz * b, YSA.z + YSA.dz * a + YSA.dx * b]; // a along the road (toward Coal Grove), b toward the road
 function ysBuild() {
@@ -26,6 +26,7 @@ function ysBuild() {
   // the showroom stands: Hellbird, Pamborini (front and center) and the Ridgeback's packed dirt ringed with rocks
   carStand(...YP(14, 5), 4.3, '#1a1a1c', '#d9d6cc', '#a9a69c');
   carStand(...YP(0, 10.4), 3.8, '#f0eee8', '#b8f03a', '#8fbf2a');
+  carStand(...YP(7.5, -9), 4, '#1b2338', '#d8b45a', '#b08d3c');
   {
     const [px, pz] = YP(-15.4, 4.6);
     carStand(px, pz, 4.2, '#7a5c3e', '#6e5237', '#64492f');
@@ -66,6 +67,14 @@ function ysBuild() {
     { bg: '#14325c', fg: '#ffffff', em: 0.35 },
   );
   addOBB(ox, oz, rot, 7, 4, oy - 3, oy + 6);
+  // the Rugatti's name board, behind its stand
+  {
+    const [sx, sz] = YP(7.5, -15),
+      sy = tri(sx, sz);
+    for (const x of [-2.6, 2.6]) q.box(tf(sx, sy - 0.3, sz, rot), x, 0, 0, 0.2, 3.6, 0.2, '#3a3d42');
+    signBoard(['RUGATTI'], sx, sy + 3.5, sz, rot, 6.4, 1.3, { bg: '#1b2338', fg: '#e9c66a', em: 0.4 });
+    addOBB(sx, sz, rot, 2.8, 0.15, sy - 1, sy + 4.3);
+  }
   // roadside pole sign
   {
     const [sx, sz] = YP(-20, 14),
@@ -80,6 +89,7 @@ function ysBuild() {
 const YS_CARS = {
   hellbird: [YSA.price, YSA.col, 14, 5, 0.8, 'GRT HELLBIRD', '#ff3b30', 2.7],
   pamborini: [18000, '#8fce1f', 0, 10.4, 0.6, 'PAMBORINI LEVENTADOR', '#b8f03a', 2.4],
+  rugatti: [30000, '#1f57c8', 7.5, -9, 0.55, 'RUGATTI TELRON', '#e9c66a', 2.4],
   ridgeback: [10000, '#e2570f', -15.4, 4.6, 0.55, 'RIDGEBACK HD', '#ffb03a', 3.5],
 };
 function ysStock(k) {

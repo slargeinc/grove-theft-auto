@@ -96,6 +96,8 @@ export default [
   'property/lockups.js',
   'ui/map-marker.js',
   'ui/objective.js',
+  'missions/street-rep.js',
+  'missions/daily-jobs.js',
   'world/paul-porter-park.js',
   'core/gamepad.js',
   'core/main.js',

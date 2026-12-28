@@ -133,7 +133,7 @@ function step(dt) {
       hb = !!(keys.Space || S.hbT) && !o.wreck;
     const ac = th > 0 ? (o.v < 0 ? 22 : KV * 0.24 * (K.acc || 1) * (1 - o.v / KV)) : th < 0 ? (o.v > 0 ? -22 : -6) : 0;
     o.v += ac * Math.abs(th) * dt;
-    if (o.k == 'kestrel' || o.k == 'bnw' || o.k == 'hellbird' || o.k == 'pamborini')
+    if (o.k == 'kestrel' || o.k == 'bnw' || o.k == 'hellbird' || o.k == 'pamborini' || o.k == 'rugatti')
       try {
         gorchePops(o, th, dt);
       } catch (e) {}

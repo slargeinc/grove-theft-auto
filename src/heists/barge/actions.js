@@ -754,6 +754,7 @@ function bfWin() {
 // the payout goes to the server as its own counted, rate-limited bonus, so the cloud save keeps it
 function bfBank(per) {
   S.money += per;
+  did('big');
   S.bgN = (S.bgN | 0) + 1;
   S.bgA = per;
   try {

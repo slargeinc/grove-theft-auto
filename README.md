@@ -148,6 +148,9 @@ npm run format   # tidies the spacing
 
 - `cars.js`: Vehicle types (KINDS), car models, traffic, pedestrians and the train
 - `hellbird.js`: Competitor GRT Hellbird
+- `ridgeback.js`: Boone Ridgeback HD
+- `pamborini.js`: Pamborini Leventador
+- `rugatti.js`: Rugatti Telron
 - `damage.js`: Car health, wrecks, smoke, and how cops steer around things
 - `drifting.js`: Handbrake drifting
 - `collisions.js`: The truck's silent alarm, and car-to-car collisions

@@ -27,7 +27,10 @@ function step(dt) {
     const pin = S.windNear > 0,
       run = (keys.ShiftLeft || keys.ShiftRight || Math.hypot(joy.x, joy.y) > 0.95) && S.energy > 2 && !pin,
       ins = S.mode == 'in',
-      sp = (ins ? 3 : isBlock() ? 1.7 : pin ? 3 : run ? 7.5 : 3.6) * (S.slowT > 0 ? 0.55 : 1),
+      sp =
+        (ins ? 3 : isBlock() ? 1.7 : pin ? 3 : run ? 7.5 : 3.6) *
+        (S.slowT > 0 ? 0.55 : 1) *
+        (S.swim ? (run ? 0.5 : 0.75) : 1),
       l = Math.hypot(fx, fy),
       m = l > 1 ? 1 / l : 1,
       s = Math.sin(S.yaw),
@@ -79,13 +82,14 @@ function step(dt) {
         }
       }
       const gy = ground(X, Z, S.y);
-      if (gy < -1.1) {
+      // wading out past your depth is swimming; from a dock, a deck or a bridge you can't just walk off the edge
+      if (gy < -1.1 && S.y > -0.3) {
         X = S.x;
         Z = S.z;
       }
       S.x = X;
       S.z = Z;
-      const ty = ground(X, Z, S.y);
+      const ty = Math.max(ground(X, Z, S.y), SWIM_Y + (S.swim ? Math.sin(performance.now() * 0.0022) * 0.05 : 0));
       S.y = ty > S.y ? lerp(S.y, ty, Math.min(1, dt * 14)) : Math.max(ty, S.y - dt * 14);
       const bob = l > 0.05 ? Math.sin(performance.now() * 0.001 * (run ? 11 : 7.5)) * 0.035 : 0;
       cam.position.set(S.x, S.y + 1.68 + bob, S.z);

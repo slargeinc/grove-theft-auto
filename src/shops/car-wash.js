@@ -53,7 +53,12 @@ function washPaint(o, e, col) {
   hud();
   snd(420, 0.5, 'sine', 0.07);
   setTimeout(() => snd(840, 0.25), 380);
-  toast(`Fresh coat of ${PAINT.find(p => p[1] == col)[0].toLowerCase()} on your ${KINDS[o.k].n}.`, 2800);
+  toast(
+    `Fresh coat of ${paints()
+      .find(p => p[1] == col)[0]
+      .toLowerCase()} on your ${KINDS[o.k].n}.`,
+    2800,
+  );
   return true;
 }
 function washSell(o) {
@@ -105,11 +110,16 @@ function washUI(o) {
     }
     if (!col) col = e.c;
     const same = col.toLowerCase() == e.c.toLowerCase(),
-      cn = (PAINT.find(p => p[1] == col) || ['Current color'])[0];
+      cn = (paints().find(p => p[1] == col) || ['Current color'])[0];
     $('menub').innerHTML =
       `<h2>Car wash</h2><p>Your ${n}. You have ${money(S.money)}.</p>` +
       `<div class="row"><b>${fix ? 'Repair the damage' : 'No damage'}</b>${fix ? `<button id="wfix" class="q" style="width:auto;padding:0 14px;font-size:16px">${money(fix)}</button>` : '<span>Good as new</span>'}</div>` +
-      `<p style="font-weight:700;margin-top:12px">Change the color</p><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${PAINT.map(([pn, h]) => `<button class="sw" data-c="${h}" aria-label="${pn}" title="${pn}" style="height:48px;border-radius:9px;background:${h};box-shadow:${h == col ? '0 0 0 3px #14201a,0 0 0 6px #ffc61a' : 'inset 0 0 0 1px #0003'}"></button>`).join('')}</div>` +
+      `<p style="font-weight:700;margin-top:12px">Change the color</p><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${paints()
+        .map(
+          ([pn, h]) =>
+            `<button class="sw" data-c="${h}" aria-label="${pn}" title="${pn}" style="height:48px;border-radius:9px;background:${h};box-shadow:${h == col ? '0 0 0 3px #14201a,0 0 0 6px #ffc61a' : 'inset 0 0 0 1px #0003'}"></button>`,
+        )
+        .join('')}</div>` +
       `<div class="row" style="border:0;margin-top:6px"><b>${cn}${same ? ' (now)' : ''}</b><button id="wpaint" class="q" style="width:auto;padding:0 14px;font-size:16px${same ? ';opacity:.45' : ''}" ${same ? 'disabled' : ''}>Paint · ${money(PAINT_COST)}</button></div>` +
       `<div class="act"><button id="wsell">Sell this car · ${money(get)}</button><button id="ox" class="p">Done</button></div>`;
     $('menub')

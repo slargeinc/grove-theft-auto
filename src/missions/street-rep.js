@@ -46,6 +46,80 @@ const repBin = l => {
 const repTitle = l => REP_LV[repBin(l)][1];
 // every color you can pick right now
 const paints = () => PAINT.concat(REP_PAINT.filter(p => repLv(S.rep) >= p[0]).map(p => [p[1], p[2]]));
+// ---- things you haven't unlocked yet still show, with a lock on them. Hover (or tap) one to see its name and level
+const LOCK =
+  '<span aria-hidden="true" style="position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:rgba(20,32,26,.78);display:grid;place-items:center;font-size:15px;line-height:1;pointer-events:none">🔒</span>';
+const lockText = (n, l) => `${n} - Unlocked at level ${l}`;
+// the grid of car colors: yours to pick first, then the locked ones
+function swatches(col) {
+  const st = `height:48px;border-radius:9px;`;
+  return `<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${paints()
+    .map(
+      ([n, h]) =>
+        `<button class="sw" data-c="${h}" aria-label="${n}" title="${n}" style="${st}background:${h};box-shadow:${h == col ? '0 0 0 3px #14201a,0 0 0 6px #ffc61a' : 'inset 0 0 0 1px #0003'}"></button>`,
+    )
+    .join('')}${REP_PAINT.filter(p => repLv(S.rep) < p[0])
+    .map(
+      ([l, n, h]) =>
+        `<button data-lk="${lockText(n, l)}" aria-disabled="true" aria-label="${lockText(n, l)}" style="${st}position:relative;cursor:not-allowed;background:${h};box-shadow:inset 0 0 0 1px #0003">${LOCK}</button>`,
+    )
+    .join('')}</div>`;
+}
+const LOCKT = { el: null, iv: 0, t: 0 };
+function lockTip(el, touch) {
+  let e = $('lktip');
+  if (!el) {
+    LOCKT.el = null;
+    clearInterval(LOCKT.iv);
+    if (e) e.style.display = 'none';
+    return;
+  }
+  if (!e) {
+    e = document.createElement('div');
+    e.id = 'lktip';
+    e.setAttribute('role', 'tooltip');
+    e.style.cssText =
+      'position:fixed;z-index:9999;max-width:min(280px,80vw);background:#14201a;color:#fff;font:800 15px/1.25 Overpass,Arial,sans-serif;padding:8px 12px 6px;border-radius:9px;box-shadow:0 4px 14px #0006;pointer-events:none;text-align:center';
+    document.body.append(e);
+  }
+  LOCKT.el = el;
+  LOCKT.t = touch ? performance.now() + 2600 : Infinity;
+  e.textContent = el.dataset.lk;
+  e.style.display = 'block';
+  const b = el.getBoundingClientRect(),
+    w = e.offsetWidth,
+    h = e.offsetHeight;
+  e.style.left = clamp(b.left + b.width / 2 - w / 2, 8, Math.max(8, innerWidth - w - 8)) + 'px';
+  e.style.top = (b.top - h - 8 > 4 ? b.top - h - 8 : b.bottom + 8) + 'px';
+  clearInterval(LOCKT.iv);
+  LOCKT.iv = setInterval(() => {
+    if (!el.isConnected || !el.offsetParent || performance.now() > LOCKT.t) lockTip(null);
+  }, 150);
+}
+const lockAt = e => (e.target.closest ? e.target.closest('[data-lk]') : null);
+document.addEventListener('pointerover', e => {
+  if (e.pointerType == 'touch') return;
+  const l = lockAt(e);
+  if (l !== LOCKT.el) lockTip(l);
+});
+document.addEventListener('focusin', e => {
+  const l = lockAt(e);
+  if (l && l.matches(':focus-visible')) lockTip(l);
+});
+// on a phone a tap shows it. The list may redraw on that tap, so find the item again afterward
+document.addEventListener(
+  'click',
+  e => {
+    const l = lockAt(e);
+    if (!l) return;
+    const t = l.dataset.lk;
+    setTimeout(() => {
+      const n = l.isConnected ? l : [...document.querySelectorAll('[data-lk]')].find(x => x.dataset.lk == t);
+      if (n) lockTip(n, 1);
+    }, 0);
+  },
+  true,
+);
 const repItems = () => Object.entries(ITEMS).filter(([, it]) => it.rep);
 function repGrant() {
   const l = repLv(S.rep);

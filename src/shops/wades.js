@@ -885,7 +885,7 @@ function fitUI(tab, home, trunk) {
   const draw = () => {
     const list = Object.entries(ITEMS).filter(
       ([id, it]) =>
-        (!it.gift || FIT.own.includes(id)) &&
+        (!it.gift || it.rep || FIT.own.includes(id)) &&
         (cur == 'mine'
           ? FIT.own.includes(id) && (!trunk || TRUNK_S.includes(it.s))
           : cur == 'acc'
@@ -904,6 +904,8 @@ function fitUI(tab, home, trunk) {
           .map(([id, it]) => {
             const own = FIT.own.includes(id),
               on = FIT.wear[it.s] == id;
+            if (it.rep && !own)
+              return `<div class="row wi" data-i="${id}" data-lk="${lockText(it.n, it.rep)}" style="cursor:pointer;${trial == id ? 'background:#fff4d6;border-radius:8px' : ''}"><span style="position:relative;width:34px;height:34px;border-radius:8px;background:${it.c};box-shadow:inset 0 0 0 1px #0003;flex:none">${LOCK.replace(/28px/g, '20px').replace('15px', '11px')}</span><b style="flex:1;opacity:.7">${it.n}</b><span>Locked</span></div>`;
             return `<div class="row wi" data-i="${id}" style="cursor:pointer;${trial == id ? 'background:#fff4d6;border-radius:8px' : ''}"><span style="width:18px;height:18px;border-radius:5px;background:${it.c};box-shadow:inset 0 0 0 1px #0003;flex:none"></span><b style="flex:1">${it.n}${it.d ? `<br><span style="font-weight:500;font-size:13px;opacity:.75">${it.d}</span>` : ''}</b><span>${own ? (on ? 'Wearing' : 'Owned') : money(it.$)}</span><button class="wb" data-i="${id}" style="min-width:74px;${!own ? 'background:#00693e;color:#fff' : ''}">${own ? (on ? 'Take off' : 'Wear') : 'Buy'}</button></div>`;
           })
           .join('')

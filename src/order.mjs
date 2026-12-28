@@ -84,6 +84,8 @@ export default [
   'heists/barge/crew-sync.js',
   'heists/barge/actions.js',
   'heists/barge/loud-and-inside.js',
+  'heists/barge/tie-up.js',
+  'world/swimming.js',
   'world/ramp-and-bridges.js',
   'missions/river-deal.js',
   'crew/clock-and-police.js',

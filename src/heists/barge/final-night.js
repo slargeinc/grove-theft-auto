@@ -316,6 +316,7 @@ function bfBegin(o) {
     cgs: null,
     heat: 0,
     arr: 0,
+    tie: null,
     pend: 0,
     towed: 0,
     on: 1,
@@ -483,14 +484,12 @@ function bfClean() {
   }
   if (BF.crane && BF.crane.cm) world.remove(BF.crane.cm);
   BF.crane = 0;
+  if (S.mode == 'helm') helmOut();
+  try {
+    bfAshore();
+  } catch (e) {}
   bargeEnd(true);
   bgUsePath(null);
-  if (S.mode == 'helm') {
-    const [x, z] = bgWorld(0, -36.6);
-    S.mode = 'walk';
-    S.x = x;
-    S.z = z;
-  }
   BF.helm = '';
   BF.ins = '';
   for (const c of BF.cg) bfCgRemove(c);

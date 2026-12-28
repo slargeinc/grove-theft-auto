@@ -272,9 +272,9 @@ function bfTick(dt) {
       bfTowDone(true);
     }
   }
-  if (BF.helm === MP.sid && FENCE.on && BF.open) {
+  if (BF.helm === MP.sid && FENCE.on && BF.open && !BF.tie) {
     const [cx, cz] = bgWorld(0, 60, BG.A);
-    if (Math.hypot(cx - FENCE.tx, cz - FENCE.tz) < 70) bfArrive();
+    if (Math.hypot(cx - FENCE.tx, cz - FENCE.tz) < 90) bfTieGo(true);
   }
   bfCraneTick(dt);
   if (BF.towing && (S.car !== BF.towing || !cars.includes(BF.towing))) {
@@ -454,7 +454,7 @@ function bfOffer() {
       }
     }
   }
-  return null;
+  return overboardOffer();
 }
 // Loud: a blasting charge on the container doors; three seconds, then the lock's gone
 function bfBomb(o, e, remote) {
@@ -1155,6 +1155,8 @@ function bfEv(k, a, nm, lead) {
     BG.free = 1;
     BG.helm = a || '';
     if (a && a !== MP.sid) toast(`${nm} has the wheel. Hang on.`, 2600);
+  } else if (k == 'bfy') {
+    bfTieGo(false);
   } else if (k == 'bfc') {
     bfCraneGo(+a, false);
     toast(`${nm} is running the crane!`, 2600);

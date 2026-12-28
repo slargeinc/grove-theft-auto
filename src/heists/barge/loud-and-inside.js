@@ -3,6 +3,10 @@
 // ---- Loud: the pilothouse key, then the wheel
 function bfFreeMove(dt) {
   const T0 = BG.T;
+  if (BF.tie) {
+    bfTieMove(dt);
+    return;
+  }
   if (BF.helm === MP.sid) {
     const v = BF.thr,
       dh = -(BF.steer || 0) * dt * 0.09 * clamp(Math.abs(v) / 3, 0, 1);
@@ -70,12 +74,7 @@ function bfOffer2() {
     return [
       'Leave the wheel',
       () => {
-        const [x, z] = bgWorld(0, -36.6);
-        S.mode = 'walk';
-        S.x = x;
-        S.z = z;
-        S.y = BGD;
-        S.yaw = BG.T.h + PI;
+        helmOut();
         BF.thr = Math.max(0, BF.thr);
         toast('You step out of the pilothouse. The tow keeps drifting on.', 2600);
       },
@@ -93,7 +92,7 @@ function bfOffer2() {
             toast('A brass key on a lanyard: PILOT HOUSE. Up the stairs on the towboat.', 3600);
           },
         ];
-    if (bfAboard() && bgPartAt(S.x, S.z) == 'T') {
+    if (!BF.tie && bfAboard() && bgPartAt(S.x, S.z) == 'T') {
       const [lx, lz] = bgLocal(S.x, S.z);
       if (Math.abs(lx) < 2.2 && lz > -37.8 && lz < -35)
         return [
@@ -156,6 +155,8 @@ function bfOffer2() {
 }
 function bfNext2(ax, az) {
   if (BF.ap == 'loud') {
+    const t = bfTieNext();
+    if (t) return t;
     if (S.mode == 'helm')
       return {
         x: FENCE.tx,

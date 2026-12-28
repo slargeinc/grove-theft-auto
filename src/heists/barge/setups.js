@@ -540,7 +540,8 @@ function bhTick(dt) {
     bfCgTick(dt);
   } catch (e) {}
   try {
-    swimCheck(dt);
+    swimTick(dt);
+    plankTick();
   } catch (e) {}
   {
     bhHintT -= dt;
@@ -1373,27 +1374,4 @@ function bhGiveMask() {
       fitSave();
     }
   } catch (e) {}
-}
-// someone stuck in the water (a ride ended mid-river, a bad landing): swim for shore after a moment
-let wetT = 0;
-function swimCheck(dt) {
-  if (S.mode != 'walk' || S.place) {
-    wetT = 0;
-    return;
-  }
-  const g = ground(S.x, S.z, S.y + 1);
-  if (g < -0.8 && !bgOnDeck(S.x, S.z)) {
-    wetT += dt;
-    if (wetT > 1) {
-      wetT = 0;
-      const sh = shoreNear(S.x, S.z);
-      if (sh) {
-        S.x = sh[0];
-        S.z = sh[1];
-        S.y = ground(sh[0], sh[1]);
-        toast('You swam to shore.', 2200);
-        snd(140, 0.4, 'sine', 0.08);
-      }
-    }
-  } else wetT = 0;
 }

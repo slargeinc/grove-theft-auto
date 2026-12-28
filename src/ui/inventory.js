@@ -298,6 +298,7 @@ function realUI() {
     const n = S.rdrugs,
       pay = n * DRUG_PRICE + 150;
     S.money += pay;
+    did('mg');
     S.rdrugs = 0;
     REAL.m = 2;
     REAL.rt = Date.now() + REAL_CD;
@@ -330,6 +331,7 @@ function realUI() {
   if (REAL.m == 3) {
     if (!S.rchain) return bye('“Pike Street, down by the river. Bring me that chain.”');
     S.money += 1000;
+    did('mg');
     S.rchain = 0;
     S.doob = (S.doob | 0) + 1;
     REAL.m = 4;

@@ -248,7 +248,24 @@ const LINES = [
   '“Train’ll be through in a bit.”',
   '“Watch the speed on Marion Pike.”',
   '“Going to the game Friday?”',
+  '“You hear about that bank over in Ironton?”',
+  '“River’s up. Always is.”',
+  '“If you’re heading to Giovanni’s, grab me a slice.”',
+  '“Somebody flew down my street in a sports car last night.”',
+  '“Cold one today, huh?”',
+  '“I just come out here for the footlongs.”',
 ];
+// people notice once your name gets around
+const REP_LINES = [
+  '“I know you. Everybody knows you.”',
+  '“Hey, it’s you! Uh, have a good one.”',
+  '“My cousin says you’re the one running this town.”',
+  '“I didn’t see nothing. I never see nothing.”',
+];
+function pedLine() {
+  const L = repLv(S.rep) >= 21 && Math.random() < 0.4 ? REP_LINES : LINES;
+  return L[(Math.random() * L.length) | 0];
+}
 let action = null;
 function findAction() {
   {
@@ -346,6 +363,7 @@ function findAction() {
         S.money += pay;
         S.done++;
         S.job = null;
+        did('pizza');
         beacon.visible = false;
         save();
         snd(990, 0.2);
@@ -467,8 +485,7 @@ function findAction() {
       },
     ];
   for (const a of peds)
-    if (a.x != null && Math.hypot(a.x - S.x, a.z - S.z) < 2.6)
-      return ['Say hi', () => toast(LINES[(rnd() * LINES.length) | 0])];
+    if (a.x != null && Math.hypot(a.x - S.x, a.z - S.z) < 2.6) return ['Say hi', () => toast(pedLine())];
   return null;
 }
 function exitCar() {

@@ -206,7 +206,6 @@ function impBuild() {
     ['van', '#d7d3c8', 25.4, 25.2, 1],
     ['sedan', '#4a4f55', 41.5, 13.5, 0],
     ['suv', '#2d3a2c', 41.5, 20, 0],
-    ['sedan', '#c9b27a', 36, 24.5, 1],
   ];
   for (const [k, c, a, b, nose] of pk) {
     const [x, z] = IP(a, b),
@@ -222,6 +221,64 @@ function impBuild() {
   IMP.car = IP(30, 17);
   IMP.ch = Math.atan2(-IMP.A[0] * 0.45 - IMP.N[0], -IMP.A[1] * 0.45 - IMP.N[1]);
   DS.car = IMP.car;
+}
+// ---- a seized sports car anyone can steal. It sits by the cut in the back fence, nose toward the gate, and changes every 10 minutes
+// (by the clock, so everyone finds the same one) as long as nobody's near. Take it and another is towed in 10 to 20 minutes later.
+const IMP_SPORTS = [
+  // kind, chance out of 100, colors
+  ['sport', 35, ['#c8202c', '#f2c200', '#e8e6e0']],
+  ['bnw', 25, ['#e8e6e0', '#b3202a', '#1b1d20']],
+  ['kestrel', 23, ['#9aa0a6', '#f2c200', '#1f5fae']],
+  ['hellbird', 12, ['#1b1d20', '#e2570f', '#5b2a86']],
+  ['pamborini', 5, ['#e8e6e0', '#f2c200', '#c8202c']],
+];
+const IMP_SC = { o: null, w: -1, next: 0, told: 0, at: [36, 24.5] };
+const impWin = () => Math.floor(Date.now() / 600e3);
+function impSportPick(w) {
+  const h = n => {
+    let v = Math.imul(w ^ (n * 0x9e3779b1), 0x85ebca6b);
+    v = Math.imul(v ^ (v >>> 13), 0xc2b2ae35);
+    return ((v ^ (v >>> 16)) >>> 0) / 4294967296;
+  };
+  let p = h(1) * 100;
+  const S = IMP_SPORTS.find(e => (p -= e[1]) < 0) || IMP_SPORTS[0];
+  return [S[0], S[2][Math.floor(h(2) * S[2].length)]];
+}
+function impSportDrop() {
+  const o = IMP_SC.o;
+  IMP_SC.o = null;
+  if (!o || !cars.includes(o) || S.car === o) return;
+  world.remove(o.m);
+  cars.splice(cars.indexOf(o), 1);
+}
+// it's gone from the lot: the car itself stays with whoever took it
+function impSportGone(remote) {
+  if (IMP_SC.taken) return;
+  IMP_SC.taken = 1;
+  IMP_SC.next = impWin() + 2;
+  if (remote) impSportDrop();
+  else if (crewOn()) crewEv('bkim', 't');
+}
+function impSportTick(d0) {
+  const C = IMP_SC,
+    w = impWin(),
+    [x, z] = IP(...C.at);
+  if (C.o && !C.taken && (!cars.includes(C.o) || C.o.wreck || Math.hypot(C.o.x - x, C.o.z - z) > 3)) impSportGone();
+  // swap or restock only while you're well away, and never pull a stolen one out from near you
+  if (C.taken ? d0 > 240 && w >= C.next : !C.o || (d0 > 240 && w != C.w)) {
+    if (C.o && C.taken && (S.car === C.o || Math.hypot(C.o.x - S.x, C.o.z - S.z) < 150)) return;
+    impSportDrop();
+    const [k, c] = impSportPick(w);
+    C.o = addCar(k, c, x, z, Math.atan2(-IMP.N[0], -IMP.N[1]), 0);
+    C.o.imp = 1;
+    C.w = w;
+    C.taken = 0;
+    C.told = 0;
+  }
+  if (!C.taken && !C.told && d0 < 55 && S.mode != 'in' && !S.wanted) {
+    C.told = 1;
+    toast(`There’s a ${KINDS[C.o.k].n} locked up in the impound. It’s yours to drive if you can get it out.`, 4200);
+  }
 }
 function impTreeOK(x, z) {
   return !impClear(x, z, 3);
@@ -583,6 +640,7 @@ function impTick(dt) {
   if (!IMP.c || S.mode == 'title') return;
   const d0 = Math.hypot(S.x - IMP.c[0], S.z - IMP.c[1]);
   impGateBlock();
+  impSportTick(d0);
   if (!IMP.g && d0 < 170 && S.mode != 'in') impSpawnGuard();
   if (IMP.g && d0 > 240) {
     if (FOES.includes(IMP.g)) foeRemove(IMP.g);

@@ -1134,6 +1134,7 @@ function dsEv(k, a, nm, lead, p) {
     }
     if (a == 'a') impAlert(null, 1);
     else if (a == 'k') impKO(1);
+    else if (a == 't') impSportGone(1);
     else if (a == 'o') impGateSet(1, 1);
     else if (a == 's') impGateSet(2, 1);
     return;

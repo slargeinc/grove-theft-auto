@@ -317,6 +317,7 @@ function populate() {
       off: i < 8 ? 6.2 : 4.6,
     });
   }
+  extraLife(pk);
   trainPath = D.train;
   for (let i = 0; i < 22; i++) {
     const q = new G(),
@@ -329,6 +330,68 @@ function populate() {
     const m = q.mesh(mat);
     world.add(m);
     train.push(m);
+  }
+}
+// a few more cars, walkers and people standing around talking, on top of the originals.
+// Uses its own randomness, so everything else in town stays exactly where it was.
+function extraLife(pk) {
+  const R = Math.random,
+    any = L => L[(R() * L.length) | 0],
+    HAIR = ['#3a2a1e', '#1d1a18', '#a3793f', '#999'],
+    slow = D.chains.filter(c => c.v <= 20 && c.p.length > 40);
+  for (let i = 0; i < 6; i++) {
+    const c = i < 2 || !slow.length ? D.chains[0] : any(slow),
+      n = c.p.length / 2,
+      k = any(['suv', 'suv', 'muscle', 'sedan', 'pickup']),
+      m = carMesh(k, any(pk));
+    world.add(m);
+    traffic.push({
+      p: c.p,
+      n,
+      s: R() * (n - 1),
+      dir: c.o || (R() < 0.5 ? 1 : -1),
+      v: 0,
+      vm: c.v * (0.85 + R() * 0.25),
+      m,
+      o: c.o,
+      lane: c.o ? (R() < 0.5 ? -1.8 : 1.8) : 2.1,
+      y: 1e9,
+      k,
+      x: 0,
+      z: 0,
+    });
+  }
+  const near = D.chains.slice(3).filter(c => Math.hypot(c.p[0], c.p[1]) < 700);
+  for (let i = 0; i < 5; i++) {
+    const c = i < 2 || !near.length ? D.chains[0] : any(near),
+      n = c.p.length / 2,
+      m = person(any(pk), any(HAIR));
+    let s = R() * (n - 1);
+    for (let t = 0; t < 40 && Math.abs(c.p[(s | 0) * 2]) > 320; t++) s = R() * (n - 1);
+    world.add(m);
+    peds.push({
+      p: c.p,
+      n,
+      s,
+      dir: R() < 0.5 ? 1 : -1,
+      side: R() < 0.5 ? 1 : -1,
+      m,
+      t: R() * 9,
+      off: i < 2 ? 6.2 : 4.6,
+    });
+  }
+  // two pairs talking outside the Freez-Ett and Subway
+  for (const id of ['freez', 'subway']) {
+    const e = ents.find(q => q.id == id);
+    if (!e) continue;
+    const cx = e.ox + e.nx * 1.2 - e.nz * 4.2,
+      cz = e.oz + e.nz * 1.2 + e.nx * 4.2;
+    if (hit(cx, cz, 1.2, tri(cx, cz))[2]) continue;
+    for (const s of [-1, 1]) {
+      const m = person(any(pk), any(HAIR));
+      world.add(m);
+      peds.push({ at: [cx + e.nz * 0.6 * s, cz - e.nx * 0.6 * s, Math.atan2(-e.nz * s, e.nx * s)], m, t: R() * 9 });
+    }
   }
 }
 const OUCH = [
@@ -537,6 +600,18 @@ function npc(dt) {
       continue;
     }
     a.t += dt;
+    if (a.at) {
+      // standing and talking: small shifts of weight, then a walk back if they got bumped
+      if (a.rb > 0) a.rb -= dt;
+      const f = a.rb > 0 ? clamp(1 - a.rb / 1.5, 0, 1) : 1;
+      a.x = f < 1 ? lerp(a.bx, a.at[0], f) : a.at[0];
+      a.z = f < 1 ? lerp(a.bz, a.at[1], f) : a.at[1];
+      a.m.position.set(a.x, ground(a.x, a.z, tri(a.x, a.z) + 3) + 0.04, a.z);
+      a.m.rotation.y = a.at[2] + Math.sin(a.t * 0.7) * 0.12;
+      a.m.rotation.z = Math.sin(a.t * 1.3) * 0.025;
+      a.m.visible = Math.hypot(a.x - S.x, a.z - S.z) < 250;
+      continue;
+    }
     const [x, z, dx, dz, l] = along(a.p, a.n, a.s),
       o = a.off * a.side;
     let X = x - dz * o,

@@ -240,6 +240,7 @@ function stashUI(st) {
       dkFix();
       const cash = dkVal(DK.on) + dkVal(DK.st);
       S.money += cash;
+      did('sell', tot);
       S.drugs = 0;
       S.stash = 0;
       drugSave();

@@ -68,6 +68,11 @@ function crimeTick(dt) {
   tagTick();
   objTick();
   try {
+    repTick(dt);
+  } catch (e) {
+    console.warn('rep', e);
+  }
+  try {
     boatsTick(dt);
   } catch (e) {}
   try {

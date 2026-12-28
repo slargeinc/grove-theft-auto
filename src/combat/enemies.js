@@ -132,6 +132,7 @@ function playerHurt(n) {
   if (S.hp <= 0) knockedOut();
 }
 function knockedOut() {
+  S.caughtT = performance.now();
   const dsF = (() => {
     try {
       return dsJobLive();
@@ -217,6 +218,7 @@ function foeKO(f, byCar) {
     f.onKO = null;
     k();
   }
+  if (f.st != 'ko' && f.g && f.g.gang && !f.guard && !byCar) did('gang');
   f.st = 'ko';
   f.t = 0;
   f.m.bang.visible = false;

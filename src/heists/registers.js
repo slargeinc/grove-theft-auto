@@ -53,6 +53,7 @@ function heist(id) {
       if (win) {
         const cash = R.lo + Math.floor(Math.random() * (R.hi - R.lo + 1));
         S.hot = (S.hot || 0) + cash;
+        did('reg');
         hud();
         S.pendingWanted = 1;
         $('hres').style.color = '#2e8b3e';

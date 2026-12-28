@@ -57,6 +57,7 @@ function hopOff() {
   snd(160, 0.2, 'square', 0.1);
   if (S.heistCash) {
     S.hot = (S.hot || 0) + S.heistCash;
+    did('train');
     toast(`You made it off with ${money(S.heistCash)}! Lose the sheriff to keep it.`, 4500);
     S.heistCash = 0;
   } else toast('You jumped off the train.', 2500);
@@ -152,6 +153,7 @@ function hopOffEnd() {
   S.y = ground(X, Z);
   if (S.heistCash) {
     S.money += S.heistCash;
+    did('train');
     save();
     toast(`You rolled off at the edge of town with ${money(S.heistCash)}.`, 4500);
     S.heistCash = 0;

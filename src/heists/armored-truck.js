@@ -143,6 +143,7 @@ function crackTruck() {
     if (ok) {
       const cash = 1200 + Math.floor(Math.random() * 1001);
       S.hot = (S.hot || 0) + cash;
+      did('truck');
       hud();
       el.style.color = '#2e8b3e';
       el.textContent = `The doors swing open: ${money(cash)} in cash bags! Now disappear.`;

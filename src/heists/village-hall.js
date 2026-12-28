@@ -893,6 +893,7 @@ function heistPay() {
     MP.hz = { n: Date.now() % 1e9, to: crew.map(p => p.presence.sid), amt: share, from: MP.sid };
   }
   S.money += share;
+  did('vh');
   H.job = 0;
   H.van = 0;
   H.cs = [0, 0, 0];
@@ -964,6 +965,7 @@ function heistRecv(p, pr) {
     if (Array.isArray(pr.hz.to) && pr.hz.to.includes(MP.sid) && (H.crewOf == pr.hz.from || crewHas(p))) {
       const amt = Math.max(0, Math.min(6000, +pr.hz.amt || 0));
       S.money += amt;
+      did('vh');
       H.hv = (H.hv | 0) + 1;
       H.crewOf = null;
       MP.hj = null;

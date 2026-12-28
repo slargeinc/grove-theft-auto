@@ -13,6 +13,7 @@ export default [
   'vehicles/hellbird.js',
   'vehicles/ridgeback.js',
   'vehicles/pamborini.js',
+  'vehicles/rugatti.js',
   'shops/yes-automotive.js',
   'heists/desco/bank.js',
   'heists/desco/robbery.js',

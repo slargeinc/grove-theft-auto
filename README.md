@@ -98,6 +98,8 @@ npm run format   # tidies the spacing
 
 - `realist-progress.js`: How far you are with The Realist
 - `river-deal.js`: Mission 2: the boss's drug deal by the river
+- `street-rep.js`: Rep levels, titles and unlocks; `did()` is called wherever something counts
+- `daily-jobs.js`: The three daily jobs and the streak
 - `the-rat.js`: Mission 3: The Rat
 - `evidence-locker.js`: Mission 4: Evidence Locker, and lockpicking
 - `hold-the-corner.js`: Mission 5: Hold the Corner

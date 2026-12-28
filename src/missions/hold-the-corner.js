@@ -272,6 +272,7 @@ function m45Realist4(show, B, bye) {
   const clean = !!S.evc,
     pay = clean ? 1500 : 1250;
   S.money += pay;
+  did('mg');
   S.evid = 0;
   S.evc = 0;
   REAL.m = 8;

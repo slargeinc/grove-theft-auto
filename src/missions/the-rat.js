@@ -910,6 +910,7 @@ function ratBrief(show, B) {
 function ratRealist(show, B, bye) {
   const done = (pay, html) => {
     S.money += pay;
+    did('mg');
     REAL.m = 6;
     REAL.rt = Date.now() + REAL_CD;
     REAL.told = 0;

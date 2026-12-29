@@ -140,35 +140,81 @@ function rugattiMesh(c) {
     q.box(f, s * 0.985, 0.8, 0.65, 0.16, 0.11, 0.13, c);
     q.box(f, s * 0.92, 0.62, -0.32, 0.03, 0.025, 0.17, metal);
   }
-  // nose: one wide low mouth with upright vanes, a splitter, and thin curved running lights over round lamps
-  q.box(f, 0, 0.22, 2.25, 0.98, 0.17, 0.06, dark);
-  for (let i = -4; i <= 4; i++) q.box(f, i * 0.108, 0.225, 2.285, 0.016, 0.16, 0.02, metal);
-  q.box(f, 0, 0.395, 2.255, 1.02, 0.022, 0.07, metal);
-  q.box(f, 0, 0.1, 2.16, 1.6, 0.045, 0.34, two);
+  // nose: two big slanted intakes either side of a painted beak, over a splitter
+  q.box(f, 0, 0.1, 2.18, 1.6, 0.045, 0.38, two);
+  // both faces of a panel, so it doesn't matter which way round its corners go
+  const pan = (B, a, b, d, e, k) => {
+    B.quad(a, b, d, e, k);
+    B.quad(e, d, b, a, k);
+  };
   for (const s of [-1, 1]) {
-    q.box(tf(s * 0.7, 0, 2.06, s * 0.62), 0, 0.24, 0.1, 0.26, 0.15, 0.05, dark);
-    const at = [
-      [0.44, 0.575, 2.15],
-      [0.57, 0.6, 2.095],
-      [0.7, 0.625, 2.02],
-      [0.8, 0.65, 1.91],
-      [0.86, 0.68, 1.79],
-    ].map(p => [p[0] * s, p[1], p[2]]);
-    for (let i = 0; i < 4; i++) {
-      const [a, b] = [at[i], at[i + 1]],
-        up = (p, h, d = 0) => [p[0] + s * d * 0.6, p[1] + h, p[2] + d];
-      const P = [up(a, -0.075, 0.035), up(b, -0.075, 0.035), up(b, 0.045, 0.012), up(a, 0.045, 0.012)],
-        L1 = [up(a, 0.012, 0.03), up(b, 0.012, 0.03), up(b, 0.036, 0.024), up(a, 0.036, 0.024)];
-      if (s < 0) {
-        P.reverse();
-        L1.reverse();
-      }
-      q.quad(...P, dark);
-      Hl.quad(...L1, '#eaf6ff');
-      if (i < 3)
-        Hl.box(f, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.058, (a[2] + b[2]) / 2 + 0.03, 0.05, 0.045, 0.04, '#f6faff');
+    // the opening: low and wide at the outside, climbing toward the beak
+    const at = (u, v, z) => [
+      s * lerp(lerp(0.1, 0.71, u), lerp(0.25, 0.66, u), v),
+      lerp(0.165, lerp(0.5, 0.4, u), v),
+      z - u * u * 0.03,
+    ];
+    pan(q, at(0, 0, 2.285), at(1, 0, 2.285), at(1, 1, 2.285), at(0, 1, 2.285), '#08090b');
+    // slanted blades inside
+    for (let i = 1; i < 5; i++) {
+      const u = i / 5;
+      pan(q, at(u - 0.05, 0, 2.295), at(u - 0.02, 0, 2.295), at(u + 0.1, 1, 2.295), at(u + 0.07, 1, 2.295), '#59616a');
     }
+    // painted lip round it, standing proud of the nose
+    const lip = (a, b, w) => {
+      const A = at(...a, 2.31),
+        B = at(...b, 2.31),
+        C = at(...b, 2.25),
+        D = at(...a, 2.25),
+        n = [w[0] * s, w[1]];
+      pan(q, A, B, C, D, c);
+      pan(q, A, B, [B[0] + n[0], B[1] + n[1], B[2] - 0.03], [A[0] + n[0], A[1] + n[1], A[2] - 0.03], c);
+    };
+    lip([0, 1], [1, 1], [0, 0.035]);
+    lip([1, 1], [1, 0], [0.035, 0]);
+    pan(q, at(0, 0, 2.3), at(1, 0, 2.3), at(1, 0.09, 2.27), at(0, 0.09, 2.27), metal);
+    // the beak, one half at a time: a flat top running down off the hood to a sharp prow
+    const T1 = [0, 0.6, 1.98],
+      T2 = [s * 0.27, 0.535, 2.2],
+      P1 = [0, 0.475, 2.44],
+      P2 = [0, 0.17, 2.36],
+      L2 = [s * 0.085, 0.165, 2.26];
+    pan(q, T1, T2, P1, P1, c);
+    pan(q, T2, P1, P2, L2, c);
+    pan(q, [0, 0.175, 2.365], P2, L2, [s * 0.1, 0.12, 2.27], two);
   }
+  // lights: three stacked bars a side, slanting from the hood's front corner back around the fender.
+  // They're laid right on the body: row is how far along it (30 = the nose), v is around it (0 = sill, 1 = center line)
+  const skin = (row, v, out) => {
+    const r = Math.min(29, Math.floor(row)),
+      jv = clamp(v, 0, 1) * 12,
+      n = Math.min(11, Math.floor(jv)),
+      mix = (a, b, t) => a.map((k, i) => lerp(k, b[i], t)),
+      A = mix(body[r][n], body[r][n + 1], jv - n),
+      B = mix(body[r + 1][n], body[r + 1][n + 1], jv - n),
+      e1 = body[r][n].map((k, i) => body[r][n + 1][i] - k),
+      e2 = body[r][n].map((k, i) => body[r + 1][n][i] - k),
+      N = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]],
+      l = Math.hypot(...N) * (N[0] * 1 + N[1] * 0.6 < 0 ? -1 : 1) || 1;
+    return mix(A, B, row - r).map((k, i) => k + (N[i] / l) * out);
+  };
+  const strip2 = (B, v0, v1, h, r0, r1, out, k) => {
+    const M = 16;
+    for (let i = 0; i < M; i++) {
+      const P = [i / M, (i + 1) / M].flatMap(t => {
+        const r = lerp(r0, r1, t),
+          v = lerp(v0, v1, t);
+        return [skin(r, v, out), skin(r, v + h, out)];
+      });
+      for (const s of [-1, 1]) {
+        const m = p => [p[0] * s, p[1], p[2]];
+        pan(B, m(P[0]), m(P[2]), m(P[3]), m(P[1]), k);
+      }
+    }
+  };
+  for (let i = 0; i < 9; i++) strip2(q, 0.45 + i * 0.03, 0.27 + i * 0.03, 0.031, 30, 26.3, 0.02, dark);
+  for (let i = 0; i < 3; i++)
+    strip2(Hl, 0.475 + i * 0.08, 0.3 + i * 0.08, 0.042, 29.9, 26.7 + i * 0.35, 0.034, '#eef8ff');
   // tail: twin upright arcs of light, a grille between them, three center pipes, diffuser, raised wing
   q.box(f, 0, 0.55, -2.25, 1.0, 0.24, 0.03, dark);
   for (let i = 0; i < 4; i++) q.box(f, 0, 0.575 + i * 0.055, -2.27, 0.96, 0.014, 0.02, trim);
